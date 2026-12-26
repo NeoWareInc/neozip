@@ -1,0 +1,23 @@
+# Source and development (dist/ is included via package.json "files")
+src/
+test/
+tests/
+vitest.config.mts
+tsconfig.test.json
+coverage/
+scripts/
+.cursor/
+.github/
+.env
+.env.*
+!.env.sample
+*.tsbuildinfo
+tsconfig.json
+pnpm-lock.yaml
+.yarn/
+.pnp.*
+.yarnrc.yml
+.npmrc
+env.sample
+.gitignore
+.editorconfig

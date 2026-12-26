@@ -1,0 +1,191 @@
+name: CI
+
+on:
+  push:
+    branches: [main, dev]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  corpus-verify:
+    name: Test corpus and test kit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.15
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Verify committed corpus against test-corpus/MANIFEST.json
+        run: node scripts/test-corpus.mjs verify
+
+      - name: Typecheck neozip-test-kit
+        run: pnpm --filter neozip-test-kit run typecheck
+
+  package:
+    name: ${{ matrix.package }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - package: neozipkit
+            e2e: true
+          - package: neozip-blockchain
+            e2e: false
+          - package: neozip-prune
+            e2e: false
+          - package: neozip-wiki
+            e2e: true
+          - package: neozip-connect-core
+            e2e: false
+          - package: neozip-cli
+            e2e: true
+          - package: neozip-mcp
+            e2e: true
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.15
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Build package and its workspace dependencies
+        run: pnpm --filter "${{ matrix.package }}..." run build
+
+      - name: Typecheck
+        run: |
+          pnpm --filter "${{ matrix.package }}" run --if-present type-check
+          pnpm --filter "${{ matrix.package }}" run --if-present typecheck
+
+      - name: Lint
+        run: pnpm --filter "${{ matrix.package }}" run --if-present lint
+
+      - name: Test (unit + integration)
+        run: pnpm --filter "${{ matrix.package }}" run test
+
+      - name: End-to-end tests
+        if: matrix.e2e
+        run: pnpm --filter "${{ matrix.package }}" run test:e2e
+
+      - name: Wiki browser bundle
+        if: matrix.package == 'neozip-wiki'
+        run: pnpm --filter neozip-wiki run check:browser-bundle
+
+  coverage:
+    name: Coverage (all packages)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.15
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - run: pnpm build
+
+      - run: pnpm test:coverage
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: coverage
+          path: coverage/
+          retention-days: 14
+
+  pack-install:
+    name: Packed tarballs install and run
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.15
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - run: pnpm build
+
+      - name: Pack published packages
+        run: |
+          mkdir -p "$RUNNER_TEMP/pack"
+          pnpm \
+            --filter neozipkit --filter neozip-blockchain --filter neozip-prune --filter neozip-wiki \
+            --filter neozip-connect-core --filter neozip-cli --filter neozip-mcp \
+            exec pnpm pack --pack-destination "$RUNNER_TEMP/pack"
+
+      - name: Install tarballs into a scratch project
+        working-directory: ${{ runner.temp }}
+        run: |
+          mkdir install && cd install
+          npm init -y > /dev/null
+          npm install --no-audit --no-fund "$RUNNER_TEMP"/pack/*.tgz
+          npm ls neozipkit neozip-blockchain neozip-prune neozip-wiki neozip-connect-core neozip-cli neozip-mcp
+
+      - name: CLI end-to-end tests against installed binaries
+        working-directory: packages/neozip-cli
+        env:
+          NEOZIP_TEST_BINS: path
+          NEOZIP_TEST_TIER: e2e
+        run: |
+          export PATH="$RUNNER_TEMP/install/node_modules/.bin:$PATH"
+          pnpm exec vitest run
+
+      - name: MCP and Connect installed binaries smoke test
+        run: |
+          export PATH="$RUNNER_TEMP/install/node_modules/.bin:$PATH"
+          node scripts/smoke-installed-bins.mjs
+
+  plugin-pins:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.15
+
+      - run: node scripts/check-plugin-pins.mjs
+
+  gitleaks:
+    runs-on: ubuntu-latest
+    env:
+      GITLEAKS_VERSION: 8.30.1
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Install gitleaks
+        run: |
+          curl -sSfL "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz" \
+            | tar -xz -C "$RUNNER_TEMP" gitleaks
+          "$RUNNER_TEMP/gitleaks" version
+
+      - name: Scan history
+        run: '"$RUNNER_TEMP/gitleaks" git --redact --no-banner --exit-code 1 .'

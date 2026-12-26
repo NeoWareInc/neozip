@@ -1,0 +1,54 @@
+---
+description: Project context and conventions for neozip-mcp
+alwaysApply: true
+---
+
+# neozip-mcp Project
+
+Robust MCP server for ZIP + blockchain operations, powered by neozipkit and neozip-blockchain.
+
+## Tech stack
+
+- **Runtime**: Node.js (>=22.15), TypeScript (ESM, `"type": "module"`)
+- **MCP framework**: fastmcp (stdio transport for installed MCP)
+- **ZIP**: neozipkit (ZipkitNode); recipient encryption via `neozip-blockchain/encryption`
+- **Blockchain**: neozip-blockchain -- NFT minting, verification, Token Service, recipient encryption
+- **ZipWiki**: neozip-wiki (`../neozip-wiki` in this monorepo) -- `.zipwiki` query for `wiki_*` tools; same library as `neozip wiki` in neozip-cli
+- **Prune**: neozip-prune (`../neozip-prune` in this monorepo) -- `prune_*` tools; method 208 entries in archives with a valid `META-INF/PRUNE.NZIP`; timestamp/tokenize proofs on pruned archives via `neozip-prune/blockchain` (needs neozip-prune >= 1.0.0)
+- **Account**: encrypted connection at `~/.neozip/connection/`; `neozip-connect` before first MCP start
+- **Validation**: zod
+
+## Structure
+
+- `src/index.ts` -- Entry point: account gate, startup summary, stdio server
+- `src/connect-cli.ts` -- NeoZip Connect CLI (`neozip-connect` bin)
+- `src/connection/core.ts` -- Configures `neozip-connect-core` for MCP (`neozip-connect`, `TOKEN_SERVICE_URL` fallback) and re-exports it; import shared connection/account code from here
+- `../neozip-connect-core/` -- Shared connection store, onboarding, account state, Token Service identity client (also used by neozip-cli)
+- `src/connection/setup-guidance.ts` -- MCP-only setup guidance
+- `src/init-app.ts` -- Interactive account setup (deprecated; use `neozip-connect`)
+- `src/startup-account-gate.ts` -- Exit if profile not ready
+- `src/tools/account.ts` -- account_* MCP tools
+- `src/server.ts` -- FastMCP instance
+- `src/register/` -- Tool and resource registration
+- `src/wiki/adapter.ts` + `src/tools/wiki.ts` -- wiki_* tools; always pass sandbox-validated absolute paths (neozip-wiki resolves relative paths against cwd)
+- `src/prune/` + `src/tools/prune.ts` -- prune_* tools (`src/prune/proofs.ts` -- blockchain proofs on pruned archives); `openArchive` registers a prune context per zip handle and `extractEntryToBuffer` / extract / test route method 208 entries to neozip-prune (regular archives never take this path)
+- `docs/` -- Shipped with npm package (tool reference, connect CLI, installation guides)
+- `docs/installation-guides/` -- Claude Code, Claude workspace (`.mcp.json`), host index
+- `../../plugins/neozip/` -- Agent Plugins package (Claude / Cursor / Grok) at the monorepo root; not in npm tarball
+- Library dependencies (`neozipkit`, `neozip-blockchain`, `neozip-wiki`, `neozip-prune`) are `workspace:*` packages in this monorepo
+- Releases: `../../docs/RELEASING.md`
+
+## Commands
+
+- **Setup (once)**: `neozip-connect register/verify/finish` (or `pnpm connect …`)
+- **Develop**: `pnpm start` or `bash scripts/mcp-start.sh`
+- **Build**: `pnpm build`
+- **Test**: `pnpm test` (Vitest, offline); `pnpm test:e2e`, `pnpm test:corpus`, `pnpm test:network` (opt-in tiers)
+
+## Conventions
+
+- All stdout must be pure JSON-RPC; log only to stderr via `console.error()`
+- Tools return `{ content: [{ type: "text", text }] }`; never throw from execute
+- Every fs operation must go through PathSandbox.validatePath() first
+- Blockchain tools require AuthGuard.requireWalletKey()
+- Account gate: `NEOZIP_MCP_REQUIRE_ACCOUNT=true` or `account` capability → must run `neozip-connect` first

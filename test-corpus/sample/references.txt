@@ -1,0 +1,6350 @@
+%A Quinn Yew
+%A Frankie Elm
+%T Notes on dictionary coding and file recovery
+%J Journal of Invented Harbor Studies
+%V 25
+%N 6
+%P 302-739
+%D 2012
+%K dictionary coding, harbor
+
+%A Harper Maple
+%A Quinn Alder
+%T Notes on window sizes and stream parsing
+%J Journal of Invented Station Studies
+%V 4
+%N 2
+%P 286-553
+%D 1994
+%K archive integrity, window
+
+%A Riley Cedar
+%A Harper Linden
+%T Notes on block sorting and incremental backup
+%J Journal of Invented Letter Studies
+%V 4
+%N 5
+%P 395-721
+%D 1984
+%K file recovery, valley
+
+%A Blake Elm
+%A Devon Linden
+%T Notes on file recovery and file recovery
+%J Journal of Invented Archive Studies
+%V 21
+%N 2
+%P 139-578
+%D 1998
+%K incremental backup, letter
+
+%A Blake Yew
+%T Notes on incremental backup and hash trees
+%J Journal of Invented Letter Studies
+%V 12
+%N 12
+%P 100-767
+%D 1982
+%K entropy estimates, station
+
+%A Devon Elm
+%A Ellis Cedar
+%A Quinn Linden
+%T Notes on hash trees and window sizes
+%J Journal of Invented Lantern Studies
+%V 4
+%N 1
+%P 165-589
+%D 1990
+%K hash trees, river
+
+%A Morgan Cedar
+%A Blake Hazel
+%T Notes on hash trees and archive integrity
+%J Journal of Invented Bridge Studies
+%V 36
+%N 2
+%P 391-678
+%D 2002
+%K file recovery, lantern
+
+%A Frankie Alder
+%T Notes on stream parsing and hash trees
+%J Journal of Invented Ledger Studies
+%V 32
+%N 12
+%P 245-870
+%D 2024
+%K table lookup, harbor
+
+%A Rowan Alder
+%A Casey Maple
+%A Quinn Thorne
+%T Notes on dictionary coding and archive integrity
+%J Journal of Invented Workshop Studies
+%V 32
+%N 11
+%P 266-725
+%D 2011
+%K incremental backup, bridge
+
+%A Ellis Hazel
+%T Notes on file recovery and window sizes
+%J Journal of Invented River Studies
+%V 4
+%N 10
+%P 467-708
+%D 2012
+%K dictionary coding, notebook
+
+%A Casey Hazel
+%A Rowan Maple
+%T Notes on file recovery and stream parsing
+%J Journal of Invented Notebook Studies
+%V 36
+%N 10
+%P 403-697
+%D 2015
+%K stream parsing, archive
+
+%A Jordan Elm
+%T Notes on archive integrity and window sizes
+%J Journal of Invented Ledger Studies
+%V 31
+%N 7
+%P 161-547
+%D 2004
+%K block sorting, ledger
+
+%A Morgan Linden
+%T Notes on stream parsing and hash trees
+%J Journal of Invented Market Studies
+%V 30
+%N 8
+%P 145-688
+%D 1986
+%K stream parsing, stairway
+
+%A Jordan Cedar
+%A Casey Yew
+%A Harper Hazel
+%T Notes on table lookup and window sizes
+%J Journal of Invented Station Studies
+%V 31
+%N 8
+%P 130-501
+%D 1983
+%K archive integrity, clock
+
+%A Jordan Linden
+%A Avery Rowe
+%T Notes on window sizes and incremental backup
+%J Journal of Invented Meadow Studies
+%V 29
+%N 1
+%P 453-848
+%D 2011
+%K window sizes, valley
+
+%A Avery Yew
+%A Blake Yew
+%T Notes on dictionary coding and incremental backup
+%J Journal of Invented Bridge Studies
+%V 32
+%N 8
+%P 375-612
+%D 1989
+%K entropy estimates, stairway
+
+%A Ellis Alder
+%A Avery Alder
+%T Notes on table lookup and incremental backup
+%J Journal of Invented Engine Studies
+%V 1
+%N 6
+%P 107-855
+%D 1999
+%K block sorting, letter
+
+%A Devon Thorne
+%A Ellis Linden
+%T Notes on stream parsing and block sorting
+%J Journal of Invented Valley Studies
+%V 17
+%N 4
+%P 372-858
+%D 1997
+%K archive integrity, archive
+
+%A Jordan Hazel
+%A Blake Elm
+%T Notes on hash trees and dictionary coding
+%J Journal of Invented Harbor Studies
+%V 9
+%N 9
+%P 271-510
+%D 1982
+%K entropy estimates, river
+
+%A Morgan Yew
+%A Riley Thorne
+%A Jordan Rowe
+%T Notes on stream parsing and file recovery
+%J Journal of Invented Lantern Studies
+%V 17
+%N 1
+%P 105-752
+%D 1987
+%K incremental backup, harbor
+
+%A Avery Thorne
+%A Jordan Rowe
+%T Notes on hash trees and incremental backup
+%J Journal of Invented Meadow Studies
+%V 18
+%N 9
+%P 252-527
+%D 2015
+%K entropy estimates, station
+
+%A Rowan Willow
+%A Morgan Yew
+%T Notes on hash trees and dictionary coding
+%J Journal of Invented Bridge Studies
+%V 35
+%N 12
+%P 112-718
+%D 2013
+%K entropy estimates, river
+
+%A Harper Yew
+%A Riley Rowe
+%T Notes on stream parsing and incremental backup
+%J Journal of Invented Stairway Studies
+%V 34
+%N 1
+%P 254-662
+%D 2001
+%K file recovery, window
+
+%A Avery Yew
+%A Harper Oakes
+%A Avery Oakes
+%T Notes on archive integrity and archive integrity
+%J Journal of Invented Station Studies
+%V 9
+%N 2
+%P 264-543
+%D 1999
+%K incremental backup, notebook
+
+%A Riley Rowe
+%T Notes on entropy estimates and entropy estimates
+%J Journal of Invented Harbor Studies
+%V 24
+%N 2
+%P 323-773
+%D 2023
+%K window sizes, river
+
+%A Avery Thorne
+%A Ellis Yew
+%A Frankie Linden
+%T Notes on hash trees and archive integrity
+%J Journal of Invented Market Studies
+%V 24
+%N 11
+%P 318-670
+%D 1981
+%K table lookup, market
+
+%A Harper Hazel
+%A Harper Hazel
+%T Notes on table lookup and stream parsing
+%J Journal of Invented Valley Studies
+%V 33
+%N 3
+%P 267-683
+%D 2000
+%K archive integrity, clock
+
+%A Devon Yew
+%A Avery Elm
+%A Ellis Rowe
+%T Notes on archive integrity and window sizes
+%J Journal of Invented Bridge Studies
+%V 9
+%N 9
+%P 437-883
+%D 2004
+%K window sizes, archive
+
+%A Frankie Elm
+%T Notes on table lookup and entropy estimates
+%J Journal of Invented Archive Studies
+%V 15
+%N 1
+%P 367-727
+%D 1989
+%K file recovery, workshop
+
+%A Devon Oakes
+%T Notes on archive integrity and hash trees
+%J Journal of Invented Stairway Studies
+%V 8
+%N 4
+%P 442-615
+%D 2004
+%K stream parsing, stairway
+
+%A Devon Yew
+%T Notes on entropy estimates and dictionary coding
+%J Journal of Invented River Studies
+%V 12
+%N 8
+%P 113-776
+%D 2003
+%K entropy estimates, meadow
+
+%A Quinn Maple
+%T Notes on entropy estimates and stream parsing
+%J Journal of Invented Station Studies
+%V 21
+%N 9
+%P 172-791
+%D 2000
+%K table lookup, orchard
+
+%A Avery Yew
+%T Notes on incremental backup and incremental backup
+%J Journal of Invented Valley Studies
+%V 21
+%N 7
+%P 290-507
+%D 2000
+%K block sorting, bridge
+
+%A Devon Oakes
+%A Quinn Rowe
+%A Rowan Cedar
+%T Notes on stream parsing and block sorting
+%J Journal of Invented Lantern Studies
+%V 38
+%N 10
+%P 255-585
+%D 1990
+%K archive integrity, valley
+
+%A Riley Maple
+%A Rowan Maple
+%A Casey Willow
+%T Notes on entropy estimates and entropy estimates
+%J Journal of Invented Clock Studies
+%V 26
+%N 8
+%P 361-826
+%D 2012
+%K entropy estimates, meadow
+
+%A Blake Thorne
+%T Notes on table lookup and block sorting
+%J Journal of Invented Bridge Studies
+%V 9
+%N 10
+%P 255-861
+%D 2008
+%K incremental backup, valley
+
+%A Devon Yew
+%A Blake Alder
+%A Avery Willow
+%T Notes on table lookup and window sizes
+%J Journal of Invented Notebook Studies
+%V 19
+%N 2
+%P 321-737
+%D 1986
+%K file recovery, garden
+
+%A Quinn Cedar
+%A Avery Rowe
+%A Devon Rowe
+%T Notes on dictionary coding and window sizes
+%J Journal of Invented Letter Studies
+%V 33
+%N 6
+%P 141-620
+%D 1988
+%K file recovery, workshop
+
+%A Blake Elm
+%A Casey Elm
+%T Notes on dictionary coding and incremental backup
+%J Journal of Invented Window Studies
+%V 28
+%N 9
+%P 300-820
+%D 2016
+%K entropy estimates, signal
+
+%A Casey Hazel
+%T Notes on stream parsing and block sorting
+%J Journal of Invented Letter Studies
+%V 15
+%N 9
+%P 344-790
+%D 1991
+%K block sorting, market
+
+%A Blake Rowe
+%A Devon Alder
+%A Devon Thorne
+%T Notes on file recovery and file recovery
+%J Journal of Invented Clock Studies
+%V 18
+%N 7
+%P 248-750
+%D 2013
+%K incremental backup, window
+
+%A Rowan Maple
+%A Ellis Yew
+%A Avery Alder
+%T Notes on file recovery and dictionary coding
+%J Journal of Invented Bridge Studies
+%V 9
+%N 7
+%P 236-897
+%D 1999
+%K hash trees, orchard
+
+%A Casey Hazel
+%A Jordan Cedar
+%A Riley Willow
+%T Notes on table lookup and incremental backup
+%J Journal of Invented Harbor Studies
+%V 6
+%N 7
+%P 109-537
+%D 2021
+%K archive integrity, letter
+
+%A Rowan Elm
+%T Notes on dictionary coding and entropy estimates
+%J Journal of Invented Notebook Studies
+%V 7
+%N 5
+%P 174-888
+%D 2008
+%K entropy estimates, engine
+
+%A Avery Elm
+%A Avery Elm
+%A Jordan Rowe
+%T Notes on archive integrity and hash trees
+%J Journal of Invented Signal Studies
+%V 30
+%N 9
+%P 365-515
+%D 2004
+%K table lookup, river
+
+%A Harper Hazel
+%A Blake Linden
+%T Notes on window sizes and block sorting
+%J Journal of Invented Harbor Studies
+%V 34
+%N 11
+%P 439-573
+%D 2006
+%K table lookup, notebook
+
+%A Frankie Alder
+%A Avery Alder
+%T Notes on stream parsing and file recovery
+%J Journal of Invented Harbor Studies
+%V 39
+%N 9
+%P 342-739
+%D 1995
+%K file recovery, ledger
+
+%A Frankie Linden
+%A Riley Elm
+%T Notes on incremental backup and hash trees
+%J Journal of Invented Archive Studies
+%V 1
+%N 4
+%P 430-687
+%D 2018
+%K file recovery, stairway
+
+%A Casey Maple
+%T Notes on block sorting and file recovery
+%J Journal of Invented Meadow Studies
+%V 32
+%N 3
+%P 112-713
+%D 2019
+%K table lookup, orchard
+
+%A Rowan Thorne
+%A Avery Willow
+%T Notes on window sizes and window sizes
+%J Journal of Invented Valley Studies
+%V 5
+%N 5
+%P 133-647
+%D 1994
+%K archive integrity, station
+
+%A Quinn Cedar
+%A Casey Elm
+%A Blake Elm
+%T Notes on window sizes and incremental backup
+%J Journal of Invented Letter Studies
+%V 33
+%N 6
+%P 192-542
+%D 1991
+%K file recovery, garden
+
+%A Casey Linden
+%T Notes on archive integrity and dictionary coding
+%J Journal of Invented Harbor Studies
+%V 17
+%N 8
+%P 151-841
+%D 2021
+%K incremental backup, lantern
+
+%A Riley Linden
+%A Devon Linden
+%T Notes on entropy estimates and window sizes
+%J Journal of Invented Clock Studies
+%V 36
+%N 3
+%P 151-667
+%D 2007
+%K table lookup, lantern
+
+%A Frankie Cedar
+%T Notes on stream parsing and table lookup
+%J Journal of Invented Workshop Studies
+%V 14
+%N 5
+%P 166-552
+%D 2000
+%K table lookup, bridge
+
+%A Blake Rowe
+%A Casey Birch
+%T Notes on window sizes and file recovery
+%J Journal of Invented Window Studies
+%V 32
+%N 5
+%P 338-712
+%D 1997
+%K window sizes, signal
+
+%A Avery Linden
+%A Frankie Willow
+%T Notes on table lookup and dictionary coding
+%J Journal of Invented Market Studies
+%V 8
+%N 10
+%P 191-857
+%D 1986
+%K stream parsing, notebook
+
+%A Quinn Hazel
+%A Devon Thorne
+%T Notes on dictionary coding and archive integrity
+%J Journal of Invented Letter Studies
+%V 2
+%N 12
+%P 276-526
+%D 2010
+%K dictionary coding, orchard
+
+%A Harper Thorne
+%A Blake Hazel
+%A Quinn Oakes
+%T Notes on file recovery and table lookup
+%J Journal of Invented Ledger Studies
+%V 27
+%N 12
+%P 492-516
+%D 1980
+%K incremental backup, station
+
+%A Casey Thorne
+%A Rowan Willow
+%A Riley Rowe
+%T Notes on stream parsing and stream parsing
+%J Journal of Invented Orchard Studies
+%V 3
+%N 10
+%P 237-643
+%D 1989
+%K stream parsing, ledger
+
+%A Devon Linden
+%A Rowan Oakes
+%T Notes on dictionary coding and table lookup
+%J Journal of Invented Meadow Studies
+%V 4
+%N 10
+%P 169-889
+%D 1989
+%K block sorting, clock
+
+%A Quinn Alder
+%T Notes on dictionary coding and dictionary coding
+%J Journal of Invented Valley Studies
+%V 24
+%N 8
+%P 189-638
+%D 2005
+%K archive integrity, river
+
+%A Morgan Hazel
+%A Avery Willow
+%A Quinn Hazel
+%T Notes on table lookup and dictionary coding
+%J Journal of Invented Ledger Studies
+%V 23
+%N 1
+%P 447-868
+%D 2003
+%K table lookup, window
+
+%A Jordan Alder
+%A Rowan Maple
+%T Notes on table lookup and table lookup
+%J Journal of Invented Valley Studies
+%V 9
+%N 3
+%P 421-503
+%D 2020
+%K archive integrity, river
+
+%A Rowan Rowe
+%T Notes on entropy estimates and hash trees
+%J Journal of Invented Station Studies
+%V 11
+%N 2
+%P 215-852
+%D 2019
+%K block sorting, lantern
+
+%A Rowan Willow
+%T Notes on table lookup and window sizes
+%J Journal of Invented Letter Studies
+%V 20
+%N 11
+%P 348-664
+%D 2013
+%K hash trees, clock
+
+%A Blake Maple
+%A Jordan Thorne
+%A Devon Willow
+%T Notes on hash trees and window sizes
+%J Journal of Invented River Studies
+%V 17
+%N 4
+%P 396-891
+%D 2001
+%K archive integrity, signal
+
+%A Casey Yew
+%T Notes on window sizes and window sizes
+%J Journal of Invented Engine Studies
+%V 19
+%N 2
+%P 264-640
+%D 1993
+%K file recovery, station
+
+%A Ellis Willow
+%A Harper Rowe
+%T Notes on archive integrity and table lookup
+%J Journal of Invented Engine Studies
+%V 1
+%N 7
+%P 165-829
+%D 1987
+%K incremental backup, lantern
+
+%A Avery Cedar
+%A Casey Linden
+%T Notes on hash trees and block sorting
+%J Journal of Invented Archive Studies
+%V 28
+%N 7
+%P 367-706
+%D 1981
+%K archive integrity, ledger
+
+%A Riley Elm
+%A Casey Cedar
+%T Notes on archive integrity and incremental backup
+%J Journal of Invented Orchard Studies
+%V 39
+%N 1
+%P 365-584
+%D 1984
+%K dictionary coding, engine
+
+%A Jordan Cedar
+%A Casey Thorne
+%A Quinn Birch
+%T Notes on file recovery and block sorting
+%J Journal of Invented Bridge Studies
+%V 39
+%N 9
+%P 177-723
+%D 1987
+%K incremental backup, engine
+
+%A Ellis Oakes
+%A Quinn Yew
+%T Notes on table lookup and stream parsing
+%J Journal of Invented Garden Studies
+%V 11
+%N 2
+%P 479-778
+%D 2010
+%K window sizes, workshop
+
+%A Casey Cedar
+%T Notes on file recovery and block sorting
+%J Journal of Invented Harbor Studies
+%V 28
+%N 1
+%P 191-770
+%D 2023
+%K dictionary coding, archive
+
+%A Casey Elm
+%A Morgan Linden
+%A Avery Linden
+%T Notes on incremental backup and hash trees
+%J Journal of Invented River Studies
+%V 27
+%N 11
+%P 126-629
+%D 2023
+%K stream parsing, workshop
+
+%A Riley Yew
+%A Riley Alder
+%T Notes on dictionary coding and dictionary coding
+%J Journal of Invented Bridge Studies
+%V 36
+%N 5
+%P 198-868
+%D 2015
+%K entropy estimates, archive
+
+%A Rowan Thorne
+%A Quinn Hazel
+%T Notes on table lookup and entropy estimates
+%J Journal of Invented Workshop Studies
+%V 18
+%N 3
+%P 406-766
+%D 2003
+%K dictionary coding, window
+
+%A Harper Oakes
+%A Blake Oakes
+%T Notes on table lookup and stream parsing
+%J Journal of Invented Archive Studies
+%V 24
+%N 4
+%P 139-817
+%D 2014
+%K entropy estimates, ledger
+
+%A Devon Hazel
+%T Notes on entropy estimates and file recovery
+%J Journal of Invented Letter Studies
+%V 17
+%N 11
+%P 416-819
+%D 1993
+%K stream parsing, signal
+
+%A Morgan Thorne
+%T Notes on archive integrity and dictionary coding
+%J Journal of Invented Engine Studies
+%V 38
+%N 3
+%P 394-734
+%D 2022
+%K block sorting, bridge
+
+%A Avery Hazel
+%A Blake Alder
+%T Notes on archive integrity and block sorting
+%J Journal of Invented Market Studies
+%V 21
+%N 11
+%P 303-637
+%D 2023
+%K hash trees, orchard
+
+%A Jordan Alder
+%A Jordan Rowe
+%T Notes on file recovery and incremental backup
+%J Journal of Invented Meadow Studies
+%V 33
+%N 1
+%P 306-611
+%D 2013
+%K block sorting, clock
+
+%A Devon Rowe
+%T Notes on file recovery and block sorting
+%J Journal of Invented River Studies
+%V 6
+%N 7
+%P 332-526
+%D 2004
+%K entropy estimates, letter
+
+%A Ellis Birch
+%T Notes on file recovery and archive integrity
+%J Journal of Invented Stairway Studies
+%V 36
+%N 8
+%P 213-623
+%D 1988
+%K archive integrity, harbor
+
+%A Devon Maple
+%T Notes on window sizes and incremental backup
+%J Journal of Invented Signal Studies
+%V 22
+%N 8
+%P 133-878
+%D 2001
+%K archive integrity, ledger
+
+%A Quinn Willow
+%A Ellis Yew
+%A Quinn Willow
+%T Notes on hash trees and incremental backup
+%J Journal of Invented Lantern Studies
+%V 15
+%N 9
+%P 121-564
+%D 2001
+%K incremental backup, clock
+
+%A Harper Willow
+%A Rowan Elm
+%T Notes on dictionary coding and entropy estimates
+%J Journal of Invented Letter Studies
+%V 15
+%N 4
+%P 214-752
+%D 1996
+%K window sizes, station
+
+%A Casey Birch
+%A Avery Thorne
+%A Morgan Oakes
+%T Notes on window sizes and incremental backup
+%J Journal of Invented Bridge Studies
+%V 30
+%N 10
+%P 309-527
+%D 2000
+%K entropy estimates, station
+
+%A Quinn Hazel
+%T Notes on entropy estimates and hash trees
+%J Journal of Invented Signal Studies
+%V 18
+%N 12
+%P 310-802
+%D 2020
+%K hash trees, workshop
+
+%A Quinn Yew
+%T Notes on dictionary coding and window sizes
+%J Journal of Invented Garden Studies
+%V 34
+%N 5
+%P 111-570
+%D 2014
+%K stream parsing, lantern
+
+%A Frankie Alder
+%T Notes on archive integrity and table lookup
+%J Journal of Invented Engine Studies
+%V 28
+%N 8
+%P 235-547
+%D 2003
+%K hash trees, ledger
+
+%A Jordan Willow
+%A Frankie Yew
+%A Riley Thorne
+%T Notes on hash trees and archive integrity
+%J Journal of Invented Harbor Studies
+%V 26
+%N 6
+%P 141-794
+%D 2001
+%K block sorting, window
+
+%A Rowan Oakes
+%T Notes on block sorting and window sizes
+%J Journal of Invented Clock Studies
+%V 34
+%N 12
+%P 240-601
+%D 1981
+%K incremental backup, harbor
+
+%A Casey Linden
+%T Notes on block sorting and block sorting
+%J Journal of Invented Letter Studies
+%V 11
+%N 6
+%P 211-863
+%D 1997
+%K stream parsing, archive
+
+%A Blake Oakes
+%A Frankie Thorne
+%A Riley Linden
+%T Notes on table lookup and file recovery
+%J Journal of Invented Workshop Studies
+%V 22
+%N 4
+%P 366-872
+%D 1991
+%K dictionary coding, workshop
+
+%A Ellis Maple
+%T Notes on dictionary coding and hash trees
+%J Journal of Invented Engine Studies
+%V 4
+%N 5
+%P 192-839
+%D 2024
+%K window sizes, meadow
+
+%A Devon Linden
+%T Notes on window sizes and incremental backup
+%J Journal of Invented Archive Studies
+%V 12
+%N 6
+%P 364-512
+%D 2014
+%K entropy estimates, ledger
+
+%A Morgan Maple
+%A Ellis Elm
+%A Morgan Oakes
+%T Notes on file recovery and dictionary coding
+%J Journal of Invented Stairway Studies
+%V 16
+%N 5
+%P 108-816
+%D 1997
+%K hash trees, valley
+
+%A Morgan Oakes
+%T Notes on archive integrity and stream parsing
+%J Journal of Invented Orchard Studies
+%V 34
+%N 4
+%P 375-785
+%D 2021
+%K archive integrity, valley
+
+%A Casey Thorne
+%T Notes on window sizes and archive integrity
+%J Journal of Invented Orchard Studies
+%V 28
+%N 5
+%P 363-797
+%D 2017
+%K hash trees, engine
+
+%A Frankie Hazel
+%A Ellis Linden
+%T Notes on window sizes and file recovery
+%J Journal of Invented Meadow Studies
+%V 8
+%N 7
+%P 319-769
+%D 2024
+%K archive integrity, river
+
+%A Casey Rowe
+%A Jordan Yew
+%A Blake Birch
+%T Notes on entropy estimates and file recovery
+%J Journal of Invented Valley Studies
+%V 26
+%N 8
+%P 271-631
+%D 2001
+%K entropy estimates, stairway
+
+%A Avery Willow
+%A Jordan Cedar
+%T Notes on entropy estimates and hash trees
+%J Journal of Invented Bridge Studies
+%V 5
+%N 4
+%P 452-738
+%D 2006
+%K dictionary coding, letter
+
+%A Harper Elm
+%A Ellis Oakes
+%T Notes on hash trees and entropy estimates
+%J Journal of Invented Window Studies
+%V 3
+%N 10
+%P 314-714
+%D 2021
+%K incremental backup, window
+
+%A Ellis Willow
+%A Frankie Oakes
+%T Notes on window sizes and file recovery
+%J Journal of Invented Engine Studies
+%V 31
+%N 9
+%P 375-738
+%D 1999
+%K file recovery, bridge
+
+%A Blake Maple
+%A Harper Elm
+%T Notes on stream parsing and stream parsing
+%J Journal of Invented Market Studies
+%V 24
+%N 8
+%P 202-748
+%D 2021
+%K table lookup, engine
+
+%A Harper Yew
+%T Notes on file recovery and file recovery
+%J Journal of Invented Signal Studies
+%V 27
+%N 1
+%P 403-685
+%D 2013
+%K table lookup, harbor
+
+%A Harper Hazel
+%T Notes on entropy estimates and stream parsing
+%J Journal of Invented Garden Studies
+%V 31
+%N 4
+%P 112-803
+%D 2015
+%K dictionary coding, engine
+
+%A Jordan Linden
+%A Ellis Rowe
+%T Notes on block sorting and table lookup
+%J Journal of Invented Garden Studies
+%V 28
+%N 8
+%P 151-568
+%D 2008
+%K archive integrity, valley
+
+%A Ellis Rowe
+%A Morgan Oakes
+%T Notes on table lookup and file recovery
+%J Journal of Invented Engine Studies
+%V 7
+%N 12
+%P 195-625
+%D 2024
+%K window sizes, letter
+
+%A Jordan Willow
+%T Notes on file recovery and archive integrity
+%J Journal of Invented Window Studies
+%V 10
+%N 8
+%P 249-859
+%D 2016
+%K block sorting, valley
+
+%A Quinn Yew
+%A Harper Maple
+%A Harper Willow
+%T Notes on dictionary coding and file recovery
+%J Journal of Invented Signal Studies
+%V 40
+%N 6
+%P 381-824
+%D 2022
+%K dictionary coding, notebook
+
+%A Devon Thorne
+%A Avery Yew
+%A Devon Linden
+%T Notes on archive integrity and table lookup
+%J Journal of Invented Market Studies
+%V 39
+%N 6
+%P 385-769
+%D 2004
+%K file recovery, garden
+
+%A Casey Birch
+%A Blake Oakes
+%A Quinn Cedar
+%T Notes on dictionary coding and block sorting
+%J Journal of Invented Letter Studies
+%V 35
+%N 4
+%P 145-559
+%D 1983
+%K entropy estimates, clock
+
+%A Riley Maple
+%T Notes on dictionary coding and table lookup
+%J Journal of Invented Engine Studies
+%V 24
+%N 6
+%P 154-619
+%D 2011
+%K incremental backup, valley
+
+%A Riley Hazel
+%A Quinn Rowe
+%T Notes on archive integrity and window sizes
+%J Journal of Invented Archive Studies
+%V 37
+%N 5
+%P 431-632
+%D 1985
+%K block sorting, window
+
+%A Avery Hazel
+%T Notes on table lookup and entropy estimates
+%J Journal of Invented Bridge Studies
+%V 1
+%N 12
+%P 101-651
+%D 2000
+%K stream parsing, stairway
+
+%A Devon Thorne
+%A Blake Hazel
+%T Notes on archive integrity and archive integrity
+%J Journal of Invented Workshop Studies
+%V 34
+%N 8
+%P 250-883
+%D 2024
+%K window sizes, stairway
+
+%A Harper Linden
+%T Notes on file recovery and entropy estimates
+%J Journal of Invented Station Studies
+%V 31
+%N 2
+%P 370-590
+%D 2020
+%K stream parsing, river
+
+%A Harper Elm
+%A Jordan Birch
+%A Morgan Birch
+%T Notes on incremental backup and file recovery
+%J Journal of Invented Station Studies
+%V 11
+%N 7
+%P 329-785
+%D 1990
+%K window sizes, valley
+
+%A Harper Oakes
+%T Notes on table lookup and dictionary coding
+%J Journal of Invented Engine Studies
+%V 21
+%N 2
+%P 128-789
+%D 1993
+%K table lookup, orchard
+
+%A Devon Yew
+%T Notes on archive integrity and entropy estimates
+%J Journal of Invented Workshop Studies
+%V 40
+%N 5
+%P 414-702
+%D 1983
+%K window sizes, orchard
+
+%A Riley Rowe
+%A Morgan Alder
+%T Notes on entropy estimates and archive integrity
+%J Journal of Invented Ledger Studies
+%V 8
+%N 5
+%P 185-743
+%D 2008
+%K incremental backup, stairway
+
+%A Blake Cedar
+%A Frankie Yew
+%T Notes on file recovery and archive integrity
+%J Journal of Invented Window Studies
+%V 8
+%N 12
+%P 464-888
+%D 1987
+%K window sizes, workshop
+
+%A Rowan Alder
+%A Riley Birch
+%T Notes on hash trees and block sorting
+%J Journal of Invented Signal Studies
+%V 9
+%N 4
+%P 257-556
+%D 1987
+%K block sorting, orchard
+
+%A Quinn Alder
+%A Riley Alder
+%A Rowan Hazel
+%T Notes on file recovery and dictionary coding
+%J Journal of Invented Notebook Studies
+%V 40
+%N 12
+%P 230-894
+%D 2022
+%K entropy estimates, clock
+
+%A Devon Rowe
+%T Notes on archive integrity and stream parsing
+%J Journal of Invented Lantern Studies
+%V 37
+%N 6
+%P 221-685
+%D 2005
+%K hash trees, river
+
+%A Avery Willow
+%A Morgan Oakes
+%A Ellis Oakes
+%T Notes on window sizes and window sizes
+%J Journal of Invented Meadow Studies
+%V 34
+%N 6
+%P 195-784
+%D 1981
+%K stream parsing, clock
+
+%A Blake Maple
+%T Notes on stream parsing and stream parsing
+%J Journal of Invented River Studies
+%V 3
+%N 6
+%P 153-621
+%D 1986
+%K table lookup, river
+
+%A Avery Willow
+%A Quinn Maple
+%A Morgan Hazel
+%T Notes on incremental backup and table lookup
+%J Journal of Invented Market Studies
+%V 25
+%N 5
+%P 175-804
+%D 1985
+%K dictionary coding, stairway
+
+%A Rowan Yew
+%T Notes on table lookup and incremental backup
+%J Journal of Invented Garden Studies
+%V 9
+%N 2
+%P 184-887
+%D 1994
+%K archive integrity, letter
+
+%A Casey Maple
+%T Notes on stream parsing and archive integrity
+%J Journal of Invented Letter Studies
+%V 27
+%N 9
+%P 341-652
+%D 2008
+%K window sizes, signal
+
+%A Harper Willow
+%T Notes on block sorting and incremental backup
+%J Journal of Invented River Studies
+%V 25
+%N 1
+%P 129-792
+%D 1990
+%K archive integrity, orchard
+
+%A Harper Rowe
+%A Harper Maple
+%T Notes on archive integrity and dictionary coding
+%J Journal of Invented River Studies
+%V 34
+%N 12
+%P 280-718
+%D 1989
+%K archive integrity, meadow
+
+%A Harper Willow
+%T Notes on archive integrity and dictionary coding
+%J Journal of Invented Workshop Studies
+%V 15
+%N 12
+%P 446-867
+%D 1987
+%K hash trees, workshop
+
+%A Quinn Yew
+%T Notes on hash trees and hash trees
+%J Journal of Invented Archive Studies
+%V 21
+%N 11
+%P 152-736
+%D 2023
+%K file recovery, signal
+
+%A Frankie Willow
+%A Frankie Linden
+%T Notes on hash trees and entropy estimates
+%J Journal of Invented Market Studies
+%V 1
+%N 7
+%P 246-707
+%D 1986
+%K window sizes, stairway
+
+%A Quinn Oakes
+%T Notes on file recovery and file recovery
+%J Journal of Invented Clock Studies
+%V 14
+%N 6
+%P 465-630
+%D 2012
+%K stream parsing, lantern
+
+%A Devon Rowe
+%A Riley Alder
+%T Notes on hash trees and stream parsing
+%J Journal of Invented Workshop Studies
+%V 5
+%N 2
+%P 344-654
+%D 1994
+%K file recovery, signal
+
+%A Quinn Hazel
+%A Devon Thorne
+%T Notes on hash trees and window sizes
+%J Journal of Invented Bridge Studies
+%V 25
+%N 4
+%P 281-755
+%D 2023
+%K stream parsing, lantern
+
+%A Quinn Rowe
+%T Notes on block sorting and stream parsing
+%J Journal of Invented Station Studies
+%V 16
+%N 1
+%P 309-661
+%D 2009
+%K hash trees, bridge
+
+%A Ellis Rowe
+%A Casey Alder
+%A Harper Maple
+%T Notes on stream parsing and hash trees
+%J Journal of Invented Market Studies
+%V 15
+%N 9
+%P 415-715
+%D 1993
+%K table lookup, clock
+
+%A Harper Cedar
+%T Notes on file recovery and hash trees
+%J Journal of Invented River Studies
+%V 24
+%N 9
+%P 231-527
+%D 2010
+%K window sizes, station
+
+%A Ellis Linden
+%A Morgan Hazel
+%A Ellis Alder
+%T Notes on table lookup and incremental backup
+%J Journal of Invented Orchard Studies
+%V 2
+%N 11
+%P 173-527
+%D 2017
+%K archive integrity, clock
+
+%A Frankie Thorne
+%A Devon Rowe
+%A Morgan Birch
+%T Notes on file recovery and archive integrity
+%J Journal of Invented Clock Studies
+%V 15
+%N 9
+%P 166-702
+%D 1991
+%K dictionary coding, river
+
+%A Rowan Yew
+%A Blake Elm
+%T Notes on hash trees and archive integrity
+%J Journal of Invented Engine Studies
+%V 4
+%N 5
+%P 229-818
+%D 1990
+%K file recovery, archive
+
+%A Rowan Willow
+%T Notes on incremental backup and archive integrity
+%J Journal of Invented Engine Studies
+%V 19
+%N 6
+%P 308-830
+%D 2014
+%K dictionary coding, window
+
+%A Harper Willow
+%T Notes on hash trees and stream parsing
+%J Journal of Invented River Studies
+%V 4
+%N 5
+%P 322-574
+%D 2002
+%K entropy estimates, valley
+
+%A Jordan Rowe
+%A Blake Rowe
+%A Frankie Rowe
+%T Notes on stream parsing and entropy estimates
+%J Journal of Invented Ledger Studies
+%V 27
+%N 7
+%P 383-674
+%D 2016
+%K stream parsing, window
+
+%A Avery Alder
+%A Devon Maple
+%A Ellis Cedar
+%T Notes on stream parsing and block sorting
+%J Journal of Invented Letter Studies
+%V 7
+%N 9
+%P 161-708
+%D 2024
+%K archive integrity, market
+
+%A Frankie Yew
+%A Casey Hazel
+%A Morgan Hazel
+%T Notes on hash trees and block sorting
+%J Journal of Invented Archive Studies
+%V 29
+%N 9
+%P 252-746
+%D 2013
+%K block sorting, meadow
+
+%A Morgan Willow
+%A Rowan Elm
+%T Notes on window sizes and file recovery
+%J Journal of Invented Archive Studies
+%V 26
+%N 8
+%P 260-642
+%D 2017
+%K incremental backup, stairway
+
+%A Riley Alder
+%A Ellis Hazel
+%T Notes on dictionary coding and table lookup
+%J Journal of Invented Signal Studies
+%V 3
+%N 1
+%P 172-742
+%D 2001
+%K entropy estimates, valley
+
+%A Frankie Rowe
+%T Notes on dictionary coding and dictionary coding
+%J Journal of Invented Engine Studies
+%V 31
+%N 12
+%P 248-754
+%D 1997
+%K archive integrity, bridge
+
+%A Devon Elm
+%A Blake Birch
+%T Notes on incremental backup and block sorting
+%J Journal of Invented Garden Studies
+%V 11
+%N 6
+%P 168-796
+%D 1982
+%K block sorting, garden
+
+%A Blake Yew
+%T Notes on hash trees and file recovery
+%J Journal of Invented Window Studies
+%V 39
+%N 11
+%P 497-747
+%D 1999
+%K incremental backup, garden
+
+%A Quinn Alder
+%A Rowan Willow
+%T Notes on incremental backup and dictionary coding
+%J Journal of Invented Window Studies
+%V 29
+%N 2
+%P 287-732
+%D 2017
+%K incremental backup, workshop
+
+%A Devon Thorne
+%A Casey Thorne
+%A Rowan Birch
+%T Notes on incremental backup and entropy estimates
+%J Journal of Invented Orchard Studies
+%V 25
+%N 6
+%P 206-857
+%D 2009
+%K entropy estimates, archive
+
+%A Devon Cedar
+%A Casey Thorne
+%T Notes on hash trees and archive integrity
+%J Journal of Invented Lantern Studies
+%V 28
+%N 11
+%P 240-528
+%D 1990
+%K window sizes, clock
+
+%A Casey Thorne
+%A Devon Elm
+%A Frankie Oakes
+%T Notes on incremental backup and stream parsing
+%J Journal of Invented Harbor Studies
+%V 39
+%N 6
+%P 203-624
+%D 1995
+%K archive integrity, clock
+
+%A Quinn Maple
+%A Harper Willow
+%A Rowan Hazel
+%T Notes on incremental backup and window sizes
+%J Journal of Invented Lantern Studies
+%V 28
+%N 12
+%P 370-618
+%D 1988
+%K stream parsing, clock
+
+%A Casey Maple
+%A Ellis Elm
+%A Riley Linden
+%T Notes on stream parsing and archive integrity
+%J Journal of Invented Harbor Studies
+%V 28
+%N 5
+%P 155-753
+%D 2023
+%K incremental backup, stairway
+
+%A Frankie Yew
+%A Frankie Thorne
+%A Jordan Elm
+%T Notes on entropy estimates and file recovery
+%J Journal of Invented Orchard Studies
+%V 38
+%N 7
+%P 377-802
+%D 1982
+%K window sizes, valley
+
+%A Rowan Maple
+%A Rowan Hazel
+%A Ellis Maple
+%T Notes on block sorting and window sizes
+%J Journal of Invented Station Studies
+%V 31
+%N 4
+%P 323-697
+%D 2021
+%K file recovery, letter
+
+%A Quinn Maple
+%T Notes on archive integrity and table lookup
+%J Journal of Invented Orchard Studies
+%V 7
+%N 4
+%P 157-852
+%D 2013
+%K file recovery, orchard
+
+%A Avery Willow
+%A Ellis Willow
+%A Ellis Yew
+%T Notes on file recovery and file recovery
+%J Journal of Invented Engine Studies
+%V 17
+%N 9
+%P 162-819
+%D 1989
+%K window sizes, station
+
+%A Rowan Thorne
+%A Jordan Thorne
+%A Morgan Rowe
+%T Notes on file recovery and hash trees
+%J Journal of Invented Archive Studies
+%V 19
+%N 7
+%P 305-537
+%D 1992
+%K window sizes, clock
+
+%A Quinn Birch
+%A Casey Linden
+%T Notes on archive integrity and window sizes
+%J Journal of Invented Engine Studies
+%V 13
+%N 12
+%P 248-575
+%D 1999
+%K stream parsing, signal
+
+%A Avery Birch
+%A Quinn Elm
+%T Notes on entropy estimates and file recovery
+%J Journal of Invented Station Studies
+%V 20
+%N 6
+%P 166-855
+%D 2016
+%K block sorting, market
+
+%A Frankie Thorne
+%A Avery Cedar
+%T Notes on table lookup and stream parsing
+%J Journal of Invented Workshop Studies
+%V 12
+%N 5
+%P 232-862
+%D 1986
+%K dictionary coding, archive
+
+%A Jordan Linden
+%A Harper Willow
+%A Rowan Cedar
+%T Notes on incremental backup and block sorting
+%J Journal of Invented Garden Studies
+%V 8
+%N 9
+%P 400-880
+%D 1989
+%K hash trees, stairway
+
+%A Casey Cedar
+%A Riley Thorne
+%A Frankie Birch
+%T Notes on table lookup and dictionary coding
+%J Journal of Invented Harbor Studies
+%V 21
+%N 9
+%P 160-603
+%D 2006
+%K file recovery, valley
+
+%A Avery Hazel
+%A Riley Yew
+%T Notes on table lookup and stream parsing
+%J Journal of Invented Archive Studies
+%V 3
+%N 5
+%P 429-644
+%D 2011
+%K file recovery, archive
+
+%A Quinn Alder
+%T Notes on block sorting and table lookup
+%J Journal of Invented Orchard Studies
+%V 31
+%N 5
+%P 100-777
+%D 1994
+%K table lookup, garden
+
+%A Ellis Alder
+%A Ellis Willow
+%A Morgan Linden
+%T Notes on hash trees and stream parsing
+%J Journal of Invented Bridge Studies
+%V 22
+%N 10
+%P 344-801
+%D 2002
+%K incremental backup, notebook
+
+%A Frankie Birch
+%T Notes on window sizes and window sizes
+%J Journal of Invented Ledger Studies
+%V 8
+%N 8
+%P 227-753
+%D 1987
+%K file recovery, market
+
+%A Devon Rowe
+%A Frankie Cedar
+%A Frankie Maple
+%T Notes on window sizes and dictionary coding
+%J Journal of Invented Notebook Studies
+%V 3
+%N 8
+%P 146-743
+%D 2006
+%K block sorting, harbor
+
+%A Casey Maple
+%A Frankie Cedar
+%A Morgan Yew
+%T Notes on window sizes and block sorting
+%J Journal of Invented Workshop Studies
+%V 3
+%N 7
+%P 451-772
+%D 2017
+%K block sorting, signal
+
+%A Rowan Yew
+%A Jordan Hazel
+%A Riley Rowe
+%T Notes on entropy estimates and incremental backup
+%J Journal of Invented Station Studies
+%V 12
+%N 11
+%P 391-874
+%D 1989
+%K archive integrity, notebook
+
+%A Devon Oakes
+%A Casey Maple
+%T Notes on table lookup and dictionary coding
+%J Journal of Invented Harbor Studies
+%V 14
+%N 4
+%P 289-647
+%D 1991
+%K file recovery, harbor
+
+%A Casey Thorne
+%A Jordan Cedar
+%T Notes on window sizes and dictionary coding
+%J Journal of Invented Workshop Studies
+%V 18
+%N 12
+%P 412-567
+%D 1983
+%K file recovery, market
+
+%A Blake Alder
+%T Notes on table lookup and archive integrity
+%J Journal of Invented Valley Studies
+%V 6
+%N 6
+%P 140-601
+%D 1989
+%K block sorting, window
+
+%A Casey Oakes
+%T Notes on hash trees and incremental backup
+%J Journal of Invented Valley Studies
+%V 8
+%N 3
+%P 237-638
+%D 2007
+%K window sizes, market
+
+%A Ellis Elm
+%T Notes on stream parsing and window sizes
+%J Journal of Invented Garden Studies
+%V 5
+%N 8
+%P 374-626
+%D 2011
+%K entropy estimates, ledger
+
+%A Avery Alder
+%A Harper Yew
+%T Notes on hash trees and dictionary coding
+%J Journal of Invented Clock Studies
+%V 4
+%N 6
+%P 403-892
+%D 2003
+%K window sizes, garden
+
+%A Quinn Oakes
+%A Quinn Cedar
+%A Morgan Maple
+%T Notes on archive integrity and entropy estimates
+%J Journal of Invented Signal Studies
+%V 33
+%N 8
+%P 174-729
+%D 2014
+%K table lookup, clock
+
+%A Devon Rowe
+%A Avery Oakes
+%A Avery Willow
+%T Notes on table lookup and dictionary coding
+%J Journal of Invented Meadow Studies
+%V 17
+%N 6
+%P 476-624
+%D 2013
+%K stream parsing, orchard
+
+%A Jordan Willow
+%A Blake Willow
+%A Avery Cedar
+%T Notes on table lookup and incremental backup
+%J Journal of Invented Window Studies
+%V 10
+%N 5
+%P 446-719
+%D 2000
+%K archive integrity, market
+
+%A Avery Linden
+%A Morgan Birch
+%A Rowan Yew
+%T Notes on stream parsing and incremental backup
+%J Journal of Invented Window Studies
+%V 6
+%N 9
+%P 485-770
+%D 1980
+%K window sizes, harbor
+
+%A Ellis Thorne
+%A Quinn Yew
+%A Frankie Hazel
+%T Notes on incremental backup and archive integrity
+%J Journal of Invented Orchard Studies
+%V 1
+%N 8
+%P 343-682
+%D 2021
+%K incremental backup, orchard
+
+%A Rowan Cedar
+%A Frankie Birch
+%T Notes on hash trees and hash trees
+%J Journal of Invented Lantern Studies
+%V 35
+%N 8
+%P 246-814
+%D 2013
+%K hash trees, station
+
+%A Blake Willow
+%A Avery Linden
+%A Rowan Yew
+%T Notes on window sizes and archive integrity
+%J Journal of Invented Notebook Studies
+%V 28
+%N 12
+%P 498-822
+%D 1998
+%K file recovery, clock
+
+%A Harper Oakes
+%T Notes on block sorting and entropy estimates
+%J Journal of Invented Workshop Studies
+%V 36
+%N 7
+%P 472-858
+%D 1993
+%K dictionary coding, archive
+
+%A Quinn Birch
+%A Quinn Alder
+%T Notes on file recovery and incremental backup
+%J Journal of Invented Stairway Studies
+%V 15
+%N 10
+%P 241-628
+%D 2009
+%K file recovery, window
+
+%A Casey Yew
+%A Ellis Hazel
+%A Riley Cedar
+%T Notes on stream parsing and dictionary coding
+%J Journal of Invented Ledger Studies
+%V 2
+%N 8
+%P 129-825
+%D 1982
+%K dictionary coding, clock
+
+%A Frankie Willow
+%A Blake Cedar
+%T Notes on dictionary coding and stream parsing
+%J Journal of Invented Workshop Studies
+%V 19
+%N 5
+%P 195-690
+%D 1998
+%K file recovery, window
+
+%A Morgan Alder
+%A Jordan Willow
+%T Notes on file recovery and entropy estimates
+%J Journal of Invented Orchard Studies
+%V 34
+%N 9
+%P 415-559
+%D 1981
+%K hash trees, workshop
+
+%A Blake Alder
+%T Notes on incremental backup and window sizes
+%J Journal of Invented Meadow Studies
+%V 6
+%N 11
+%P 151-876
+%D 2018
+%K file recovery, engine
+
+%A Harper Linden
+%A Avery Alder
+%T Notes on table lookup and hash trees
+%J Journal of Invented Window Studies
+%V 39
+%N 9
+%P 382-621
+%D 2000
+%K block sorting, market
+
+%A Riley Linden
+%A Casey Alder
+%A Avery Rowe
+%T Notes on table lookup and entropy estimates
+%J Journal of Invented Ledger Studies
+%V 13
+%N 1
+%P 418-504
+%D 1980
+%K entropy estimates, notebook
+
+%A Devon Birch
+%T Notes on block sorting and window sizes
+%J Journal of Invented Valley Studies
+%V 17
+%N 7
+%P 369-810
+%D 2021
+%K dictionary coding, orchard
+
+%A Frankie Birch
+%A Devon Elm
+%T Notes on entropy estimates and file recovery
+%J Journal of Invented Letter Studies
+%V 24
+%N 9
+%P 395-668
+%D 2002
+%K archive integrity, meadow
+
+%A Casey Oakes
+%A Blake Elm
+%A Blake Linden
+%T Notes on window sizes and dictionary coding
+%J Journal of Invented Meadow Studies
+%V 4
+%N 12
+%P 263-641
+%D 2012
+%K block sorting, river
+
+%A Frankie Willow
+%T Notes on stream parsing and incremental backup
+%J Journal of Invented Meadow Studies
+%V 9
+%N 3
+%P 479-592
+%D 1981
+%K window sizes, archive
+
+%A Casey Linden
+%A Avery Rowe
+%T Notes on archive integrity and block sorting
+%J Journal of Invented Letter Studies
+%V 21
+%N 9
+%P 275-581
+%D 2023
+%K table lookup, workshop
+
+%A Casey Maple
+%A Blake Birch
+%A Frankie Hazel
+%T Notes on entropy estimates and file recovery
+%J Journal of Invented Letter Studies
+%V 28
+%N 6
+%P 427-661
+%D 2000
+%K block sorting, letter
+
+%A Ellis Rowe
+%A Blake Willow
+%T Notes on entropy estimates and entropy estimates
+%J Journal of Invented Clock Studies
+%V 36
+%N 12
+%P 405-670
+%D 1988
+%K stream parsing, orchard
+
+%A Rowan Yew
+%A Avery Thorne
+%A Blake Hazel
+%T Notes on entropy estimates and window sizes
+%J Journal of Invented Valley Studies
+%V 4
+%N 2
+%P 476-837
+%D 2014
+%K file recovery, notebook
+
+%A Avery Linden
+%A Rowan Birch
+%A Frankie Cedar
+%T Notes on hash trees and block sorting
+%J Journal of Invented Lantern Studies
+%V 21
+%N 12
+%P 345-874
+%D 2020
+%K archive integrity, workshop
+
+%A Frankie Elm
+%T Notes on block sorting and incremental backup
+%J Journal of Invented Stairway Studies
+%V 5
+%N 12
+%P 303-768
+%D 2000
+%K incremental backup, garden
+
+%A Jordan Rowe
+%A Blake Willow
+%A Harper Hazel
+%T Notes on stream parsing and file recovery
+%J Journal of Invented Signal Studies
+%V 12
+%N 3
+%P 352-766
+%D 1995
+%K block sorting, market
+
+%A Avery Hazel
+%A Jordan Hazel
+%T Notes on stream parsing and archive integrity
+%J Journal of Invented Bridge Studies
+%V 40
+%N 6
+%P 435-755
+%D 1995
+%K archive integrity, archive
+
+%A Riley Maple
+%A Frankie Oakes
+%T Notes on entropy estimates and entropy estimates
+%J Journal of Invented Archive Studies
+%V 24
+%N 3
+%P 323-762
+%D 2009
+%K block sorting, lantern
+
+%A Devon Oakes
+%T Notes on block sorting and dictionary coding
+%J Journal of Invented Station Studies
+%V 31
+%N 2
+%P 269-594
+%D 1990
+%K entropy estimates, ledger
+
+%A Frankie Alder
+%A Avery Alder
+%A Jordan Cedar
+%T Notes on table lookup and dictionary coding
+%J Journal of Invented Notebook Studies
+%V 22
+%N 1
+%P 451-833
+%D 2003
+%K incremental backup, engine
+
+%A Casey Cedar
+%A Quinn Birch
+%A Morgan Rowe
+%T Notes on dictionary coding and archive integrity
+%J Journal of Invented Notebook Studies
+%V 27
+%N 9
+%P 262-834
+%D 2019
+%K dictionary coding, ledger
+
+%A Avery Alder
+%A Devon Linden
+%A Avery Yew
+%T Notes on stream parsing and incremental backup
+%J Journal of Invented Archive Studies
+%V 25
+%N 3
+%P 367-840
+%D 2002
+%K stream parsing, market
+
+%A Morgan Willow
+%T Notes on dictionary coding and block sorting
+%J Journal of Invented Engine Studies
+%V 8
+%N 12
+%P 427-746
+%D 2000
+%K entropy estimates, window
+
+%A Harper Elm
+%T Notes on table lookup and incremental backup
+%J Journal of Invented Bridge Studies
+%V 24
+%N 6
+%P 316-871
+%D 2006
+%K hash trees, clock
+
+%A Riley Willow
+%A Ellis Willow
+%T Notes on file recovery and dictionary coding
+%J Journal of Invented Garden Studies
+%V 19
+%N 4
+%P 321-868
+%D 2022
+%K table lookup, station
+
+%A Blake Rowe
+%A Frankie Willow
+%T Notes on hash trees and window sizes
+%J Journal of Invented Lantern Studies
+%V 12
+%N 9
+%P 128-640
+%D 1988
+%K incremental backup, harbor
+
+%A Morgan Elm
+%A Harper Yew
+%A Harper Maple
+%T Notes on table lookup and entropy estimates
+%J Journal of Invented Workshop Studies
+%V 16
+%N 12
+%P 210-529
+%D 2022
+%K window sizes, engine
+
+%A Devon Linden
+%A Avery Yew
+%A Morgan Willow
+%T Notes on file recovery and incremental backup
+%J Journal of Invented Meadow Studies
+%V 7
+%N 12
+%P 109-628
+%D 1982
+%K block sorting, lantern
+
+%A Jordan Maple
+%T Notes on hash trees and entropy estimates
+%J Journal of Invented River Studies
+%V 3
+%N 10
+%P 184-718
+%D 1994
+%K file recovery, letter
+
+%A Quinn Yew
+%A Harper Linden
+%A Casey Alder
+%T Notes on archive integrity and dictionary coding
+%J Journal of Invented Workshop Studies
+%V 25
+%N 10
+%P 178-641
+%D 2000
+%K stream parsing, stairway
+
+%A Ellis Thorne
+%A Devon Hazel
+%A Casey Oakes
+%T Notes on block sorting and incremental backup
+%J Journal of Invented Garden Studies
+%V 34
+%N 12
+%P 277-716
+%D 1993
+%K table lookup, orchard
+
+%A Riley Rowe
+%A Morgan Elm
+%T Notes on file recovery and hash trees
+%J Journal of Invented Window Studies
+%V 9
+%N 6
+%P 339-576
+%D 1991
+%K block sorting, garden
+
+%A Morgan Maple
+%A Avery Cedar
+%A Jordan Thorne
+%T Notes on archive integrity and table lookup
+%J Journal of Invented Clock Studies
+%V 8
+%N 3
+%P 167-874
+%D 2009
+%K entropy estimates, garden
+
+%A Jordan Elm
+%A Rowan Willow
+%A Quinn Cedar
+%T Notes on stream parsing and table lookup
+%J Journal of Invented Engine Studies
+%V 16
+%N 8
+%P 199-873
+%D 1984
+%K table lookup, meadow
+
+%A Devon Linden
+%A Devon Birch
+%A Jordan Oakes
+%T Notes on archive integrity and entropy estimates
+%J Journal of Invented Archive Studies
+%V 38
+%N 5
+%P 321-740
+%D 2017
+%K window sizes, meadow
+
+%A Avery Hazel
+%A Morgan Willow
+%T Notes on table lookup and dictionary coding
+%J Journal of Invented Engine Studies
+%V 37
+%N 7
+%P 211-506
+%D 2010
+%K window sizes, signal
+
+%A Casey Cedar
+%A Avery Yew
+%T Notes on file recovery and file recovery
+%J Journal of Invented Signal Studies
+%V 24
+%N 7
+%P 230-823
+%D 2005
+%K incremental backup, window
+
+%A Devon Oakes
+%A Casey Alder
+%A Frankie Thorne
+%T Notes on dictionary coding and dictionary coding
+%J Journal of Invented Orchard Studies
+%V 9
+%N 8
+%P 424-758
+%D 1998
+%K incremental backup, river
+
+%A Casey Willow
+%A Morgan Cedar
+%A Frankie Hazel
+%T Notes on hash trees and table lookup
+%J Journal of Invented Valley Studies
+%V 22
+%N 8
+%P 194-655
+%D 1988
+%K dictionary coding, window
+
+%A Frankie Hazel
+%T Notes on entropy estimates and dictionary coding
+%J Journal of Invented Ledger Studies
+%V 7
+%N 6
+%P 416-749
+%D 2014
+%K dictionary coding, letter
+
+%A Morgan Hazel
+%T Notes on archive integrity and dictionary coding
+%J Journal of Invented Notebook Studies
+%V 19
+%N 10
+%P 296-682
+%D 1997
+%K block sorting, bridge
+
+%A Quinn Yew
+%A Frankie Yew
+%A Ellis Maple
+%T Notes on dictionary coding and incremental backup
+%J Journal of Invented Clock Studies
+%V 29
+%N 2
+%P 441-510
+%D 2014
+%K block sorting, notebook
+
+%A Casey Birch
+%T Notes on file recovery and window sizes
+%J Journal of Invented Workshop Studies
+%V 4
+%N 9
+%P 136-852
+%D 2012
+%K dictionary coding, letter
+
+%A Morgan Birch
+%T Notes on window sizes and file recovery
+%J Journal of Invented River Studies
+%V 39
+%N 7
+%P 494-747
+%D 2022
+%K dictionary coding, signal
+
+%A Blake Thorne
+%T Notes on window sizes and archive integrity
+%J Journal of Invented Window Studies
+%V 22
+%N 1
+%P 431-798
+%D 2006
+%K dictionary coding, valley
+
+%A Frankie Maple
+%A Frankie Rowe
+%T Notes on dictionary coding and hash trees
+%J Journal of Invented Workshop Studies
+%V 19
+%N 1
+%P 254-821
+%D 2000
+%K entropy estimates, notebook
+
+%A Quinn Alder
+%A Devon Willow
+%A Morgan Thorne
+%T Notes on entropy estimates and incremental backup
+%J Journal of Invented Stairway Studies
+%V 9
+%N 2
+%P 184-517
+%D 2012
+%K file recovery, valley
+
+%A Blake Birch
+%A Blake Willow
+%T Notes on block sorting and incremental backup
+%J Journal of Invented Market Studies
+%V 5
+%N 3
+%P 142-639
+%D 1992
+%K incremental backup, archive
+
+%A Jordan Hazel
+%A Quinn Linden
+%T Notes on archive integrity and block sorting
+%J Journal of Invented Bridge Studies
+%V 19
+%N 10
+%P 214-536
+%D 1996
+%K file recovery, meadow
+
+%A Rowan Oakes
+%A Quinn Birch
+%A Rowan Alder
+%T Notes on window sizes and stream parsing
+%J Journal of Invented Garden Studies
+%V 14
+%N 10
+%P 246-824
+%D 2001
+%K window sizes, harbor
+
+%A Frankie Linden
+%A Frankie Birch
+%T Notes on file recovery and archive integrity
+%J Journal of Invented Orchard Studies
+%V 13
+%N 12
+%P 450-550
+%D 2006
+%K table lookup, stairway
+
+%A Rowan Hazel
+%A Morgan Alder
+%T Notes on stream parsing and entropy estimates
+%J Journal of Invented Station Studies
+%V 31
+%N 7
+%P 114-797
+%D 1983
+%K stream parsing, stairway
+
+%A Quinn Yew
+%A Blake Cedar
+%T Notes on incremental backup and file recovery
+%J Journal of Invented Clock Studies
+%V 10
+%N 10
+%P 348-805
+%D 2005
+%K block sorting, archive
+
+%A Harper Maple
+%A Rowan Alder
+%A Jordan Hazel
+%T Notes on stream parsing and hash trees
+%J Journal of Invented Engine Studies
+%V 8
+%N 11
+%P 374-598
+%D 1991
+%K table lookup, archive
+
+%A Casey Hazel
+%A Ellis Linden
+%T Notes on stream parsing and archive integrity
+%J Journal of Invented Workshop Studies
+%V 24
+%N 3
+%P 233-506
+%D 1983
+%K incremental backup, engine
+
+%A Avery Elm
+%A Rowan Thorne
+%A Ellis Cedar
+%T Notes on hash trees and window sizes
+%J Journal of Invented Station Studies
+%V 18
+%N 10
+%P 391-639
+%D 2008
+%K dictionary coding, archive
+
+%A Harper Oakes
+%A Ellis Elm
+%T Notes on stream parsing and incremental backup
+%J Journal of Invented Meadow Studies
+%V 26
+%N 7
+%P 153-793
+%D 1982
+%K block sorting, garden
+
+%A Devon Linden
+%A Blake Thorne
+%T Notes on table lookup and table lookup
+%J Journal of Invented Valley Studies
+%V 19
+%N 5
+%P 120-852
+%D 1995
+%K window sizes, harbor
+
+%A Frankie Birch
+%A Avery Linden
+%T Notes on hash trees and window sizes
+%J Journal of Invented Workshop Studies
+%V 38
+%N 8
+%P 465-529
+%D 2011
+%K stream parsing, clock
+
+%A Harper Elm
+%A Avery Hazel
+%T Notes on file recovery and archive integrity
+%J Journal of Invented Market Studies
+%V 8
+%N 2
+%P 405-637
+%D 1980
+%K window sizes, clock
+
+%A Frankie Birch
+%A Jordan Elm
+%A Rowan Linden
+%T Notes on entropy estimates and window sizes
+%J Journal of Invented Window Studies
+%V 12
+%N 8
+%P 230-521
+%D 2002
+%K incremental backup, harbor
+
+%A Devon Birch
+%A Harper Thorne
+%T Notes on entropy estimates and file recovery
+%J Journal of Invented Orchard Studies
+%V 26
+%N 9
+%P 122-718
+%D 1997
+%K file recovery, valley
+
+%A Rowan Yew
+%A Blake Birch
+%A Blake Linden
+%T Notes on table lookup and hash trees
+%J Journal of Invented Notebook Studies
+%V 31
+%N 11
+%P 484-634
+%D 2005
+%K hash trees, window
+
+%A Riley Oakes
+%A Frankie Rowe
+%T Notes on entropy estimates and entropy estimates
+%J Journal of Invented Engine Studies
+%V 13
+%N 9
+%P 266-610
+%D 2011
+%K dictionary coding, notebook
+
+%A Morgan Yew
+%A Blake Willow
+%T Notes on hash trees and table lookup
+%J Journal of Invented Orchard Studies
+%V 17
+%N 1
+%P 273-705
+%D 1985
+%K block sorting, window
+
+%A Ellis Willow
+%T Notes on block sorting and window sizes
+%J Journal of Invented Engine Studies
+%V 4
+%N 5
+%P 111-899
+%D 1998
+%K block sorting, orchard
+
+%A Jordan Rowe
+%A Quinn Linden
+%T Notes on window sizes and stream parsing
+%J Journal of Invented Engine Studies
+%V 26
+%N 8
+%P 172-555
+%D 1985
+%K file recovery, stairway
+
+%A Casey Cedar
+%A Jordan Cedar
+%A Avery Oakes
+%T Notes on entropy estimates and dictionary coding
+%J Journal of Invented Garden Studies
+%V 7
+%N 5
+%P 446-718
+%D 2017
+%K file recovery, orchard
+
+%A Morgan Rowe
+%A Rowan Rowe
+%T Notes on window sizes and file recovery
+%J Journal of Invented Garden Studies
+%V 7
+%N 12
+%P 371-510
+%D 1990
+%K stream parsing, archive
+
+%A Riley Elm
+%A Rowan Birch
+%A Devon Rowe
+%T Notes on stream parsing and stream parsing
+%J Journal of Invented Station Studies
+%V 24
+%N 2
+%P 273-735
+%D 2022
+%K file recovery, market
+
+%A Devon Birch
+%A Harper Elm
+%T Notes on dictionary coding and incremental backup
+%J Journal of Invented Window Studies
+%V 20
+%N 6
+%P 426-599
+%D 2009
+%K incremental backup, engine
+
+%A Avery Rowe
+%A Devon Yew
+%T Notes on hash trees and dictionary coding
+%J Journal of Invented Bridge Studies
+%V 20
+%N 7
+%P 238-509
+%D 2002
+%K dictionary coding, lantern
+
+%A Blake Elm
+%A Jordan Maple
+%T Notes on archive integrity and stream parsing
+%J Journal of Invented River Studies
+%V 6
+%N 4
+%P 175-538
+%D 1993
+%K file recovery, bridge
+
+%A Ellis Cedar
+%A Riley Maple
+%A Devon Maple
+%T Notes on block sorting and block sorting
+%J Journal of Invented Bridge Studies
+%V 18
+%N 3
+%P 336-811
+%D 1997
+%K entropy estimates, ledger
+
+%A Rowan Yew
+%T Notes on hash trees and window sizes
+%J Journal of Invented Market Studies
+%V 7
+%N 8
+%P 262-551
+%D 1984
+%K block sorting, station
+
+%A Quinn Oakes
+%A Blake Alder
+%A Harper Elm
+%T Notes on window sizes and table lookup
+%J Journal of Invented Signal Studies
+%V 38
+%N 9
+%P 170-576
+%D 2000
+%K hash trees, orchard
+
+%A Ellis Linden
+%T Notes on incremental backup and stream parsing
+%J Journal of Invented Clock Studies
+%V 21
+%N 9
+%P 466-857
+%D 1996
+%K archive integrity, letter
+
+%A Quinn Willow
+%T Notes on table lookup and stream parsing
+%J Journal of Invented Engine Studies
+%V 25
+%N 10
+%P 401-851
+%D 1999
+%K file recovery, notebook
+
+%A Frankie Yew
+%A Harper Linden
+%T Notes on archive integrity and window sizes
+%J Journal of Invented Window Studies
+%V 32
+%N 9
+%P 229-522
+%D 1994
+%K entropy estimates, valley
+
+%A Riley Maple
+%T Notes on stream parsing and stream parsing
+%J Journal of Invented Station Studies
+%V 15
+%N 12
+%P 453-850
+%D 2002
+%K entropy estimates, clock
+
+%A Blake Linden
+%T Notes on table lookup and stream parsing
+%J Journal of Invented Notebook Studies
+%V 33
+%N 7
+%P 422-757
+%D 1985
+%K hash trees, lantern
+
+%A Riley Hazel
+%A Riley Elm
+%T Notes on hash trees and window sizes
+%J Journal of Invented Meadow Studies
+%V 23
+%N 9
+%P 303-554
+%D 2000
+%K block sorting, bridge
+
+%A Quinn Yew
+%A Casey Yew
+%A Casey Elm
+%T Notes on incremental backup and dictionary coding
+%J Journal of Invented Notebook Studies
+%V 38
+%N 7
+%P 211-635
+%D 1989
+%K entropy estimates, signal
+
+%A Morgan Birch
+%A Morgan Hazel
+%A Rowan Linden
+%T Notes on table lookup and dictionary coding
+%J Journal of Invented River Studies
+%V 8
+%N 6
+%P 395-865
+%D 2004
+%K dictionary coding, notebook
+
+%A Casey Linden
+%T Notes on entropy estimates and table lookup
+%J Journal of Invented Orchard Studies
+%V 27
+%N 2
+%P 483-842
+%D 1982
+%K incremental backup, notebook
+
+%A Jordan Hazel
+%A Devon Elm
+%A Riley Rowe
+%T Notes on incremental backup and table lookup
+%J Journal of Invented Signal Studies
+%V 21
+%N 9
+%P 218-754
+%D 2002
+%K incremental backup, engine
+
+%A Harper Oakes
+%A Morgan Hazel
+%A Morgan Maple
+%T Notes on table lookup and archive integrity
+%J Journal of Invented Market Studies
+%V 13
+%N 9
+%P 400-683
+%D 1980
+%K archive integrity, stairway
+
+%A Harper Linden
+%T Notes on window sizes and incremental backup
+%J Journal of Invented Notebook Studies
+%V 31
+%N 8
+%P 315-707
+%D 1994
+%K block sorting, clock
+
+%A Casey Rowe
+%T Notes on table lookup and stream parsing
+%J Journal of Invented Notebook Studies
+%V 40
+%N 2
+%P 299-577
+%D 1987
+%K hash trees, valley
+
+%A Morgan Oakes
+%T Notes on table lookup and hash trees
+%J Journal of Invented Ledger Studies
+%V 28
+%N 8
+%P 406-687
+%D 1984
+%K stream parsing, market
+
+%A Devon Elm
+%A Riley Oakes
+%T Notes on window sizes and stream parsing
+%J Journal of Invented Stairway Studies
+%V 19
+%N 1
+%P 354-803
+%D 2018
+%K stream parsing, bridge
+
+%A Devon Elm
+%A Rowan Linden
+%T Notes on incremental backup and archive integrity
+%J Journal of Invented Valley Studies
+%V 12
+%N 11
+%P 401-599
+%D 2023
+%K incremental backup, stairway
+
+%A Avery Willow
+%A Ellis Thorne
+%A Jordan Alder
+%T Notes on dictionary coding and table lookup
+%J Journal of Invented Stairway Studies
+%V 5
+%N 11
+%P 147-620
+%D 2023
+%K incremental backup, clock
+
+%A Blake Hazel
+%A Casey Elm
+%T Notes on table lookup and hash trees
+%J Journal of Invented Market Studies
+%V 6
+%N 12
+%P 440-586
+%D 2009
+%K block sorting, archive
+
+%A Harper Cedar
+%T Notes on table lookup and stream parsing
+%J Journal of Invented Valley Studies
+%V 21
+%N 4
+%P 129-718
+%D 2014
+%K file recovery, market
+
+%A Frankie Yew
+%T Notes on table lookup and file recovery
+%J Journal of Invented Engine Studies
+%V 29
+%N 11
+%P 187-846
+%D 1985
+%K entropy estimates, stairway
+
+%A Devon Willow
+%T Notes on dictionary coding and dictionary coding
+%J Journal of Invented Orchard Studies
+%V 12
+%N 7
+%P 487-896
+%D 2014
+%K window sizes, window
+
+%A Casey Hazel
+%T Notes on dictionary coding and window sizes
+%J Journal of Invented River Studies
+%V 12
+%N 7
+%P 118-539
+%D 1997
+%K block sorting, valley
+
+%A Quinn Cedar
+%A Ellis Willow
+%T Notes on stream parsing and file recovery
+%J Journal of Invented Meadow Studies
+%V 33
+%N 5
+%P 171-563
+%D 1984
+%K window sizes, stairway
+
+%A Blake Thorne
+%T Notes on table lookup and incremental backup
+%J Journal of Invented Lantern Studies
+%V 14
+%N 5
+%P 276-591
+%D 1989
+%K stream parsing, bridge
+
+%A Blake Alder
+%T Notes on block sorting and block sorting
+%J Journal of Invented Letter Studies
+%V 38
+%N 6
+%P 403-698
+%D 2016
+%K table lookup, station
+
+%A Avery Willow
+%A Ellis Rowe
+%A Morgan Cedar
+%T Notes on file recovery and window sizes
+%J Journal of Invented Station Studies
+%V 20
+%N 3
+%P 392-577
+%D 1983
+%K stream parsing, garden
+
+%A Frankie Yew
+%A Harper Rowe
+%A Casey Willow
+%T Notes on dictionary coding and stream parsing
+%J Journal of Invented Bridge Studies
+%V 26
+%N 2
+%P 151-538
+%D 2019
+%K block sorting, workshop
+
+%A Casey Maple
+%A Avery Yew
+%A Avery Maple
+%T Notes on archive integrity and entropy estimates
+%J Journal of Invented Engine Studies
+%V 22
+%N 1
+%P 257-521
+%D 2012
+%K block sorting, archive
+
+%A Frankie Cedar
+%A Ellis Yew
+%T Notes on archive integrity and entropy estimates
+%J Journal of Invented Orchard Studies
+%V 1
+%N 5
+%P 214-833
+%D 2002
+%K file recovery, letter
+
+%A Blake Willow
+%A Harper Linden
+%T Notes on file recovery and archive integrity
+%J Journal of Invented Letter Studies
+%V 22
+%N 4
+%P 135-744
+%D 1987
+%K hash trees, station
+
+%A Harper Linden
+%A Quinn Rowe
+%A Morgan Birch
+%T Notes on archive integrity and incremental backup
+%J Journal of Invented Clock Studies
+%V 4
+%N 6
+%P 459-804
+%D 2008
+%K file recovery, market
+
+%A Casey Yew
+%A Riley Linden
+%A Morgan Hazel
+%T Notes on hash trees and archive integrity
+%J Journal of Invented Station Studies
+%V 33
+%N 7
+%P 465-563
+%D 2002
+%K dictionary coding, stairway
+
+%A Blake Maple
+%A Morgan Alder
+%A Morgan Elm
+%T Notes on table lookup and file recovery
+%J Journal of Invented Market Studies
+%V 40
+%N 4
+%P 144-513
+%D 2012
+%K file recovery, stairway
+
+%A Harper Maple
+%A Devon Hazel
+%A Frankie Alder
+%T Notes on hash trees and stream parsing
+%J Journal of Invented Market Studies
+%V 12
+%N 6
+%P 306-764
+%D 1987
+%K entropy estimates, garden
+
+%A Devon Alder
+%T Notes on entropy estimates and incremental backup
+%J Journal of Invented Meadow Studies
+%V 22
+%N 11
+%P 190-508
+%D 2008
+%K file recovery, orchard
+
+%A Blake Cedar
+%A Ellis Hazel
+%T Notes on stream parsing and window sizes
+%J Journal of Invented Window Studies
+%V 13
+%N 10
+%P 323-700
+%D 1986
+%K table lookup, orchard
+
+%A Devon Thorne
+%A Avery Maple
+%A Casey Linden
+%T Notes on dictionary coding and stream parsing
+%J Journal of Invented Letter Studies
+%V 8
+%N 2
+%P 358-832
+%D 1992
+%K entropy estimates, workshop
+
+%A Harper Hazel
+%A Frankie Alder
+%A Harper Oakes
+%T Notes on table lookup and window sizes
+%J Journal of Invented Notebook Studies
+%V 31
+%N 12
+%P 361-626
+%D 1994
+%K incremental backup, engine
+
+%A Quinn Yew
+%T Notes on table lookup and incremental backup
+%J Journal of Invented Stairway Studies
+%V 25
+%N 10
+%P 413-560
+%D 1983
+%K entropy estimates, workshop
+
+%A Avery Alder
+%A Riley Maple
+%T Notes on stream parsing and entropy estimates
+%J Journal of Invented Garden Studies
+%V 40
+%N 3
+%P 480-756
+%D 2006
+%K table lookup, orchard
+
+%A Devon Rowe
+%T Notes on incremental backup and archive integrity
+%J Journal of Invented Harbor Studies
+%V 36
+%N 7
+%P 174-512
+%D 2016
+%K block sorting, harbor
+
+%A Riley Linden
+%A Riley Cedar
+%T Notes on archive integrity and archive integrity
+%J Journal of Invented Market Studies
+%V 18
+%N 8
+%P 256-696
+%D 2023
+%K dictionary coding, letter
+
+%A Frankie Rowe
+%A Riley Birch
+%T Notes on file recovery and stream parsing
+%J Journal of Invented Meadow Studies
+%V 24
+%N 7
+%P 112-822
+%D 1990
+%K window sizes, orchard
+
+%A Casey Linden
+%A Frankie Hazel
+%T Notes on archive integrity and incremental backup
+%J Journal of Invented Lantern Studies
+%V 23
+%N 2
+%P 457-570
+%D 2002
+%K entropy estimates, clock
+
+%A Ellis Oakes
+%A Devon Yew
+%T Notes on entropy estimates and hash trees
+%J Journal of Invented Clock Studies
+%V 10
+%N 10
+%P 277-616
+%D 1999
+%K incremental backup, valley
+
+%A Avery Maple
+%T Notes on incremental backup and entropy estimates
+%J Journal of Invented Orchard Studies
+%V 16
+%N 1
+%P 212-629
+%D 1981
+%K block sorting, notebook
+
+%A Harper Cedar
+%T Notes on dictionary coding and stream parsing
+%J Journal of Invented Workshop Studies
+%V 38
+%N 6
+%P 422-829
+%D 2004
+%K hash trees, stairway
+
+%A Blake Elm
+%A Rowan Elm
+%A Harper Oakes
+%T Notes on file recovery and file recovery
+%J Journal of Invented Lantern Studies
+%V 38
+%N 8
+%P 198-836
+%D 1992
+%K incremental backup, market
+
+%A Avery Elm
+%T Notes on hash trees and incremental backup
+%J Journal of Invented Harbor Studies
+%V 21
+%N 8
+%P 293-644
+%D 1982
+%K block sorting, engine
+
+%A Casey Yew
+%T Notes on table lookup and stream parsing
+%J Journal of Invented Ledger Studies
+%V 33
+%N 5
+%P 191-800
+%D 2015
+%K block sorting, river
+
+%A Blake Yew
+%A Ellis Oakes
+%A Morgan Birch
+%T Notes on file recovery and file recovery
+%J Journal of Invented River Studies
+%V 6
+%N 6
+%P 421-682
+%D 1992
+%K archive integrity, ledger
+
+%A Harper Yew
+%T Notes on file recovery and window sizes
+%J Journal of Invented Ledger Studies
+%V 35
+%N 5
+%P 458-875
+%D 2009
+%K hash trees, workshop
+
+%A Harper Willow
+%A Jordan Elm
+%A Harper Alder
+%T Notes on dictionary coding and archive integrity
+%J Journal of Invented Orchard Studies
+%V 31
+%N 7
+%P 271-589
+%D 2007
+%K table lookup, window
+
+%A Riley Willow
+%A Riley Willow
+%A Casey Thorne
+%T Notes on file recovery and dictionary coding
+%J Journal of Invented Ledger Studies
+%V 23
+%N 12
+%P 452-589
+%D 1995
+%K table lookup, clock
+
+%A Quinn Yew
+%A Ellis Linden
+%A Devon Thorne
+%T Notes on table lookup and archive integrity
+%J Journal of Invented Workshop Studies
+%V 13
+%N 9
+%P 499-625
+%D 2020
+%K stream parsing, engine
+
+%A Quinn Oakes
+%A Jordan Yew
+%T Notes on archive integrity and dictionary coding
+%J Journal of Invented Station Studies
+%V 32
+%N 2
+%P 330-780
+%D 2023
+%K file recovery, garden
+
+%A Avery Willow
+%A Morgan Rowe
+%T Notes on block sorting and archive integrity
+%J Journal of Invented Workshop Studies
+%V 34
+%N 2
+%P 476-771
+%D 2013
+%K file recovery, harbor
+
+%A Quinn Birch
+%A Devon Thorne
+%A Devon Thorne
+%T Notes on table lookup and block sorting
+%J Journal of Invented Garden Studies
+%V 8
+%N 9
+%P 478-865
+%D 1986
+%K archive integrity, stairway
+
+%A Riley Yew
+%T Notes on block sorting and file recovery
+%J Journal of Invented Stairway Studies
+%V 37
+%N 2
+%P 247-554
+%D 2019
+%K stream parsing, river
+
+%A Frankie Cedar
+%T Notes on dictionary coding and stream parsing
+%J Journal of Invented Meadow Studies
+%V 40
+%N 2
+%P 359-579
+%D 1984
+%K table lookup, bridge
+
+%A Blake Alder
+%A Ellis Alder
+%A Jordan Thorne
+%T Notes on incremental backup and incremental backup
+%J Journal of Invented Garden Studies
+%V 28
+%N 1
+%P 485-586
+%D 1997
+%K hash trees, signal
+
+%A Jordan Birch
+%A Rowan Oakes
+%A Jordan Willow
+%T Notes on stream parsing and archive integrity
+%J Journal of Invented Orchard Studies
+%V 17
+%N 9
+%P 474-816
+%D 2017
+%K file recovery, station
+
+%A Frankie Hazel
+%A Rowan Maple
+%T Notes on archive integrity and table lookup
+%J Journal of Invented Valley Studies
+%V 2
+%N 1
+%P 332-788
+%D 1996
+%K stream parsing, market
+
+%A Devon Cedar
+%T Notes on block sorting and table lookup
+%J Journal of Invented Garden Studies
+%V 3
+%N 12
+%P 103-501
+%D 2003
+%K file recovery, window
+
+%A Morgan Maple
+%T Notes on dictionary coding and entropy estimates
+%J Journal of Invented River Studies
+%V 2
+%N 7
+%P 219-793
+%D 2021
+%K incremental backup, orchard
+
+%A Avery Hazel
+%A Casey Rowe
+%A Riley Rowe
+%T Notes on hash trees and stream parsing
+%J Journal of Invented Letter Studies
+%V 40
+%N 3
+%P 191-560
+%D 2009
+%K hash trees, notebook
+
+%A Blake Oakes
+%A Casey Maple
+%A Rowan Maple
+%T Notes on stream parsing and hash trees
+%J Journal of Invented Letter Studies
+%V 22
+%N 10
+%P 273-640
+%D 2013
+%K table lookup, stairway
+
+%A Ellis Cedar
+%A Morgan Cedar
+%T Notes on stream parsing and entropy estimates
+%J Journal of Invented Ledger Studies
+%V 15
+%N 11
+%P 411-702
+%D 2001
+%K stream parsing, letter
+
+%A Blake Alder
+%A Avery Maple
+%A Harper Willow
+%T Notes on incremental backup and file recovery
+%J Journal of Invented Window Studies
+%V 19
+%N 5
+%P 339-659
+%D 1982
+%K window sizes, bridge
+
+%A Ellis Thorne
+%T Notes on archive integrity and file recovery
+%J Journal of Invented Archive Studies
+%V 12
+%N 8
+%P 362-634
+%D 2011
+%K block sorting, workshop
+
+%A Avery Elm
+%A Devon Linden
+%T Notes on archive integrity and incremental backup
+%J Journal of Invented Station Studies
+%V 30
+%N 12
+%P 411-534
+%D 2008
+%K block sorting, signal
+
+%A Rowan Rowe
+%A Morgan Birch
+%A Rowan Thorne
+%T Notes on file recovery and incremental backup
+%J Journal of Invented Engine Studies
+%V 32
+%N 12
+%P 378-608
+%D 1995
+%K dictionary coding, letter
+
+%A Devon Yew
+%T Notes on hash trees and hash trees
+%J Journal of Invented Meadow Studies
+%V 27
+%N 8
+%P 219-517
+%D 2012
+%K entropy estimates, orchard
+
+%A Jordan Willow
+%A Devon Alder
+%T Notes on entropy estimates and dictionary coding
+%J Journal of Invented Window Studies
+%V 26
+%N 8
+%P 117-611
+%D 2015
+%K stream parsing, harbor
+
+%A Morgan Linden
+%A Devon Birch
+%A Avery Elm
+%T Notes on file recovery and dictionary coding
+%J Journal of Invented Engine Studies
+%V 31
+%N 4
+%P 439-887
+%D 2014
+%K stream parsing, garden
+
+%A Avery Oakes
+%A Riley Maple
+%T Notes on archive integrity and stream parsing
+%J Journal of Invented Market Studies
+%V 5
+%N 12
+%P 338-675
+%D 1987
+%K entropy estimates, ledger
+
+%A Casey Birch
+%T Notes on block sorting and table lookup
+%J Journal of Invented Window Studies
+%V 17
+%N 12
+%P 458-840
+%D 1996
+%K incremental backup, archive
+
+%A Jordan Alder
+%A Quinn Thorne
+%A Rowan Birch
+%T Notes on table lookup and table lookup
+%J Journal of Invented Window Studies
+%V 23
+%N 6
+%P 127-617
+%D 1988
+%K archive integrity, letter
+
+%A Avery Thorne
+%A Harper Yew
+%A Riley Linden
+%T Notes on archive integrity and incremental backup
+%J Journal of Invented Archive Studies
+%V 5
+%N 11
+%P 440-863
+%D 1984
+%K table lookup, letter
+
+%A Harper Cedar
+%A Jordan Cedar
+%T Notes on hash trees and incremental backup
+%J Journal of Invented Engine Studies
+%V 20
+%N 6
+%P 301-735
+%D 2024
+%K hash trees, workshop
+
+%A Harper Linden
+%T Notes on dictionary coding and table lookup
+%J Journal of Invented Bridge Studies
+%V 19
+%N 11
+%P 339-661
+%D 1991
+%K table lookup, station
+
+%A Ellis Rowe
+%A Rowan Alder
+%A Riley Thorne
+%T Notes on stream parsing and archive integrity
+%J Journal of Invented Garden Studies
+%V 39
+%N 3
+%P 394-858
+%D 2003
+%K block sorting, market
+
+%A Blake Rowe
+%A Ellis Rowe
+%A Casey Thorne
+%T Notes on hash trees and window sizes
+%J Journal of Invented Orchard Studies
+%V 7
+%N 11
+%P 392-789
+%D 1987
+%K hash trees, ledger
+
+%A Blake Rowe
+%A Harper Cedar
+%A Blake Birch
+%T Notes on dictionary coding and table lookup
+%J Journal of Invented Valley Studies
+%V 33
+%N 12
+%P 234-647
+%D 1981
+%K block sorting, ledger
+
+%A Quinn Birch
+%A Blake Oakes
+%A Blake Elm
+%T Notes on hash trees and stream parsing
+%J Journal of Invented Signal Studies
+%V 26
+%N 3
+%P 437-648
+%D 2008
+%K hash trees, workshop
+
+%A Blake Birch
+%A Devon Elm
+%T Notes on hash trees and dictionary coding
+%J Journal of Invented River Studies
+%V 5
+%N 2
+%P 217-845
+%D 1985
+%K incremental backup, letter
+
+%A Blake Hazel
+%T Notes on window sizes and stream parsing
+%J Journal of Invented River Studies
+%V 24
+%N 6
+%P 448-774
+%D 1988
+%K table lookup, stairway
+
+%A Riley Cedar
+%A Ellis Birch
+%T Notes on incremental backup and window sizes
+%J Journal of Invented Orchard Studies
+%V 4
+%N 12
+%P 367-664
+%D 1993
+%K table lookup, lantern
+
+%A Rowan Yew
+%A Frankie Yew
+%A Harper Thorne
+%T Notes on block sorting and window sizes
+%J Journal of Invented Garden Studies
+%V 32
+%N 6
+%P 133-792
+%D 2011
+%K incremental backup, stairway
+
+%A Casey Hazel
+%A Ellis Yew
+%A Avery Cedar
+%T Notes on window sizes and dictionary coding
+%J Journal of Invented Archive Studies
+%V 25
+%N 12
+%P 190-656
+%D 2001
+%K stream parsing, garden
+
+%A Jordan Linden
+%A Blake Rowe
+%T Notes on archive integrity and archive integrity
+%J Journal of Invented Station Studies
+%V 24
+%N 4
+%P 268-712
+%D 2008
+%K stream parsing, notebook
+
+%A Rowan Yew
+%T Notes on block sorting and dictionary coding
+%J Journal of Invented Lantern Studies
+%V 18
+%N 1
+%P 347-621
+%D 2007
+%K dictionary coding, lantern
+
+%A Riley Elm
+%A Morgan Willow
+%T Notes on stream parsing and dictionary coding
+%J Journal of Invented Engine Studies
+%V 38
+%N 1
+%P 241-641
+%D 1994
+%K archive integrity, lantern
+
+%A Ellis Elm
+%A Riley Birch
+%T Notes on dictionary coding and incremental backup
+%J Journal of Invented Valley Studies
+%V 7
+%N 3
+%P 113-690
+%D 1986
+%K window sizes, harbor
+
+%A Rowan Hazel
+%A Jordan Willow
+%T Notes on incremental backup and dictionary coding
+%J Journal of Invented Lantern Studies
+%V 4
+%N 9
+%P 368-681
+%D 2022
+%K table lookup, archive
+
+%A Ellis Thorne
+%A Morgan Alder
+%A Devon Oakes
+%T Notes on incremental backup and incremental backup
+%J Journal of Invented Clock Studies
+%V 30
+%N 3
+%P 377-874
+%D 2015
+%K entropy estimates, harbor
+
+%A Jordan Elm
+%T Notes on entropy estimates and dictionary coding
+%J Journal of Invented Ledger Studies
+%V 21
+%N 9
+%P 166-652
+%D 2008
+%K entropy estimates, meadow
+
+%A Harper Yew
+%A Devon Birch
+%T Notes on incremental backup and stream parsing
+%J Journal of Invented Stairway Studies
+%V 17
+%N 10
+%P 444-727
+%D 2010
+%K entropy estimates, harbor
+
+%A Casey Rowe
+%A Harper Cedar
+%T Notes on incremental backup and window sizes
+%J Journal of Invented Market Studies
+%V 33
+%N 2
+%P 464-647
+%D 1981
+%K window sizes, stairway
+
+%A Frankie Cedar
+%A Jordan Hazel
+%T Notes on stream parsing and file recovery
+%J Journal of Invented Orchard Studies
+%V 16
+%N 4
+%P 289-506
+%D 1982
+%K entropy estimates, ledger
+
+%A Jordan Willow
+%T Notes on dictionary coding and file recovery
+%J Journal of Invented Market Studies
+%V 9
+%N 10
+%P 154-796
+%D 1993
+%K file recovery, market
+
+%A Harper Yew
+%A Devon Willow
+%A Casey Maple
+%T Notes on entropy estimates and entropy estimates
+%J Journal of Invented River Studies
+%V 3
+%N 2
+%P 264-736
+%D 2012
+%K dictionary coding, valley
+
+%A Riley Rowe
+%T Notes on dictionary coding and block sorting
+%J Journal of Invented Ledger Studies
+%V 6
+%N 4
+%P 218-766
+%D 1991
+%K archive integrity, bridge
+
+%A Rowan Elm
+%A Riley Oakes
+%T Notes on window sizes and table lookup
+%J Journal of Invented Lantern Studies
+%V 26
+%N 4
+%P 137-669
+%D 2014
+%K block sorting, engine
+
+%A Quinn Maple
+%A Quinn Linden
+%T Notes on file recovery and table lookup
+%J Journal of Invented Harbor Studies
+%V 12
+%N 8
+%P 331-716
+%D 2002
+%K entropy estimates, archive
+
+%A Harper Oakes
+%A Jordan Birch
+%A Blake Yew
+%T Notes on block sorting and incremental backup
+%J Journal of Invented Valley Studies
+%V 31
+%N 6
+%P 426-850
+%D 2020
+%K entropy estimates, archive
+
+%A Riley Elm
+%A Quinn Alder
+%A Blake Thorne
+%T Notes on entropy estimates and window sizes
+%J Journal of Invented Lantern Studies
+%V 3
+%N 12
+%P 198-565
+%D 2005
+%K block sorting, letter
+
+%A Avery Alder
+%A Riley Yew
+%T Notes on block sorting and table lookup
+%J Journal of Invented Meadow Studies
+%V 4
+%N 5
+%P 418-805
+%D 2007
+%K archive integrity, harbor
+
+%A Jordan Yew
+%T Notes on block sorting and hash trees
+%J Journal of Invented Signal Studies
+%V 13
+%N 2
+%P 208-775
+%D 1983
+%K stream parsing, station
+
+%A Morgan Cedar
+%A Avery Cedar
+%T Notes on window sizes and entropy estimates
+%J Journal of Invented Stairway Studies
+%V 25
+%N 8
+%P 229-875
+%D 1980
+%K table lookup, lantern
+
+%A Quinn Yew
+%T Notes on dictionary coding and table lookup
+%J Journal of Invented Meadow Studies
+%V 35
+%N 2
+%P 492-877
+%D 1987
+%K hash trees, harbor
+
+%A Devon Elm
+%T Notes on window sizes and file recovery
+%J Journal of Invented Engine Studies
+%V 2
+%N 9
+%P 177-721
+%D 1993
+%K archive integrity, signal
+
+%A Harper Birch
+%A Casey Rowe
+%T Notes on window sizes and hash trees
+%J Journal of Invented Notebook Studies
+%V 7
+%N 8
+%P 424-573
+%D 1997
+%K incremental backup, meadow
+
+%A Quinn Hazel
+%A Frankie Yew
+%T Notes on entropy estimates and dictionary coding
+%J Journal of Invented Harbor Studies
+%V 39
+%N 7
+%P 372-890
+%D 1999
+%K stream parsing, letter
+
+%A Rowan Cedar
+%A Rowan Yew
+%T Notes on window sizes and stream parsing
+%J Journal of Invented Clock Studies
+%V 7
+%N 5
+%P 255-830
+%D 1999
+%K archive integrity, harbor
+
+%A Devon Cedar
+%A Rowan Willow
+%T Notes on archive integrity and entropy estimates
+%J Journal of Invented Clock Studies
+%V 18
+%N 2
+%P 209-721
+%D 1986
+%K entropy estimates, orchard
+
+%A Riley Rowe
+%A Devon Maple
+%T Notes on window sizes and stream parsing
+%J Journal of Invented Stairway Studies
+%V 9
+%N 8
+%P 477-885
+%D 1995
+%K dictionary coding, lantern
+
+%A Quinn Cedar
+%A Frankie Willow
+%A Avery Rowe
+%T Notes on hash trees and hash trees
+%J Journal of Invented Signal Studies
+%V 12
+%N 3
+%P 136-681
+%D 1983
+%K hash trees, ledger
+
+%A Blake Willow
+%A Jordan Cedar
+%A Avery Rowe
+%T Notes on incremental backup and window sizes
+%J Journal of Invented Lantern Studies
+%V 8
+%N 9
+%P 111-770
+%D 1997
+%K hash trees, workshop
+
+%A Devon Oakes
+%T Notes on hash trees and file recovery
+%J Journal of Invented Bridge Studies
+%V 21
+%N 4
+%P 479-876
+%D 2021
+%K block sorting, clock
+
+%A Morgan Oakes
+%T Notes on hash trees and archive integrity
+%J Journal of Invented Engine Studies
+%V 30
+%N 8
+%P 350-690
+%D 1987
+%K archive integrity, valley
+
+%A Quinn Alder
+%A Harper Thorne
+%A Morgan Linden
+%T Notes on file recovery and file recovery
+%J Journal of Invented Workshop Studies
+%V 39
+%N 12
+%P 409-534
+%D 1984
+%K file recovery, stairway
+
+%A Frankie Birch
+%T Notes on dictionary coding and archive integrity
+%J Journal of Invented Valley Studies
+%V 17
+%N 10
+%P 329-624
+%D 2002
+%K incremental backup, notebook
+
+%A Quinn Thorne
+%T Notes on incremental backup and window sizes
+%J Journal of Invented Bridge Studies
+%V 15
+%N 5
+%P 116-716
+%D 2017
+%K dictionary coding, window
+
+%A Ellis Rowe
+%T Notes on stream parsing and block sorting
+%J Journal of Invented Engine Studies
+%V 39
+%N 8
+%P 276-570
+%D 1986
+%K dictionary coding, window
+
+%A Devon Rowe
+%A Quinn Oakes
+%A Casey Alder
+%T Notes on block sorting and window sizes
+%J Journal of Invented Valley Studies
+%V 33
+%N 6
+%P 235-691
+%D 2012
+%K file recovery, bridge
+
+%A Frankie Linden
+%A Casey Willow
+%T Notes on file recovery and table lookup
+%J Journal of Invented Signal Studies
+%V 32
+%N 6
+%P 326-785
+%D 2009
+%K table lookup, clock
+
+%A Blake Hazel
+%T Notes on hash trees and table lookup
+%J Journal of Invented Valley Studies
+%V 4
+%N 2
+%P 288-761
+%D 2009
+%K hash trees, window
+
+%A Jordan Rowe
+%A Ellis Cedar
+%T Notes on window sizes and window sizes
+%J Journal of Invented Engine Studies
+%V 13
+%N 1
+%P 413-875
+%D 2005
+%K hash trees, meadow
+
+%A Rowan Rowe
+%T Notes on table lookup and stream parsing
+%J Journal of Invented Engine Studies
+%V 6
+%N 2
+%P 241-585
+%D 1986
+%K dictionary coding, window
+
+%A Avery Yew
+%T Notes on block sorting and incremental backup
+%J Journal of Invented Lantern Studies
+%V 7
+%N 7
+%P 480-514
+%D 2020
+%K entropy estimates, lantern
+
+%A Avery Cedar
+%T Notes on block sorting and incremental backup
+%J Journal of Invented Engine Studies
+%V 40
+%N 6
+%P 350-687
+%D 2003
+%K incremental backup, lantern
+
+%A Riley Willow
+%A Avery Oakes
+%A Riley Hazel
+%T Notes on block sorting and hash trees
+%J Journal of Invented Valley Studies
+%V 39
+%N 5
+%P 427-612
+%D 1998
+%K dictionary coding, signal
+
+%A Rowan Oakes
+%T Notes on hash trees and archive integrity
+%J Journal of Invented Archive Studies
+%V 27
+%N 12
+%P 150-730
+%D 2023
+%K hash trees, signal
+
+%A Blake Cedar
+%T Notes on archive integrity and file recovery
+%J Journal of Invented Archive Studies
+%V 14
+%N 10
+%P 241-816
+%D 2020
+%K block sorting, lantern
+
+%A Avery Hazel
+%A Riley Maple
+%A Devon Maple
+%T Notes on archive integrity and table lookup
+%J Journal of Invented Engine Studies
+%V 6
+%N 8
+%P 342-834
+%D 1988
+%K incremental backup, valley
+
+%A Harper Cedar
+%A Ellis Thorne
+%T Notes on entropy estimates and archive integrity
+%J Journal of Invented Lantern Studies
+%V 18
+%N 5
+%P 180-744
+%D 1983
+%K entropy estimates, market
+
+%A Avery Yew
+%A Devon Birch
+%T Notes on incremental backup and block sorting
+%J Journal of Invented Notebook Studies
+%V 26
+%N 4
+%P 360-764
+%D 2022
+%K dictionary coding, lantern
+
+%A Casey Alder
+%A Harper Linden
+%A Frankie Thorne
+%T Notes on stream parsing and table lookup
+%J Journal of Invented Bridge Studies
+%V 23
+%N 8
+%P 164-829
+%D 2012
+%K dictionary coding, workshop
+
+%A Avery Elm
+%A Blake Rowe
+%T Notes on archive integrity and stream parsing
+%J Journal of Invented Bridge Studies
+%V 11
+%N 11
+%P 457-758
+%D 2006
+%K table lookup, station
+
+%A Morgan Elm
+%T Notes on stream parsing and incremental backup
+%J Journal of Invented Signal Studies
+%V 11
+%N 5
+%P 350-585
+%D 2022
+%K block sorting, river
+
+%A Casey Linden
+%T Notes on block sorting and file recovery
+%J Journal of Invented Stairway Studies
+%V 16
+%N 9
+%P 156-625
+%D 2004
+%K dictionary coding, garden
+
+%A Rowan Cedar
+%T Notes on incremental backup and table lookup
+%J Journal of Invented Archive Studies
+%V 15
+%N 3
+%P 124-574
+%D 1985
+%K archive integrity, stairway
+
+%A Avery Willow
+%A Blake Linden
+%T Notes on window sizes and file recovery
+%J Journal of Invented Garden Studies
+%V 36
+%N 1
+%P 226-757
+%D 2002
+%K window sizes, ledger
+
+%A Frankie Oakes
+%A Frankie Birch
+%A Casey Linden
+%T Notes on file recovery and incremental backup
+%J Journal of Invented Stairway Studies
+%V 40
+%N 3
+%P 349-597
+%D 1988
+%K dictionary coding, notebook
+
+%A Harper Rowe
+%A Morgan Yew
+%A Devon Birch
+%T Notes on window sizes and hash trees
+%J Journal of Invented Archive Studies
+%V 9
+%N 5
+%P 408-545
+%D 2023
+%K table lookup, bridge
+
+%A Riley Thorne
+%A Devon Rowe
+%T Notes on dictionary coding and dictionary coding
+%J Journal of Invented Market Studies
+%V 3
+%N 6
+%P 360-583
+%D 2022
+%K hash trees, ledger
+
+%A Rowan Cedar
+%A Jordan Oakes
+%T Notes on stream parsing and dictionary coding
+%J Journal of Invented River Studies
+%V 32
+%N 9
+%P 344-766
+%D 2010
+%K incremental backup, letter
+
+%A Blake Birch
+%A Blake Maple
+%A Jordan Oakes
+%T Notes on entropy estimates and entropy estimates
+%J Journal of Invented Station Studies
+%V 15
+%N 11
+%P 305-855
+%D 1997
+%K incremental backup, bridge
+
+%A Rowan Maple
+%A Harper Cedar
+%A Rowan Alder
+%T Notes on table lookup and archive integrity
+%J Journal of Invented Garden Studies
+%V 23
+%N 4
+%P 328-777
+%D 1980
+%K window sizes, ledger
+
+%A Frankie Willow
+%A Jordan Maple
+%T Notes on dictionary coding and block sorting
+%J Journal of Invented Station Studies
+%V 11
+%N 4
+%P 229-680
+%D 2014
+%K block sorting, window
+
+%A Devon Rowe
+%T Notes on incremental backup and dictionary coding
+%J Journal of Invented Meadow Studies
+%V 30
+%N 12
+%P 319-504
+%D 1983
+%K archive integrity, market
+
+%A Devon Thorne
+%A Harper Linden
+%T Notes on hash trees and window sizes
+%J Journal of Invented Clock Studies
+%V 16
+%N 2
+%P 219-881
+%D 2015
+%K entropy estimates, bridge
+
+%A Quinn Willow
+%T Notes on stream parsing and dictionary coding
+%J Journal of Invented River Studies
+%V 20
+%N 4
+%P 321-561
+%D 2018
+%K hash trees, meadow
+
+%A Rowan Cedar
+%T Notes on block sorting and table lookup
+%J Journal of Invented Station Studies
+%V 1
+%N 8
+%P 324-541
+%D 1984
+%K file recovery, window
+
+%A Avery Elm
+%A Casey Rowe
+%A Devon Alder
+%T Notes on block sorting and file recovery
+%J Journal of Invented Harbor Studies
+%V 12
+%N 12
+%P 360-768
+%D 1990
+%K archive integrity, archive
+
+%A Harper Birch
+%T Notes on entropy estimates and block sorting
+%J Journal of Invented Station Studies
+%V 22
+%N 11
+%P 114-577
+%D 2023
+%K stream parsing, ledger
+
+%A Devon Linden
+%A Blake Cedar
+%T Notes on incremental backup and dictionary coding
+%J Journal of Invented Meadow Studies
+%V 38
+%N 10
+%P 186-850
+%D 2003
+%K window sizes, stairway
+
+%A Jordan Elm
+%T Notes on hash trees and table lookup
+%J Journal of Invented Archive Studies
+%V 18
+%N 11
+%P 202-893
+%D 2001
+%K dictionary coding, clock
+
+%A Harper Birch
+%A Harper Yew
+%A Riley Maple
+%T Notes on entropy estimates and incremental backup
+%J Journal of Invented Clock Studies
+%V 9
+%N 1
+%P 165-676
+%D 2001
+%K archive integrity, workshop
+
+%A Ellis Rowe
+%A Harper Linden
+%T Notes on entropy estimates and incremental backup
+%J Journal of Invented River Studies
+%V 34
+%N 3
+%P 362-835
+%D 1986
+%K stream parsing, station
+
+%A Casey Linden
+%A Quinn Thorne
+%A Morgan Oakes
+%T Notes on archive integrity and hash trees
+%J Journal of Invented Stairway Studies
+%V 7
+%N 4
+%P 107-661
+%D 1983
+%K entropy estimates, valley
+
+%A Morgan Elm
+%A Blake Linden
+%T Notes on file recovery and stream parsing
+%J Journal of Invented Valley Studies
+%V 37
+%N 4
+%P 258-874
+%D 2013
+%K stream parsing, river
+
+%A Harper Hazel
+%T Notes on entropy estimates and stream parsing
+%J Journal of Invented Signal Studies
+%V 26
+%N 8
+%P 290-616
+%D 1992
+%K hash trees, signal
+
+%A Casey Alder
+%T Notes on table lookup and entropy estimates
+%J Journal of Invented Engine Studies
+%V 21
+%N 11
+%P 313-582
+%D 2013
+%K stream parsing, lantern
+
+%A Casey Oakes
+%A Quinn Elm
+%T Notes on window sizes and incremental backup
+%J Journal of Invented Signal Studies
+%V 31
+%N 5
+%P 118-856
+%D 1991
+%K block sorting, clock
+
+%A Rowan Elm
+%A Morgan Linden
+%A Frankie Yew
+%T Notes on file recovery and archive integrity
+%J Journal of Invented Signal Studies
+%V 33
+%N 12
+%P 428-692
+%D 2004
+%K hash trees, archive
+
+%A Morgan Cedar
+%A Jordan Oakes
+%A Jordan Yew
+%T Notes on entropy estimates and file recovery
+%J Journal of Invented Lantern Studies
+%V 22
+%N 7
+%P 240-577
+%D 2001
+%K incremental backup, engine
+
+%A Casey Yew
+%T Notes on archive integrity and entropy estimates
+%J Journal of Invented Ledger Studies
+%V 12
+%N 1
+%P 397-885
+%D 1984
+%K incremental backup, letter
+
+%A Harper Rowe
+%A Riley Willow
+%A Morgan Hazel
+%T Notes on dictionary coding and file recovery
+%J Journal of Invented Harbor Studies
+%V 2
+%N 12
+%P 187-574
+%D 2008
+%K hash trees, clock
+
+%A Jordan Hazel
+%T Notes on incremental backup and window sizes
+%J Journal of Invented Engine Studies
+%V 29
+%N 3
+%P 240-616
+%D 1983
+%K window sizes, river
+
+%A Frankie Alder
+%A Frankie Maple
+%A Rowan Oakes
+%T Notes on archive integrity and window sizes
+%J Journal of Invented Orchard Studies
+%V 23
+%N 10
+%P 180-523
+%D 2006
+%K incremental backup, archive
+
+%A Ellis Cedar
+%A Casey Linden
+%A Harper Cedar
+%T Notes on incremental backup and dictionary coding
+%J Journal of Invented River Studies
+%V 11
+%N 12
+%P 198-661
+%D 2006
+%K incremental backup, garden
+
+%A Blake Linden
+%T Notes on archive integrity and hash trees
+%J Journal of Invented Orchard Studies
+%V 3
+%N 2
+%P 377-666
+%D 2009
+%K window sizes, letter
+
+%A Devon Willow
+%T Notes on hash trees and block sorting
+%J Journal of Invented Garden Studies
+%V 5
+%N 7
+%P 193-803
+%D 1986
+%K table lookup, window
+
+%A Riley Elm
+%A Jordan Hazel
+%T Notes on stream parsing and file recovery
+%J Journal of Invented Garden Studies
+%V 32
+%N 8
+%P 138-707
+%D 1990
+%K entropy estimates, ledger
+
+%A Ellis Elm
+%T Notes on archive integrity and block sorting
+%J Journal of Invented Garden Studies
+%V 36
+%N 9
+%P 376-509
+%D 2020
+%K file recovery, bridge
+
+%A Harper Elm
+%A Riley Maple
+%T Notes on hash trees and window sizes
+%J Journal of Invented Harbor Studies
+%V 28
+%N 5
+%P 470-516
+%D 2002
+%K stream parsing, letter
+
+%A Rowan Elm
+%T Notes on window sizes and table lookup
+%J Journal of Invented Workshop Studies
+%V 9
+%N 7
+%P 380-513
+%D 1982
+%K archive integrity, notebook
+
+%A Rowan Hazel
+%A Frankie Rowe
+%A Casey Alder
+%T Notes on entropy estimates and table lookup
+%J Journal of Invented Garden Studies
+%V 26
+%N 2
+%P 159-727
+%D 2018
+%K archive integrity, workshop
+
+%A Rowan Alder
+%T Notes on table lookup and entropy estimates
+%J Journal of Invented Clock Studies
+%V 30
+%N 2
+%P 342-579
+%D 2020
+%K archive integrity, archive
+
+%A Rowan Yew
+%T Notes on file recovery and archive integrity
+%J Journal of Invented Notebook Studies
+%V 25
+%N 8
+%P 374-606
+%D 1987
+%K block sorting, window
+
+%A Rowan Linden
+%A Jordan Thorne
+%T Notes on archive integrity and block sorting
+%J Journal of Invented Valley Studies
+%V 27
+%N 6
+%P 214-667
+%D 1984
+%K hash trees, clock
+
+%A Casey Yew
+%A Harper Thorne
+%T Notes on archive integrity and table lookup
+%J Journal of Invented Garden Studies
+%V 29
+%N 11
+%P 105-898
+%D 2006
+%K window sizes, garden
+
+%A Frankie Hazel
+%A Harper Yew
+%A Casey Oakes
+%T Notes on file recovery and stream parsing
+%J Journal of Invented Letter Studies
+%V 8
+%N 6
+%P 195-654
+%D 2015
+%K window sizes, window
+
+%A Harper Hazel
+%T Notes on stream parsing and dictionary coding
+%J Journal of Invented Meadow Studies
+%V 9
+%N 9
+%P 263-521
+%D 1982
+%K window sizes, stairway
+
+%A Quinn Thorne
+%T Notes on block sorting and block sorting
+%J Journal of Invented Signal Studies
+%V 24
+%N 9
+%P 349-865
+%D 1986
+%K stream parsing, station
+
+%A Ellis Thorne
+%T Notes on stream parsing and stream parsing
+%J Journal of Invented Workshop Studies
+%V 34
+%N 7
+%P 376-718
+%D 1990
+%K dictionary coding, stairway
+
+%A Avery Hazel
+%T Notes on window sizes and incremental backup
+%J Journal of Invented River Studies
+%V 1
+%N 3
+%P 175-553
+%D 1987
+%K table lookup, notebook
+
+%A Casey Yew
+%A Devon Linden
+%T Notes on hash trees and dictionary coding
+%J Journal of Invented Meadow Studies
+%V 30
+%N 10
+%P 427-826
+%D 1994
+%K file recovery, notebook
+
+%A Harper Maple
+%T Notes on file recovery and block sorting
+%J Journal of Invented Station Studies
+%V 40
+%N 1
+%P 220-600
+%D 2021
+%K stream parsing, meadow
+
+%A Casey Thorne
+%A Riley Yew
+%A Rowan Alder
+%T Notes on table lookup and window sizes
+%J Journal of Invented Workshop Studies
+%V 32
+%N 2
+%P 305-718
+%D 2023
+%K table lookup, bridge
+
+%A Avery Thorne
+%A Ellis Linden
+%T Notes on table lookup and incremental backup
+%J Journal of Invented Garden Studies
+%V 39
+%N 1
+%P 149-589
+%D 2022
+%K hash trees, valley
+
+%A Morgan Linden
+%A Morgan Maple
+%A Quinn Alder
+%T Notes on incremental backup and stream parsing
+%J Journal of Invented Signal Studies
+%V 31
+%N 3
+%P 496-892
+%D 1989
+%K file recovery, river
+
+%A Frankie Willow
+%A Rowan Oakes
+%T Notes on block sorting and archive integrity
+%J Journal of Invented Clock Studies
+%V 36
+%N 7
+%P 225-608
+%D 2002
+%K window sizes, workshop
+
+%A Jordan Cedar
+%A Blake Elm
+%A Ellis Hazel
+%T Notes on file recovery and table lookup
+%J Journal of Invented Clock Studies
+%V 33
+%N 4
+%P 369-898
+%D 1994
+%K block sorting, stairway
+
+%A Frankie Alder
+%A Devon Oakes
+%A Morgan Yew
+%T Notes on file recovery and window sizes
+%J Journal of Invented Clock Studies
+%V 19
+%N 1
+%P 413-590
+%D 1982
+%K stream parsing, signal
+
+%A Riley Elm
+%T Notes on table lookup and stream parsing
+%J Journal of Invented Meadow Studies
+%V 9
+%N 12
+%P 260-579
+%D 2005
+%K dictionary coding, window
+
+%A Frankie Alder
+%T Notes on hash trees and window sizes
+%J Journal of Invented Archive Studies
+%V 30
+%N 12
+%P 287-775
+%D 1997
+%K table lookup, lantern
+
+%A Morgan Yew
+%A Devon Alder
+%A Casey Thorne
+%T Notes on dictionary coding and table lookup
+%J Journal of Invented Station Studies
+%V 20
+%N 1
+%P 350-694
+%D 2001
+%K dictionary coding, clock
+
+%A Morgan Birch
+%A Riley Oakes
+%T Notes on archive integrity and stream parsing
+%J Journal of Invented Engine Studies
+%V 2
+%N 8
+%P 434-663
+%D 1999
+%K table lookup, ledger
+
+%A Blake Yew
+%A Riley Rowe
+%T Notes on window sizes and file recovery
+%J Journal of Invented Meadow Studies
+%V 7
+%N 9
+%P 102-784
+%D 2021
+%K incremental backup, window
+
+%A Quinn Birch
+%T Notes on dictionary coding and hash trees
+%J Journal of Invented Garden Studies
+%V 9
+%N 2
+%P 184-781
+%D 1996
+%K window sizes, workshop
+
+%A Jordan Hazel
+%A Ellis Maple
+%T Notes on stream parsing and stream parsing
+%J Journal of Invented Clock Studies
+%V 35
+%N 3
+%P 338-558
+%D 2007
+%K dictionary coding, stairway
+
+%A Morgan Linden
+%T Notes on dictionary coding and stream parsing
+%J Journal of Invented Workshop Studies
+%V 37
+%N 9
+%P 202-530
+%D 1996
+%K file recovery, market
+
+%A Avery Alder
+%A Riley Elm
+%A Harper Hazel
+%T Notes on incremental backup and entropy estimates
+%J Journal of Invented Archive Studies
+%V 20
+%N 6
+%P 495-540
+%D 2020
+%K file recovery, garden
+
+%A Ellis Cedar
+%A Riley Rowe
+%T Notes on stream parsing and dictionary coding
+%J Journal of Invented Valley Studies
+%V 38
+%N 3
+%P 420-689
+%D 1983
+%K archive integrity, garden
+
+%A Morgan Hazel
+%A Morgan Birch
+%A Ellis Birch
+%T Notes on window sizes and archive integrity
+%J Journal of Invented Ledger Studies
+%V 9
+%N 2
+%P 448-863
+%D 2023
+%K incremental backup, market
+
+%A Riley Oakes
+%A Rowan Cedar
+%T Notes on block sorting and dictionary coding
+%J Journal of Invented Valley Studies
+%V 22
+%N 10
+%P 399-743
+%D 2016
+%K dictionary coding, workshop
+
+%A Quinn Maple
+%T Notes on archive integrity and entropy estimates
+%J Journal of Invented Bridge Studies
+%V 19
+%N 10
+%P 341-891
+%D 2013
+%K window sizes, valley
+
+%A Jordan Willow
+%A Morgan Yew
+%A Casey Alder
+%T Notes on entropy estimates and block sorting
+%J Journal of Invented Archive Studies
+%V 14
+%N 11
+%P 403-696
+%D 2007
+%K table lookup, lantern
+
+%A Frankie Elm
+%T Notes on hash trees and table lookup
+%J Journal of Invented Stairway Studies
+%V 25
+%N 11
+%P 467-804
+%D 2019
+%K entropy estimates, valley
+
+%A Riley Willow
+%A Rowan Willow
+%T Notes on stream parsing and hash trees
+%J Journal of Invented Notebook Studies
+%V 33
+%N 1
+%P 430-566
+%D 1980
+%K hash trees, workshop
+
+%A Harper Hazel
+%A Ellis Elm
+%A Frankie Alder
+%T Notes on file recovery and file recovery
+%J Journal of Invented Workshop Studies
+%V 16
+%N 1
+%P 461-555
+%D 1987
+%K file recovery, letter
+
+%A Quinn Linden
+%A Quinn Elm
+%T Notes on incremental backup and block sorting
+%J Journal of Invented Archive Studies
+%V 4
+%N 8
+%P 141-704
+%D 2000
+%K dictionary coding, market
+
+%A Rowan Oakes
+%A Devon Hazel
+%T Notes on table lookup and dictionary coding
+%J Journal of Invented Bridge Studies
+%V 8
+%N 9
+%P 369-854
+%D 2004
+%K archive integrity, station
+
+%A Harper Rowe
+%T Notes on window sizes and incremental backup
+%J Journal of Invented Valley Studies
+%V 20
+%N 8
+%P 194-718
+%D 2017
+%K stream parsing, garden
+
+%A Jordan Rowe
+%T Notes on archive integrity and incremental backup
+%J Journal of Invented Workshop Studies
+%V 31
+%N 8
+%P 214-728
+%D 1985
+%K hash trees, notebook
+
+%A Morgan Linden
+%A Casey Oakes
+%A Riley Oakes
+%T Notes on dictionary coding and stream parsing
+%J Journal of Invented Lantern Studies
+%V 38
+%N 10
+%P 489-641
+%D 2010
+%K block sorting, orchard
+
+%A Frankie Maple
+%A Blake Alder
+%T Notes on block sorting and entropy estimates
+%J Journal of Invented Signal Studies
+%V 37
+%N 11
+%P 492-746
+%D 2002
+%K dictionary coding, clock
+
+%A Blake Rowe
+%T Notes on hash trees and hash trees
+%J Journal of Invented Bridge Studies
+%V 7
+%N 6
+%P 344-668
+%D 1981
+%K block sorting, market
+
+%A Rowan Yew
+%A Blake Maple
+%T Notes on stream parsing and stream parsing
+%J Journal of Invented Lantern Studies
+%V 24
+%N 2
+%P 215-511
+%D 2014
+%K table lookup, bridge
+
+%A Blake Rowe
+%A Quinn Birch
+%A Frankie Thorne
+%T Notes on table lookup and block sorting
+%J Journal of Invented Stairway Studies
+%V 13
+%N 3
+%P 187-684
+%D 2000
+%K table lookup, bridge
+
+%A Jordan Alder
+%A Devon Yew
+%T Notes on file recovery and stream parsing
+%J Journal of Invented Signal Studies
+%V 3
+%N 1
+%P 243-898
+%D 2004
+%K file recovery, notebook
+
+%A Avery Alder
+%A Harper Yew
+%A Harper Oakes
+%T Notes on incremental backup and hash trees
+%J Journal of Invented Notebook Studies
+%V 31
+%N 3
+%P 445-636
+%D 1988
+%K hash trees, garden
+
+%A Harper Thorne
+%A Casey Linden
+%T Notes on entropy estimates and window sizes
+%J Journal of Invented Engine Studies
+%V 6
+%N 11
+%P 360-751
+%D 2017
+%K table lookup, workshop
+
+%A Riley Linden
+%A Devon Oakes
+%T Notes on window sizes and window sizes
+%J Journal of Invented Orchard Studies
+%V 24
+%N 1
+%P 485-887
+%D 1987
+%K stream parsing, bridge
+
+%A Avery Yew
+%A Rowan Maple
+%A Devon Alder
+%T Notes on entropy estimates and stream parsing
+%J Journal of Invented Station Studies
+%V 6
+%N 2
+%P 387-556
+%D 2008
+%K window sizes, ledger
+
+%A Devon Rowe
+%T Notes on archive integrity and dictionary coding
+%J Journal of Invented Meadow Studies
+%V 38
+%N 11
+%P 450-525
+%D 1981
+%K incremental backup, orchard
+
+%A Devon Thorne
+%A Jordan Thorne
+%T Notes on archive integrity and hash trees
+%J Journal of Invented Archive Studies
+%V 26
+%N 9
+%P 287-644
+%D 2012
+%K block sorting, engine
+
+%A Morgan Willow
+%A Avery Willow
+%T Notes on file recovery and block sorting
+%J Journal of Invented River Studies
+%V 2
+%N 3
+%P 290-710
+%D 2011
+%K table lookup, workshop
+
+%A Frankie Linden
+%T Notes on stream parsing and block sorting
+%J Journal of Invented Clock Studies
+%V 26
+%N 9
+%P 339-809
+%D 1991
+%K dictionary coding, letter
+
+%A Rowan Linden
+%A Blake Willow
+%T Notes on window sizes and file recovery
+%J Journal of Invented Lantern Studies
+%V 4
+%N 5
+%P 427-804
+%D 2022
+%K block sorting, window
+
+%A Riley Thorne
+%A Riley Cedar
+%T Notes on stream parsing and hash trees
+%J Journal of Invented Archive Studies
+%V 5
+%N 1
+%P 382-671
+%D 2007
+%K stream parsing, window
+
+%A Blake Maple
+%A Quinn Yew
+%A Morgan Hazel
+%T Notes on hash trees and table lookup
+%J Journal of Invented Lantern Studies
+%V 27
+%N 9
+%P 470-667
+%D 2020
+%K window sizes, ledger
+
+%A Frankie Maple
+%A Casey Alder
+%T Notes on file recovery and window sizes
+%J Journal of Invented Window Studies
+%V 17
+%N 7
+%P 138-864
+%D 1998
+%K archive integrity, valley
+
+%A Harper Rowe
+%A Ellis Thorne
+%A Jordan Alder
+%T Notes on block sorting and incremental backup
+%J Journal of Invented Garden Studies
+%V 38
+%N 9
+%P 266-709
+%D 1988
+%K dictionary coding, orchard
+
+%A Harper Alder
+%T Notes on entropy estimates and file recovery
+%J Journal of Invented Clock Studies
+%V 35
+%N 7
+%P 306-794
+%D 2022
+%K table lookup, river
+
+%A Frankie Cedar
+%A Riley Cedar
+%T Notes on block sorting and dictionary coding
+%J Journal of Invented Lantern Studies
+%V 21
+%N 6
+%P 434-557
+%D 2017
+%K file recovery, harbor
+
+%A Ellis Willow
+%T Notes on entropy estimates and block sorting
+%J Journal of Invented Harbor Studies
+%V 35
+%N 9
+%P 162-580
+%D 1984
+%K archive integrity, engine
+
+%A Harper Rowe
+%T Notes on file recovery and stream parsing
+%J Journal of Invented Orchard Studies
+%V 23
+%N 2
+%P 363-613
+%D 2008
+%K file recovery, market
+
+%A Avery Birch
+%T Notes on archive integrity and hash trees
+%J Journal of Invented Harbor Studies
+%V 19
+%N 4
+%P 156-591
+%D 1987
+%K block sorting, garden
+
+%A Morgan Oakes
+%A Harper Elm
+%T Notes on incremental backup and dictionary coding
+%J Journal of Invented Meadow Studies
+%V 24
+%N 2
+%P 206-837
+%D 2019
+%K dictionary coding, engine
+
+%A Jordan Linden
+%A Casey Maple
+%T Notes on block sorting and table lookup
+%J Journal of Invented Signal Studies
+%V 32
+%N 6
+%P 238-836
+%D 2010
+%K dictionary coding, signal
+
+%A Quinn Willow
+%A Avery Cedar
+%A Morgan Cedar
+%T Notes on file recovery and incremental backup
+%J Journal of Invented Window Studies
+%V 33
+%N 5
+%P 336-796
+%D 2006
+%K file recovery, clock
+
+%A Blake Elm
+%T Notes on block sorting and archive integrity
+%J Journal of Invented Window Studies
+%V 18
+%N 1
+%P 208-795
+%D 2012
+%K hash trees, window
+
+%A Harper Cedar
+%A Rowan Willow
+%A Devon Elm
+%T Notes on block sorting and block sorting
+%J Journal of Invented Valley Studies
+%V 27
+%N 11
+%P 188-690
+%D 2010
+%K incremental backup, signal
+
+%A Harper Oakes
+%T Notes on file recovery and entropy estimates
+%J Journal of Invented Orchard Studies
+%V 39
+%N 8
+%P 472-830
+%D 1982
+%K dictionary coding, workshop
+
+%A Jordan Willow
+%A Blake Thorne
+%T Notes on block sorting and window sizes
+%J Journal of Invented Signal Studies
+%V 7
+%N 1
+%P 357-813
+%D 2000
+%K block sorting, lantern
+
+%A Devon Cedar
+%A Harper Yew
+%T Notes on file recovery and hash trees
+%J Journal of Invented Harbor Studies
+%V 15
+%N 9
+%P 271-889
+%D 1982
+%K table lookup, station
+
+%A Quinn Birch
+%A Riley Alder
+%A Rowan Linden
+%T Notes on dictionary coding and dictionary coding
+%J Journal of Invented River Studies
+%V 21
+%N 8
+%P 117-789
+%D 1996
+%K incremental backup, bridge
+
+%A Morgan Oakes
+%A Avery Birch
+%A Avery Linden
+%T Notes on file recovery and dictionary coding
+%J Journal of Invented Harbor Studies
+%V 24
+%N 2
+%P 107-627
+%D 1998
+%K dictionary coding, bridge
+
+%A Ellis Yew
+%A Casey Thorne
+%A Ellis Alder
+%T Notes on stream parsing and file recovery
+%J Journal of Invented Archive Studies
+%V 16
+%N 3
+%P 450-588
+%D 2001
+%K hash trees, harbor
+
+%A Harper Thorne
+%T Notes on stream parsing and file recovery
+%J Journal of Invented River Studies
+%V 9
+%N 8
+%P 243-541
+%D 2000
+%K table lookup, clock
+
+%A Devon Maple
+%T Notes on hash trees and window sizes
+%J Journal of Invented Ledger Studies
+%V 33
+%N 8
+%P 219-877
+%D 2016
+%K block sorting, ledger
+
+%A Blake Yew
+%T Notes on archive integrity and window sizes
+%J Journal of Invented Stairway Studies
+%V 20
+%N 10
+%P 175-669
+%D 2011
+%K entropy estimates, orchard
+
+%A Ellis Willow
+%T Notes on window sizes and hash trees
+%J Journal of Invented Ledger Studies
+%V 35
+%N 10
+%P 350-615
+%D 1991
+%K block sorting, bridge
+
+%A Ellis Birch
+%T Notes on hash trees and dictionary coding
+%J Journal of Invented Bridge Studies
+%V 3
+%N 11
+%P 468-656
+%D 2005
+%K archive integrity, garden
+
+%A Jordan Hazel
+%A Avery Yew
+%A Harper Thorne
+%T Notes on stream parsing and entropy estimates
+%J Journal of Invented Signal Studies
+%V 1
+%N 12
+%P 317-659
+%D 1989
+%K stream parsing, bridge
+
+%A Ellis Oakes
+%T Notes on dictionary coding and block sorting
+%J Journal of Invented River Studies
+%V 25
+%N 5
+%P 106-579
+%D 1980
+%K table lookup, ledger
+
+%A Harper Linden
+%T Notes on stream parsing and incremental backup
+%J Journal of Invented Archive Studies
+%V 30
+%N 6
+%P 195-766
+%D 2024
+%K stream parsing, window
+
+%A Harper Willow
+%A Quinn Hazel
+%A Blake Oakes
+%T Notes on dictionary coding and stream parsing
+%J Journal of Invented Station Studies
+%V 32
+%N 6
+%P 379-799
+%D 2008
+%K block sorting, window
+
+%A Avery Birch
+%T Notes on block sorting and dictionary coding
+%J Journal of Invented Orchard Studies
+%V 35
+%N 9
+%P 117-826
+%D 2023
+%K archive integrity, window
+
+%A Blake Linden
+%T Notes on entropy estimates and block sorting
+%J Journal of Invented Station Studies
+%V 29
+%N 2
+%P 369-605
+%D 2009
+%K stream parsing, engine
+
+%A Avery Linden
+%A Riley Maple
+%A Casey Hazel
+%T Notes on table lookup and hash trees
+%J Journal of Invented Workshop Studies
+%V 20
+%N 7
+%P 284-838
+%D 1989
+%K incremental backup, window
+
+%A Ellis Birch
+%T Notes on table lookup and incremental backup
+%J Journal of Invented Engine Studies
+%V 14
+%N 12
+%P 228-795
+%D 1991
+%K archive integrity, signal
+
+%A Ellis Hazel
+%T Notes on table lookup and dictionary coding
+%J Journal of Invented Stairway Studies
+%V 38
+%N 8
+%P 406-894
+%D 1986
+%K file recovery, orchard
+
+%A Jordan Maple
+%T Notes on window sizes and dictionary coding
+%J Journal of Invented Engine Studies
+%V 15
+%N 5
+%P 111-794
+%D 2003
+%K stream parsing, orchard
+
+%A Casey Alder
+%A Riley Birch
+%A Devon Alder
+%T Notes on hash trees and entropy estimates
+%J Journal of Invented Window Studies
+%V 21
+%N 1
+%P 225-783
+%D 2004
+%K file recovery, harbor
+
+%A Rowan Hazel
+%T Notes on stream parsing and table lookup
+%J Journal of Invented Stairway Studies
+%V 13
+%N 3
+%P 324-814
+%D 1993
+%K file recovery, river
+
+%A Casey Willow
+%T Notes on block sorting and entropy estimates
+%J Journal of Invented Meadow Studies
+%V 39
+%N 8
+%P 418-544
+%D 1992
+%K archive integrity, lantern
+
+%A Harper Elm
+%A Casey Linden
+%A Rowan Oakes
+%T Notes on window sizes and hash trees
+%J Journal of Invented Harbor Studies
+%V 23
+%N 6
+%P 463-897
+%D 2007
+%K archive integrity, river
+
+%A Quinn Willow
+%T Notes on dictionary coding and window sizes
+%J Journal of Invented Garden Studies
+%V 8
+%N 2
+%P 346-894
+%D 2007
+%K table lookup, harbor
+
+%A Casey Maple
+%T Notes on file recovery and window sizes
+%J Journal of Invented Signal Studies
+%V 28
+%N 5
+%P 307-853
+%D 2011
+%K stream parsing, signal
+
+%A Rowan Maple
+%A Harper Maple
+%T Notes on archive integrity and entropy estimates
+%J Journal of Invented Valley Studies
+%V 23
+%N 4
+%P 199-878
+%D 2002
+%K hash trees, orchard
+
+%A Blake Cedar
+%T Notes on block sorting and incremental backup
+%J Journal of Invented Station Studies
+%V 5
+%N 6
+%P 182-740
+%D 2006
+%K table lookup, market
+
+%A Casey Willow
+%A Morgan Alder
+%A Jordan Birch
+%T Notes on table lookup and stream parsing
+%J Journal of Invented Garden Studies
+%V 23
+%N 3
+%P 264-851
+%D 1989
+%K archive integrity, orchard
+
+%A Morgan Yew
+%A Quinn Linden
+%T Notes on archive integrity and archive integrity
+%J Journal of Invented Station Studies
+%V 23
+%N 10
+%P 299-562
+%D 1995
+%K incremental backup, signal
+
+%A Morgan Thorne
+%A Frankie Elm
+%T Notes on dictionary coding and table lookup
+%J Journal of Invented Window Studies
+%V 9
+%N 2
+%P 182-834
+%D 2024
+%K stream parsing, stairway
+
+%A Blake Thorne
+%A Rowan Oakes
+%A Morgan Birch
+%T Notes on entropy estimates and window sizes
+%J Journal of Invented Station Studies
+%V 8
+%N 2
+%P 190-794
+%D 2021
+%K stream parsing, orchard
+
+%A Ellis Oakes
+%T Notes on hash trees and window sizes
+%J Journal of Invented Garden Studies
+%V 35
+%N 1
+%P 461-594
+%D 1996
+%K archive integrity, letter
+
+%A Harper Birch
+%T Notes on file recovery and entropy estimates
+%J Journal of Invented Notebook Studies
+%V 16
+%N 7
+%P 225-786
+%D 2016
+%K archive integrity, letter
+
+%A Quinn Cedar
+%T Notes on stream parsing and hash trees
+%J Journal of Invented Valley Studies
+%V 6
+%N 4
+%P 426-582
+%D 2001
+%K table lookup, archive
+
+%A Casey Hazel
+%A Frankie Maple
+%A Quinn Willow
+%T Notes on hash trees and stream parsing
+%J Journal of Invented Stairway Studies
+%V 40
+%N 1
+%P 192-752
+%D 1989
+%K window sizes, stairway
+
+%A Devon Willow
+%A Blake Thorne
+%T Notes on file recovery and file recovery
+%J Journal of Invented River Studies
+%V 34
+%N 5
+%P 342-883
+%D 2015
+%K dictionary coding, signal
+
+%A Morgan Yew
+%A Blake Willow
+%A Casey Hazel
+%T Notes on table lookup and file recovery
+%J Journal of Invented Valley Studies
+%V 16
+%N 4
+%P 415-744
+%D 2002
+%K incremental backup, ledger
+
+%A Morgan Alder
+%A Devon Cedar
+%A Avery Rowe
+%T Notes on dictionary coding and window sizes
+%J Journal of Invented Ledger Studies
+%V 40
+%N 11
+%P 338-589
+%D 2005
+%K entropy estimates, archive
+
+%A Blake Yew
+%A Rowan Willow
+%T Notes on table lookup and window sizes
+%J Journal of Invented Notebook Studies
+%V 8
+%N 3
+%P 385-597
+%D 2020
+%K block sorting, station
+
+%A Quinn Cedar
+%A Quinn Oakes
+%T Notes on dictionary coding and window sizes
+%J Journal of Invented Lantern Studies
+%V 12
+%N 2
+%P 125-755
+%D 1980
+%K hash trees, engine
+
+%A Blake Oakes
+%T Notes on block sorting and hash trees
+%J Journal of Invented Notebook Studies
+%V 26
+%N 5
+%P 172-824
+%D 2012
+%K block sorting, orchard
+
+%A Blake Birch
+%T Notes on window sizes and block sorting
+%J Journal of Invented Bridge Studies
+%V 24
+%N 5
+%P 277-758
+%D 2004
+%K window sizes, stairway
+
+%A Ellis Alder
+%T Notes on dictionary coding and dictionary coding
+%J Journal of Invented Orchard Studies
+%V 10
+%N 5
+%P 301-757
+%D 1989
+%K entropy estimates, river
+
+%A Frankie Linden
+%A Harper Cedar
+%A Frankie Oakes
+%T Notes on block sorting and hash trees
+%J Journal of Invented Garden Studies
+%V 37
+%N 9
+%P 475-821
+%D 1998
+%K file recovery, clock
+
+%A Ellis Thorne
+%T Notes on hash trees and file recovery
+%J Journal of Invented Garden Studies
+%V 28
+%N 10
+%P 464-539
+%D 2007
+%K incremental backup, ledger
+
+%A Casey Linden
+%A Avery Oakes
+%T Notes on dictionary coding and dictionary coding
+%J Journal of Invented Clock Studies
+%V 25
+%N 8
+%P 240-672
+%D 1996
+%K entropy estimates, letter
+
+%A Harper Hazel
+%A Morgan Birch
+%A Frankie Yew
+%T Notes on hash trees and window sizes
+%J Journal of Invented Clock Studies
+%V 34
+%N 10
+%P 158-530
+%D 2019
+%K file recovery, archive
+
+%A Quinn Hazel
+%T Notes on block sorting and table lookup
+%J Journal of Invented River Studies
+%V 14
+%N 11
+%P 437-793
+%D 1992
+%K block sorting, ledger
+
+%A Blake Elm
+%A Rowan Maple
+%T Notes on stream parsing and table lookup
+%J Journal of Invented Orchard Studies
+%V 15
+%N 3
+%P 487-754
+%D 2002
+%K block sorting, river
+
+%A Quinn Alder
+%T Notes on incremental backup and stream parsing
+%J Journal of Invented Station Studies
+%V 30
+%N 11
+%P 144-562
+%D 2009
+%K archive integrity, signal
+
+%A Devon Cedar
+%T Notes on entropy estimates and table lookup
+%J Journal of Invented Letter Studies
+%V 1
+%N 6
+%P 126-612
+%D 1985
+%K dictionary coding, lantern
+
+%A Harper Willow
+%T Notes on block sorting and stream parsing
+%J Journal of Invented Bridge Studies
+%V 25
+%N 6
+%P 275-712
+%D 2006
+%K archive integrity, letter
+
+%A Harper Linden
+%A Rowan Thorne
+%A Quinn Linden
+%T Notes on stream parsing and dictionary coding
+%J Journal of Invented Station Studies
+%V 31
+%N 12
+%P 294-610
+%D 1991
+%K window sizes, ledger
+
+%A Jordan Cedar
+%A Devon Willow
+%T Notes on file recovery and block sorting
+%J Journal of Invented Workshop Studies
+%V 34
+%N 9
+%P 276-641
+%D 1986
+%K window sizes, bridge
+
+%A Rowan Birch
+%A Casey Yew
+%T Notes on block sorting and file recovery
+%J Journal of Invented Stairway Studies
+%V 2
+%N 9
+%P 280-559
+%D 1983
+%K stream parsing, stairway
+
+%A Rowan Maple
+%T Notes on file recovery and incremental backup
+%J Journal of Invented Notebook Studies
+%V 34
+%N 5
+%P 161-512
+%D 1981
+%K entropy estimates, station
+
+%A Harper Elm
+%A Jordan Cedar
+%T Notes on dictionary coding and archive integrity
+%J Journal of Invented Clock Studies
+%V 1
+%N 6
+%P 258-692
+%D 1997
+%K block sorting, archive
+
+%A Quinn Thorne
+%T Notes on hash trees and window sizes
+%J Journal of Invented Garden Studies
+%V 27
+%N 6
+%P 479-676
+%D 1983
+%K stream parsing, letter
+
+%A Jordan Alder
+%A Harper Hazel
+%A Quinn Linden
+%T Notes on block sorting and block sorting
+%J Journal of Invented Lantern Studies
+%V 5
+%N 4
+%P 353-720
+%D 2008
+%K dictionary coding, workshop
+
+%A Rowan Rowe
+%A Quinn Hazel
+%T Notes on archive integrity and entropy estimates
+%J Journal of Invented Signal Studies
+%V 33
+%N 7
+%P 246-730
+%D 2010
+%K entropy estimates, station
+
+%A Blake Maple
+%A Jordan Rowe
+%T Notes on dictionary coding and block sorting
+%J Journal of Invented Market Studies
+%V 39
+%N 5
+%P 459-724
+%D 1987
+%K file recovery, clock
+
+%A Ellis Cedar
+%A Quinn Maple
+%A Quinn Rowe
+%T Notes on hash trees and hash trees
+%J Journal of Invented Letter Studies
+%V 10
+%N 9
+%P 402-897
+%D 1994
+%K window sizes, window
+
+%A Blake Oakes
+%A Devon Rowe
+%A Morgan Cedar
+%T Notes on window sizes and dictionary coding
+%J Journal of Invented Letter Studies
+%V 32
+%N 2
+%P 129-744
+%D 1981
+%K table lookup, bridge
+
+%A Rowan Hazel
+%A Quinn Birch
+%T Notes on incremental backup and window sizes
+%J Journal of Invented River Studies
+%V 7
+%N 5
+%P 228-675
+%D 1981
+%K hash trees, harbor
+
+%A Riley Thorne
+%A Frankie Thorne
+%T Notes on hash trees and file recovery
+%J Journal of Invented Stairway Studies
+%V 11
+%N 2
+%P 298-713
+%D 2002
+%K dictionary coding, signal
+
+%A Casey Hazel
+%A Avery Oakes
+%T Notes on archive integrity and window sizes
+%J Journal of Invented Workshop Studies
+%V 33
+%N 2
+%P 179-532
+%D 2009
+%K hash trees, orchard
+
+%A Quinn Thorne
+%A Morgan Maple
+%A Rowan Cedar
+%T Notes on incremental backup and entropy estimates
+%J Journal of Invented Station Studies
+%V 33
+%N 10
+%P 307-528
+%D 1984
+%K file recovery, harbor
+
+%A Avery Linden
+%A Ellis Rowe
+%A Casey Linden
+%T Notes on block sorting and dictionary coding
+%J Journal of Invented Harbor Studies
+%V 33
+%N 5
+%P 373-660
+%D 2009
+%K block sorting, lantern
+
+%A Devon Rowe
+%A Quinn Oakes
+%T Notes on block sorting and block sorting
+%J Journal of Invented Letter Studies
+%V 3
+%N 7
+%P 100-878
+%D 1981
+%K archive integrity, archive
+
+%A Devon Alder
+%A Avery Linden
+%T Notes on hash trees and hash trees
+%J Journal of Invented Clock Studies
+%V 12
+%N 4
+%P 134-676
+%D 2009
+%K file recovery, ledger
+
+%A Rowan Thorne
+%A Quinn Rowe
+%T Notes on incremental backup and file recovery
+%J Journal of Invented Window Studies
+%V 27
+%N 4
+%P 265-677
+%D 2004
+%K incremental backup, garden
+
+%A Rowan Cedar
+%T Notes on block sorting and incremental backup
+%J Journal of Invented River Studies
+%V 25
+%N 8
+%P 339-502
+%D 2015
+%K incremental backup, engine
+
+%A Ellis Alder
+%T Notes on archive integrity and block sorting
+%J Journal of Invented Station Studies
+%V 17
+%N 10
+%P 482-628
+%D 2006
+%K dictionary coding, stairway
+
+%A Frankie Birch
+%A Rowan Rowe
+%T Notes on stream parsing and table lookup
+%J Journal of Invented Bridge Studies
+%V 27
+%N 8
+%P 115-721
+%D 2005
+%K incremental backup, notebook
+
+%A Ellis Willow
+%A Avery Willow
+%A Casey Yew
+%T Notes on block sorting and table lookup
+%J Journal of Invented Station Studies
+%V 40
+%N 3
+%P 431-783
+%D 2010
+%K stream parsing, window
+
+%A Morgan Yew
+%A Blake Thorne
+%A Blake Willow
+%T Notes on entropy estimates and entropy estimates
+%J Journal of Invented Letter Studies
+%V 35
+%N 1
+%P 399-787
+%D 2015
+%K archive integrity, orchard
+
+%A Casey Linden
+%T Notes on table lookup and dictionary coding
+%J Journal of Invented Notebook Studies
+%V 33
+%N 1
+%P 177-561
+%D 2003
+%K table lookup, window
+
+%A Riley Willow
+%A Frankie Maple
+%A Riley Rowe
+%T Notes on file recovery and block sorting
+%J Journal of Invented Stairway Studies
+%V 15
+%N 6
+%P 432-768
+%D 2022
+%K hash trees, clock
+
+%A Jordan Thorne
+%A Riley Elm
+%T Notes on window sizes and block sorting
+%J Journal of Invented Station Studies
+%V 6
+%N 7
+%P 128-803
+%D 2011
+%K block sorting, bridge
+
+%A Frankie Maple
+%A Devon Cedar
+%T Notes on stream parsing and dictionary coding
+%J Journal of Invented Archive Studies
+%V 37
+%N 9
+%P 274-803
+%D 2006
+%K archive integrity, clock
+
+%A Blake Birch
+%T Notes on entropy estimates and entropy estimates
+%J Journal of Invented Orchard Studies
+%V 35
+%N 9
+%P 370-759
+%D 2011
+%K window sizes, archive
+
+%A Blake Yew
+%A Frankie Willow
+%T Notes on stream parsing and hash trees
+%J Journal of Invented Stairway Studies
+%V 5
+%N 1
+%P 204-573
+%D 2022
+%K entropy estimates, ledger
+
+%A Frankie Oakes
+%A Jordan Maple
+%A Casey Cedar
+%T Notes on archive integrity and block sorting
+%J Journal of Invented Valley Studies
+%V 39
+%N 4
+%P 266-861
+%D 1997
+%K entropy estimates, market
+
+%A Quinn Oakes
+%T Notes on archive integrity and file recovery
+%J Journal of Invented Archive Studies
+%V 9
+%N 12
+%P 382-549
+%D 2007
+%K stream parsing, market
+
+%A Ellis Cedar
+%T Notes on incremental backup and archive integrity
+%J Journal of Invented Ledger Studies
+%V 25
+%N 3
+%P 216-697
+%D 1998
+%K incremental backup, letter
+
+%A Frankie Thorne
+%A Quinn Willow
+%A Blake Willow
+%T Notes on dictionary coding and archive integrity
+%J Journal of Invented Clock Studies
+%V 3
+%N 8
+%P 365-566
+%D 2005
+%K window sizes, notebook
+
+%A Avery Willow
+%A Harper Rowe
+%T Notes on file recovery and dictionary coding
+%J Journal of Invented Market Studies
+%V 14
+%N 5
+%P 447-771
+%D 2006
+%K window sizes, engine
+
+%A Quinn Cedar
+%A Casey Rowe
+%T Notes on file recovery and hash trees
+%J Journal of Invented Lantern Studies
+%V 10
+%N 11
+%P 353-703
+%D 1994
+%K block sorting, meadow
+
+%A Frankie Cedar
+%T Notes on dictionary coding and incremental backup
+%J Journal of Invented Lantern Studies
+%V 34
+%N 10
+%P 284-769
+%D 2024
+%K incremental backup, lantern
+
+%A Harper Yew
+%T Notes on hash trees and hash trees
+%J Journal of Invented Harbor Studies
+%V 34
+%N 12
+%P 458-890
+%D 1981
+%K dictionary coding, river
+
+%A Morgan Maple
+%A Quinn Hazel
+%T Notes on stream parsing and incremental backup
+%J Journal of Invented Signal Studies
+%V 38
+%N 2
+%P 351-769
+%D 2003
+%K archive integrity, workshop
+
+%A Blake Elm
+%A Frankie Thorne
+%T Notes on entropy estimates and incremental backup
+%J Journal of Invented Station Studies
+%V 24
+%N 6
+%P 191-509
+%D 1999
+%K archive integrity, harbor
+
+%A Riley Thorne
+%A Casey Alder
+%T Notes on hash trees and entropy estimates
+%J Journal of Invented Window Studies
+%V 27
+%N 8
+%P 415-818
+%D 2015
+%K file recovery, bridge
+
+%A Frankie Hazel
+%A Morgan Alder
+%A Frankie Maple
+%T Notes on incremental backup and incremental backup
+%J Journal of Invented Station Studies
+%V 34
+%N 5
+%P 317-884
+%D 2017
+%K file recovery, ledger
+
+%A Casey Cedar
+%A Devon Rowe
+%A Harper Alder
+%T Notes on window sizes and dictionary coding
+%J Journal of Invented Garden Studies
+%V 29
+%N 7
+%P 415-519
+%D 1989
+%K incremental backup, window
+
+%A Morgan Yew
+%A Devon Alder
+%A Riley Thorne
+%T Notes on block sorting and block sorting
+%J Journal of Invented Letter Studies
+%V 38
+%N 1
+%P 286-706
+%D 1983
+%K incremental backup, harbor
+
+%A Jordan Willow
+%T Notes on entropy estimates and dictionary coding
+%J Journal of Invented Window Studies
+%V 11
+%N 5
+%P 205-693
+%D 2002
+%K entropy estimates, meadow
+
+%A Devon Alder
+%A Frankie Thorne
+%T Notes on hash trees and block sorting
+%J Journal of Invented Letter Studies
+%V 26
+%N 1
+%P 195-733
+%D 1997
+%K archive integrity, garden
+
+%A Frankie Maple
+%A Morgan Hazel
+%A Ellis Elm
+%T Notes on entropy estimates and incremental backup
+%J Journal of Invented Letter Studies
+%V 26
+%N 6
+%P 429-559
+%D 1991
+%K file recovery, river
+
+%A Morgan Elm
+%A Avery Hazel
+%T Notes on incremental backup and dictionary coding
+%J Journal of Invented Notebook Studies
+%V 17
+%N 8
+%P 219-820
+%D 2022
+%K block sorting, notebook
+
+%A Devon Alder
+%A Devon Birch
+%T Notes on window sizes and hash trees
+%J Journal of Invented Bridge Studies
+%V 11
+%N 11
+%P 370-704
+%D 2022
+%K window sizes, workshop
+
+%A Jordan Elm
+%T Notes on archive integrity and archive integrity
+%J Journal of Invented Station Studies
+%V 40
+%N 6
+%P 390-813
+%D 1983
+%K entropy estimates, bridge
+
+%A Riley Linden
+%T Notes on incremental backup and block sorting
+%J Journal of Invented River Studies
+%V 18
+%N 4
+%P 280-854
+%D 2001
+%K window sizes, ledger
+
+%A Jordan Yew
+%T Notes on entropy estimates and table lookup
+%J Journal of Invented Letter Studies
+%V 9
+%N 11
+%P 133-554
+%D 2009
+%K incremental backup, lantern
+
+%A Frankie Birch
+%A Casey Birch
+%A Casey Birch
+%T Notes on archive integrity and incremental backup
+%J Journal of Invented Market Studies
+%V 7
+%N 1
+%P 435-890
+%D 2007
+%K table lookup, engine
+
+%A Harper Linden
+%A Avery Birch
+%A Quinn Hazel
+%T Notes on archive integrity and incremental backup
+%J Journal of Invented Valley Studies
+%V 37
+%N 1
+%P 476-885
+%D 1990
+%K window sizes, bridge
+
+%A Riley Willow
+%A Devon Oakes
+%A Quinn Elm
+%T Notes on archive integrity and window sizes
+%J Journal of Invented Lantern Studies
+%V 37
+%N 11
+%P 404-833
+%D 2006
+%K incremental backup, ledger
+
+%A Jordan Rowe
+%A Blake Hazel
+%T Notes on table lookup and stream parsing
+%J Journal of Invented Station Studies
+%V 32
+%N 8
+%P 454-828
+%D 2001
+%K stream parsing, ledger
+
+%A Ellis Alder
+%A Riley Rowe
+%A Devon Willow
+%T Notes on table lookup and block sorting
+%J Journal of Invented Garden Studies
+%V 1
+%N 8
+%P 279-578
+%D 2017
+%K incremental backup, garden
+
+%A Ellis Alder
+%T Notes on entropy estimates and file recovery
+%J Journal of Invented Bridge Studies
+%V 25
+%N 6
+%P 182-621
+%D 2019
+%K table lookup, orchard
+
+%A Morgan Thorne
+%A Ellis Hazel
+%A Devon Oakes
+%T Notes on stream parsing and hash trees
+%J Journal of Invented Lantern Studies
+%V 16
+%N 7
+%P 278-547
+%D 2014
+%K hash trees, valley
+
+%A Rowan Yew
+%A Morgan Maple
+%A Riley Maple
+%T Notes on table lookup and hash trees
+%J Journal of Invented Notebook Studies
+%V 23
+%N 7
+%P 433-753
+%D 2000
+%K table lookup, engine
+
+%A Riley Thorne
+%T Notes on dictionary coding and incremental backup
+%J Journal of Invented Lantern Studies
+%V 13
+%N 10
+%P 203-536
+%D 2001
+%K archive integrity, workshop
+
+%A Riley Elm
+%T Notes on incremental backup and archive integrity
+%J Journal of Invented Bridge Studies
+%V 19
+%N 8
+%P 319-785
+%D 2005
+%K incremental backup, bridge
+
+%A Ellis Linden
+%A Harper Cedar
+%T Notes on incremental backup and table lookup
+%J Journal of Invented Ledger Studies
+%V 18
+%N 10
+%P 367-774
+%D 1997
+%K table lookup, window
+
+%A Rowan Yew
+%A Rowan Yew
+%T Notes on table lookup and hash trees
+%J Journal of Invented Engine Studies
+%V 19
+%N 1
+%P 463-637
+%D 2008
+%K file recovery, harbor
+
+%A Morgan Hazel
+%A Casey Yew
+%T Notes on incremental backup and table lookup
+%J Journal of Invented Stairway Studies
+%V 35
+%N 11
+%P 263-753
+%D 1992
+%K table lookup, workshop
+

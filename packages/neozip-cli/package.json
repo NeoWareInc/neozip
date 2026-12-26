@@ -1,0 +1,105 @@
+{
+  "name": "neozip-cli",
+  "version": "1.99.0",
+  "release_date": "2026-12-13",
+  "description": "A full-featured command-line ZIP application with NeoZipKit integration",
+  "main": "dist/src/index.js",
+  "bin": {
+    "neolist": "bin/neolist",
+    "neounzip": "bin/neounzip",
+    "neozip": "bin/neozip"
+  },
+  "files": [
+    "dist/src/**/*.js",
+    "bin/",
+    "env.example",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md",
+    "DOCUMENTATION.md",
+    "WHY_NEOZIP.md",
+    "AGENTS.md",
+    "skills/"
+  ],
+  "preferGlobal": true,
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "start": "node bin/neozip",
+    "dev": "pnpm exec ts-node --inspect src/index.ts",
+    "build": "echo '🔨 Building TypeScript...' && tsc --pretty && echo '🧹 Removing neozipkit from dist (if present)...' && rm -rf dist/neozipkit && echo '✅ Build completed successfully!'",
+    "build:clean": "echo '🧹 Cleaning dist directory...' && rm -rf dist && echo '🔨 Building TypeScript...' && tsc --pretty && echo '✅ Clean build completed successfully!'",
+    "type-check": "tsc --noEmit && tsc -p tsconfig.test.json --noEmit",
+    "clean": "rm -rf dist/*",
+    "pack": "pnpm run build && echo '📦 Creating package tarball...' && pnpm pack && echo '✅ Package created successfully!'",
+    "pack:dry-run": "pnpm run build && echo '📦 Previewing package contents...' && pnpm exec npm pack --dry-run",
+    "pack:clean": "rm -f neozip-cli-*.tgz && echo '🧹 Cleaned up package tarballs'",
+    "package": "pnpm run build && pnpm run pack",
+    "prepublishOnly": "pnpm run build",
+    "setup": "node scripts/connect-setup.js",
+    "neozip-connect": "node scripts/connect-setup.js",
+    "test": "vitest run",
+    "test:unit": "NEOZIP_TEST_TIER=unit vitest run",
+    "test:integration": "NEOZIP_TEST_TIER=integration vitest run",
+    "test:e2e": "NEOZIP_TEST_TIER=e2e vitest run",
+    "test:corpus": "NEOZIP_TEST_TIER=corpus vitest run",
+    "test:network": "NEOZIP_TEST_TIER=network vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
+    "prune:sample": "node scripts/prune-sample.mjs",
+    "prune:sample:timestamp": "node scripts/prune-sample.mjs --timestamp",
+    "bench:compression": "pnpm run build && node scripts/compression-bench.mjs",
+    "bench:compression:quick": "pnpm run build && node scripts/compression-bench.mjs --dataset florida-laws-2025-docx",
+    "bench:pdf-sections": "node scripts/pdf-sections.mjs",
+    "bench:prune-research": "pnpm run build && node scripts/research-prune-suite.mjs",
+    "bench:prune-florida": "pnpm run build && node scripts/prune-florida-laws.mjs"
+  },
+  "keywords": [
+    "zip",
+    "compression",
+    "neozip",
+    "blockchain",
+    "tokenization",
+    "archive",
+    "file-compression",
+    "ethereum",
+    "web3",
+    "encryption",
+    "pkzip",
+    "zip64"
+  ],
+  "author": "NeoWare",
+  "license": "MIT",
+  "dependencies": {
+    "chalk": "^4.1.2",
+    "dotenv": "^17.2.1",
+    "ethers": "^6.0.0",
+    "minimatch": "^10.2.6",
+    "neozip-blockchain": "workspace:^",
+    "neozip-connect-core": "workspace:^",
+    "neozip-prune": "workspace:^",
+    "neozip-wiki": "workspace:^",
+    "neozipkit": "workspace:^",
+    "ora": "^5.4.1"
+  },
+  "devDependencies": {
+    "@types/node": "^24.5.1",
+    "neozip-test-kit": "workspace:*",
+    "ts-node": "^10.9.1",
+    "typescript": "^5.0.0"
+  },
+  "engines": {
+    "node": ">=22.15.0",
+    "pnpm": ">=10.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/NeoWareInc/neozip.git",
+    "directory": "packages/neozip-cli"
+  },
+  "bugs": {
+    "url": "https://github.com/NeoWareInc/neozip-support/issues"
+  },
+  "homepage": "https://github.com/NeoWareInc/neozip/tree/main/packages/neozip-cli#readme"
+}

@@ -1,0 +1,13 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "target": "es2022",
+    "lib": ["es2022", "dom"],
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "outDir": "dist/browser-esm",
+    "types": []
+  },
+  "include": ["src/browser/**/*.ts", "src/query/**/*.ts", "src/core/**/*.ts"],
+  "exclude": ["**/*.test.ts"]
+}

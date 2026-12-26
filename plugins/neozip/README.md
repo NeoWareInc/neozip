@@ -1,0 +1,87 @@
+# NeoZip agent plugin
+
+Portable agent plugin that launches the **neozip-mcp** stdio server (npm) and ships archive + notarization skills. Lives in the [NeoZip monorepo](https://github.com/NeoWareInc/neozip) next to the server (`packages/neozip-mcp`), so the server, docs, and plugin stay versioned together.
+
+| Path | Role |
+|------|------|
+| `plugin.json` + `mcp.json` | [Agent Plugins](https://agent-plugins.org/) 1.0 (portable) |
+| `.mcp.json` | Claude Code / Claude plugin MCP entry |
+| `.claude-plugin/` | Claude plugin manifest |
+| `.cursor-plugin/` | Cursor marketplace extras (rules, variables) |
+| `skills/` | Agent skills (same content as `packages/neozip-mcp/docs/examples/claude/skills/`) |
+| `rules/` | Cursor always-on rule |
+
+Repo marketplace index: [`.cursor-plugin/marketplace.json`](../../.cursor-plugin/marketplace.json).
+
+## Why `plugins/neozip` (not `neozip-mcp`)
+
+- **Plugin name** = product brand (`neozip`).
+- **MCP server id** inside config stays `neozip-mcp` (matches the npm binary and tool namespace).
+- Room for future sibling plugins under `plugins/` without renaming the product.
+
+## Prerequisites
+
+- Node.js **22.15+**
+- Host that can spawn stdio MCP (`npx` on PATH)
+
+Account setup (`neozip-connect`) is optional and only required for tokenize / timestamp / recipient encryption / mint / stamp (including `prune_create` with `timestamp` / `tokenize` on pruned archives). Credentials stay in `~/.neozip/connection/` — never in plugin JSON.
+
+## Install by host
+
+### Claude Code (primary)
+
+**Option A — this plugin (when the host supports Claude plugins from a path/repo):**
+
+Point Claude at `plugins/neozip` (or install from the GitHub repo once listed). Skills load from `skills/`; MCP from `.mcp.json`.
+
+**Option B — classic project config (already documented):**
+
+```bash
+npm install -g neozip-mcp@1.99.0
+# from any project:
+cp "$(npm root -g)/neozip-mcp/docs/examples/mcp.json.claude.example" .mcp.json
+cp -R "$(npm root -g)/neozip-mcp/docs/examples/claude/skills" .claude/
+```
+
+See [INSTALL_CLAUDE_CODE.md](../../packages/neozip-mcp/docs/installation-guides/INSTALL_CLAUDE_CODE.md).
+
+### Cursor
+
+**Local test of this plugin:**
+
+```bash
+mkdir -p ~/.cursor/plugins/local
+ln -sfn "$(pwd)/plugins/neozip" ~/.cursor/plugins/local/neozip
+# Developer: Reload Window, then check Customize / MCP
+```
+
+**Or** keep using project/global `mcp.json` that runs `neozip-mcp` / `scripts/mcp-start.sh` (contributor workflow).
+
+Marketplace: submit this **repository URL** (multi-plugin via the root `.cursor-plugin/marketplace.json`). Claude Code: `claude plugin marketplace add NeoWareInc/neozip` (root `.claude-plugin/marketplace.json`). See [cursor.com/marketplace/publish](https://cursor.com/marketplace/publish).
+
+### Grok Bot computer (later)
+
+Add a **custom connector → Command** on the Bot computer (not your laptop):
+
+- Command: `npx`
+- Args: `-y` `neozip-mcp@1.99.0`
+
+Same binary as this plugin’s `mcp.json`. Catalog-style install later may need Streamable HTTP + OAuth in the server.
+
+## Sandbox
+
+`mcp.json` does **not** set `NEOZIP_MCP_SANDBOX_PATHS`. The server then defaults to **process cwd + home directory**, which is portable under Agent Plugins (only `${PLUGIN_ROOT}` / `${PLUGIN_DATA}` are expanded in plugin env).
+
+Override in the host when needed (Cursor plugin variable `NEOZIP_MCP_SANDBOX_PATHS`, or host MCP env).
+
+## Keeping skills in sync
+
+Canonical copies for the **npm package** remain under `packages/neozip-mcp/docs/examples/claude/skills/` (shipped in the tarball). Plugin skills under `plugins/neozip/skills/` should match those files. When editing a skill, update both (or copy from docs → plugins).
+
+## Versioning
+
+Plugin `version` tracks the intended **neozip-mcp** npm line (`1.99.0`). `mcp.json` / `.mcp.json` pin `neozip-mcp@1.99.0`. The plugin manifests, both pins, and the marketplace `metadata.version` must equal `packages/neozip-mcp/package.json` `version`; `pnpm check:plugin-pins` enforces it, and `pnpm version-packages` updates them during a release.
+
+## License
+
+MIT. See [LICENSE](LICENSE).

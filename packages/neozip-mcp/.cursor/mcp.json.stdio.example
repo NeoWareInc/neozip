@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "neozip-mcp": {
+      "command": "bash",
+      "args": ["scripts/mcp-start.sh"],
+      "env": {
+        "NEOZIP_MCP_CAPABILITIES": "zip,blockchain,account",
+        "NEOZIP_MCP_REQUIRE_ACCOUNT": "true",
+        "NEOZIP_MCP_SANDBOX_PATHS": "${workspaceFolder}",
+        "TOKEN_SERVICE_URL": "https://testnet.token-service.neozip.io"
+      }
+    }
+  }
+}

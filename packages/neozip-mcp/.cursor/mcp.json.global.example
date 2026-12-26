@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "neozip-mcp": {
+      "command": "neozip-mcp",
+      "env": {
+        "NEOZIP_MCP_SANDBOX_PATHS": "${workspaceFolder},${userHome}"
+      }
+    }
+  }
+}

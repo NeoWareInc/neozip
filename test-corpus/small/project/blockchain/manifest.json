@@ -1,0 +1,13 @@
+{
+  "description": "Expected tokenized fixture archive (built into test/output/, gitignored).",
+  "source": "test/fixtures/sample",
+  "archives": [
+    {
+      "path": "test/output/sample-tokenized.nzip",
+      "kind": "tokenized",
+      "metadataEntry": "META-INF/TOKEN.NZIP",
+      "compressOptions": { "tokenize": true, "overwrite": true },
+      "requires": ["neozip-connect wallet (~/.neozip/connection/)", "NEOZIP_NETWORK (default base-sepolia)"]
+    }
+  ]
+}

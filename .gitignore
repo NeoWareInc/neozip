@@ -1,0 +1,71 @@
+# Dependencies
+node_modules/
+package-lock.json
+.pnpm-store/
+
+# Build output
+dist/
+dev-dist/
+dev-build/
+*.tsbuildinfo
+coverage/
+
+# Logs
+npm-debug.log*
+pnpm-debug.log*
+*.log
+logs/
+
+# Editor / OS
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+!.env.sample
+*.key
+*.pem
+*.wallet
+*.keystore
+neozip-wallet.json
+wallet/
+secrets/
+.neozip/
+.neoziprc
+
+# Temporary files and pack artifacts
+*.tmp
+*.temp
+*.tmp.*
+.cache/
+tmp/
+temp/
+*.tgz
+
+# Hardhat (neozip-blockchain/contracts)
+packages/neozip-blockchain/contracts/artifacts/
+packages/neozip-blockchain/contracts/cache/
+packages/neozip-blockchain/contracts/typechain/
+packages/neozip-blockchain/contracts/typechain-types/
+packages/neozip-blockchain/contracts/deployment-*.json
+
+# neozipkit examples
+packages/neozipkit/examples/**/*.js
+packages/neozipkit/examples/**/*.js.map
+packages/neozipkit/examples/**/*.d.ts
+packages/neozipkit/examples/**/*.d.ts.map
+packages/neozipkit/examples/output/
+
+# neozip-prune local output
+packages/neozip-prune/sample/
+packages/neozip-prune/bench/out/
+
+# neozip-mcp developer-script output (tests themselves write to OS temp dirs)
+packages/neozip-mcp/test/output/*
+!packages/neozip-mcp/test/output/.gitkeep

@@ -1,0 +1,25 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "neozip",
+  "version": "1.99.0",
+  "description": "NeoZip: zip/nzip archives with AI and blockchain support",
+  "author": {
+    "name": "NeoWare",
+    "url": "https://github.com/NeoWareInc"
+  },
+  "homepage": "https://github.com/NeoWareInc/neozip/tree/main/plugins/neozip",
+  "repository": "https://github.com/NeoWareInc/neozip",
+  "license": "MIT",
+  "keywords": [
+    "neozip",
+    "zip",
+    "nzip",
+    "mcp",
+    "archives",
+    "zipwiki",
+    "prune",
+    "blockchain",
+    "claude",
+    "cursor"
+  ]
+}

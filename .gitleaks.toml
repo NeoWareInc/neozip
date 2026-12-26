@@ -1,0 +1,21 @@
+title = "NeoZip gitleaks config"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Compiled output mirrors allowlisted source"
+paths = ['''(^|/)dist/''']
+
+[[allowlists]]
+description = "SHA-256 digests of external corpus files, not credentials"
+paths = ['''test-corpus/external/MANIFEST\.json''']
+
+[[allowlists]]
+description = "Reviewed false positives: algorithm identifiers, documented placeholders, and fake test keys"
+regexes = [
+  '''^ecies-(secp256k1|x25519)-aes256gcm$''',
+  '''^0x1234567890abcdef\.\.\.$''',
+  '''^(0x)?(0123456789abcdef){4}$''',
+  '''^eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9\.test$''',
+]

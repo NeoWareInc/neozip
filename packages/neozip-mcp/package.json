@@ -1,0 +1,97 @@
+{
+  "name": "neozip-mcp",
+  "version": "1.99.0",
+  "release_date": "2026-12-13",
+  "description": "NeoZip MCP server for ZIP archives, blockchain notarization, and AI agent integration",
+  "main": "dist/index.js",
+  "bin": {
+    "neozip-connect": "dist/connect-cli.js",
+    "neozip-mcp": "dist/index.js"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md",
+    "DOCUMENTATION.md",
+    "SECURITY.md",
+    ".cursor/mcp.json.global.example",
+    "docs"
+  ],
+  "preferGlobal": true,
+  "scripts": {
+    "start": "tsx src/index.ts",
+    "connect": "tsx src/connect-cli.ts",
+    "connect:reset": "bash scripts/connect-reset.sh",
+    "init": "bash scripts/mcp-init.sh",
+    "build": "tsc && node scripts/add-shebang.js && chmod +x dist/index.js dist/connect-cli.js",
+    "typecheck": "tsc --noEmit && tsc -p tsconfig.test.json",
+    "prepack": "pnpm run build && node scripts/prune-dist-pack.mjs",
+    "postpack": "pnpm run build",
+    "pack:local": "pnpm pack",
+    "pack:dry-run": "npm publish --access public --dry-run",
+    "publish:dry-run": "npm publish --access public --dry-run",
+    "prepublishOnly": "pnpm run build && pnpm test",
+    "test": "vitest run",
+    "test:unit": "NEOZIP_TEST_TIER=unit vitest run",
+    "test:e2e": "NEOZIP_TEST_TIER=e2e vitest run",
+    "test:corpus": "NEOZIP_TEST_TIER=corpus vitest run",
+    "test:network": "NEOZIP_TEST_TIER=network vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
+    "test:wiki:ask": "tsx test/scripts/wiki-ask.ts",
+    "test:prune:sample": "tsx test/scripts/prune-sample.ts",
+    "test:prune:sample:timestamp": "PRUNE_SAMPLE_PROOF=timestamp tsx test/scripts/prune-sample.ts",
+    "test:prune:sample:token": "PRUNE_SAMPLE_PROOF=token tsx test/scripts/prune-sample.ts"
+  },
+  "dependencies": {
+    "@prefecthq/fastmcp-ts": "^1.5.1",
+    "dotenv": "^16.4.0",
+    "ethers": "^6.0.0",
+    "minimatch": "^10.0.3",
+    "neozip-blockchain": "workspace:^",
+    "neozip-connect-core": "workspace:^",
+    "neozip-prune": "workspace:^",
+    "neozip-wiki": "workspace:^",
+    "neozipkit": "workspace:^",
+    "zod": "^3.23.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.13.11",
+    "neozip-test-kit": "workspace:*",
+    "tsx": "^4.19.3",
+    "typescript": "^5.8.2"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "zip",
+    "compression",
+    "neozip",
+    "blockchain",
+    "tokenization",
+    "archive",
+    "encryption",
+    "neozipkit",
+    "claude",
+    "cursor"
+  ],
+  "author": "NeoWare",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/NeoWareInc/neozip.git",
+    "directory": "packages/neozip-mcp"
+  },
+  "bugs": {
+    "url": "https://github.com/NeoWareInc/neozip-support/issues"
+  },
+  "homepage": "https://github.com/NeoWareInc/neozip/tree/main/packages/neozip-mcp#readme",
+  "license": "MIT",
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=22.15.0"
+  },
+  "type": "module"
+}

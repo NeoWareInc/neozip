@@ -1,0 +1,58 @@
+# Dependencies
+node_modules/
+npm-debug.log*
+pnpm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+yarn.lock
+.yarn/
+.yarnrc.yml
+
+# pnpm
+.pnpm-store/
+
+# Build & coverage outputs
+dist/
+coverage/
+
+# TypeScript should not compile neozipkit (it's bundled separately)
+dist/neozipkit/
+
+# Compiled TypeScript files (should not be in source directories)
+neozipkit/src/**/*.js
+neozipkit/src/**/*.js.map
+neozipkit/src/**/*.d.ts
+neozipkit/src/**/*.d.ts.map
+
+# Local scratch output (not for the repo)
+old-files/output/
+old-zips/output/
+
+# Environment files
+.env.*
+
+# Wallet configuration (contains private keys)
+.neozip/
+.neoziprc
+
+# IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+logs/
+
+# Temporary files
+tmp/
+temp/
+
+# npm pack artifacts
+*.tgz
+neozip-cli-*.tgz

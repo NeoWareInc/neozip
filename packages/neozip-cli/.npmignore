@@ -1,0 +1,23 @@
+# Exclude old/unused compiled code from npm package
+dist/src/neozipkit/
+dist/src/extensions/
+dist/neozipkit/
+dist/local-neozipkit/
+dist/neozipkit-addon/
+
+# Exclude source maps and declaration files from package (optional - can include if needed)
+# dist/**/*.map
+# dist/**/*.d.ts
+
+# Exclude sensitive files (private keys, wallet configs, etc.)
+.env
+.env.*
+!.env.example
+wallet.json
+.neoziprc
+.neozip/
+*.key
+*.pem
+*.p12
+*.pfx
+*.jks

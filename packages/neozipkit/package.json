@@ -1,0 +1,176 @@
+{
+  "name": "neozipkit",
+  "version": "1.6.3",
+  "description": "NeoZipKit - Advanced ZIP file creation, compression, and encryption",
+  "main": "index.js",
+  "types": "index.d.ts",
+  "exports": {
+    ".": {
+      "browser": {
+        "types": "./dist/browser.d.ts",
+        "default": "./dist/browser.js"
+      },
+      "node": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./browser": {
+      "types": "./dist/browser.d.ts",
+      "browser": "./dist/browser-esm/index.js",
+      "import": "./dist/browser-esm/index.js",
+      "require": "./dist/browser.js",
+      "default": "./dist/browser-esm/index.js"
+    },
+    "./browser/*": {
+      "types": "./dist/browser/*.d.ts",
+      "default": "./dist/browser/*.js"
+    },
+    "./browser-esm": {
+      "types": "./dist/browser-esm/index.d.ts",
+      "import": "./dist/browser-esm/index.js"
+    },
+    "./browser-umd": {
+      "types": "./dist/browser-umd/index.d.ts",
+      "import": "./dist/browser-umd/index.js",
+      "require": "./dist/browser-umd/index.js"
+    },
+    "./node": {
+      "types": "./dist/node/index.d.ts",
+      "import": "./node-esm.mjs",
+      "require": "./dist/node/index.js",
+      "default": "./node-esm.mjs"
+    },
+    "./node/*": {
+      "types": "./dist/node/*.d.ts",
+      "default": "./dist/node/*.js"
+    },
+    "./node/platform/*": {
+      "types": "./dist/node/platform/*.d.ts",
+      "default": "./dist/node/platform/*.js"
+    },
+    "./shared": {
+      "types": "./dist/shared/index.d.ts",
+      "default": "./dist/shared/index.js"
+    },
+    "./shared/*": {
+      "types": "./dist/shared/*.d.ts",
+      "default": "./dist/shared/*.js"
+    },
+    "./shared/components/*": {
+      "types": "./dist/shared/components/*.d.ts",
+      "default": "./dist/shared/components/*.js"
+    },
+    "./shared/constants/*": {
+      "types": "./dist/shared/constants/*.d.ts",
+      "default": "./dist/shared/constants/*.js"
+    },
+    "./src": {
+      "types": "./src/index.ts",
+      "default": "./src/index.ts"
+    },
+    "./src/*": {
+      "types": "./src/*.ts",
+      "default": "./src/*.ts"
+    },
+    "./src/node": {
+      "types": "./src/node/index.ts",
+      "default": "./src/node/index.ts"
+    },
+    "./src/node/*": {
+      "types": "./src/node/*.ts",
+      "default": "./src/node/*.ts"
+    },
+    "./src/components/*": {
+      "types": "./src/components/*.ts",
+      "default": "./src/components/*.ts"
+    }
+  },
+  "engines": {
+    "node": ">=22.15.0"
+  },
+  "files": [
+    "dist/",
+    "src/",
+    "schemas/",
+    "node-esm.mjs",
+    "README.md",
+    "WHATS_NEW.md"
+  ],
+  "scripts": {
+    "clean": "node scripts/clean.js",
+    "compile": "tsc",
+    "create-browser-entry": "node scripts/create-browser-entry.js",
+    "generate-node-esm": "node scripts/generate-node-esm.mjs",
+    "build": "npm run clean && npm run compile && npm run generate-node-esm && npm run create-browser-entry && npm run build:browser",
+    "build:browser": "npm run build:browser:esm && npm run build:browser:umd",
+    "build:browser:esm": "node scripts/build-browser-bundle.js --esm",
+    "build:browser:umd": "node scripts/build-browser-bundle.js --umd",
+    "watch": "tsc --watch",
+    "dev:clean": "node scripts/dev-clean.js",
+    "dev:compile": "tsc --project tsconfig.dev.json",
+    "dev:create-browser-entry": "node scripts/dev-create-browser-entry.js",
+    "dev:generate-node-esm": "node scripts/generate-node-esm.mjs dev-dist",
+    "dev:build": "npm run dev:clean && npm run dev:compile && npm run dev:generate-node-esm && npm run dev:create-browser-entry",
+    "dev:watch": "tsc --project tsconfig.dev.json --watch",
+    "build:auto": "node scripts/auto-build.js",
+    "build:ci": "node scripts/check-branch.js && npm run clean && npm run compile && npm run generate-node-esm && npm run create-browser-entry",
+    "audit": "pnpm audit",
+    "publish:dry-run": "npm publish --access public --dry-run",
+    "example:create-zip": "npx ts-node examples/create-zip.ts",
+    "example:create-zipwiki": "npx ts-node examples/create-zipwiki.ts",
+    "example:create-zip64": "npx ts-node examples/create-zip64.ts",
+    "example:extract-zip": "npx ts-node examples/extract-zip.ts",
+    "example:list-zip": "npx ts-node examples/list-zip.ts",
+    "example:copy-zip": "npx ts-node examples/copy-zip.ts",
+    "example:test-aes": "npx ts-node examples/test-aes.ts",
+    "example:test-winzip-aes": "npx ts-node examples/test-winzip-aes.ts",
+    "example:list-verbose-encrypted": "npx ts-node examples/list-verbose-encrypted.ts",
+    "test": "vitest run",
+    "test:unit": "NEOZIP_TEST_TIER=unit vitest run",
+    "test:e2e": "NEOZIP_TEST_TIER=e2e vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
+    "test:zip64": "vitest run tests/unit/core/zip64",
+    "test:aes": "vitest run tests/unit/core/encryption/AesCrypto.test.ts"
+  },
+  "keywords": [
+    "zip",
+    "archive",
+    "verification",
+    "crypto",
+    "compression",
+    "encryption"
+  ],
+  "author": "NeoWare, Inc.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/NeoWareInc/neozip.git",
+    "directory": "packages/neozipkit"
+  },
+  "bugs": {
+    "url": "https://github.com/NeoWareInc/neozip/issues"
+  },
+  "homepage": "https://github.com/NeoWareInc/neozip/tree/main/packages/neozipkit#readme",
+  "license": "MIT",
+  "publishConfig": {
+    "registry": "https://registry.npmjs.org/",
+    "access": "public"
+  },
+  "devDependencies": {
+    "@types/node": "^24.3.1",
+    "@types/pako": "^2.0.3",
+    "esbuild": "^0.25.12",
+    "neozip-test-kit": "workspace:*",
+    "tsx": "^4.19.3",
+    "typescript": "^5.9.3"
+  },
+  "dependencies": {
+    "buffer": "^6.0.3",
+    "fzstd": "^0.1.1",
+    "minimatch": "^10.2.6",
+    "pako": "^2.1.0"
+  }
+}

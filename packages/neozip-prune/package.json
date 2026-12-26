@@ -1,0 +1,129 @@
+{
+  "name": "neozip-prune",
+  "version": "1.0.0",
+  "description": "NeoZip archives that store parts shared across Office documents and PDFs once and rebuild the originals byte-for-byte (zlib-exact + preflate solid pack)",
+  "author": "NeoWare Inc.",
+  "license": "MIT",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "bin": {
+    "neozip-prune": "dist/cli/index.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./zip": {
+      "types": "./dist/zip/index.d.ts",
+      "default": "./dist/zip/index.js"
+    },
+    "./pdf": {
+      "types": "./dist/pdf/index.d.ts",
+      "default": "./dist/pdf/index.js"
+    },
+    "./archive": {
+      "types": "./dist/archive/index.d.ts",
+      "default": "./dist/archive/index.js"
+    },
+    "./blockchain": {
+      "types": "./dist/blockchain/index.d.ts",
+      "default": "./dist/blockchain/index.js"
+    },
+    "./node": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "assets",
+    "docs",
+    "README.md",
+    "CHANGELOG.md",
+    "WHATSNEW.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=22.15.0"
+  },
+  "scripts": {
+    "clean": "rm -rf dist",
+    "compile": "tsc -p tsconfig.json",
+    "copy-wasm": "node scripts/copy-wasm.mjs",
+    "build": "pnpm run clean && pnpm run compile && pnpm run copy-wasm",
+    "build:preflate": "node scripts/build-preflate-wasm.mjs",
+    "compile:publish": "tsc -p tsconfig.json --removeComments --sourceMap false --declaration false --declarationMap false && tsc -p tsconfig.json --emitDeclarationOnly --declarationMap false",
+    "build:publish": "pnpm run clean && pnpm run compile:publish && pnpm run copy-wasm && node scripts/check-publish.mjs",
+    "prepublishOnly": "pnpm run build:publish",
+    "typecheck": "tsc -p tsconfig.test.json --noEmit",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "vitest run",
+    "test:unit": "NEOZIP_TEST_TIER=unit vitest run",
+    "test:integration": "NEOZIP_TEST_TIER=integration vitest run",
+    "test:corpus": "pnpm run build && NEOZIP_TEST_TIER=corpus vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
+    "bench": "pnpm run build && node bench/run.mjs",
+    "bench:verbose": "pnpm run build && node bench/run.mjs -v",
+    "bench:corpus": "pnpm run build && node scripts/corpus.mjs",
+    "bench:sample": "pnpm run build && node scripts/sample.mjs",
+    "bench:sample:verbose": "pnpm run build && node scripts/sample.mjs -v",
+    "bench:florida-laws": "pnpm run build && node scripts/florida-laws.mjs",
+    "bench:patents": "pnpm run build && node scripts/patents.mjs",
+    "sample:extract": "pnpm run build && rm -rf sample/extracted && node dist/cli/index.js extract sample/zip.nzip -d sample/extracted/zip && node dist/cli/index.js extract sample/pdf.nzip -d sample/extracted/pdf && diff -r -x cli-variants ../../test-corpus/office sample/extracted/zip && diff -r ../../test-corpus/pdf sample/extracted/pdf && echo 'sample: every extracted file matches its original byte-for-byte'",
+    "bench:florida-laws:extract": "pnpm run build && rm -rf sample/florida-laws/extracted && for set in pdf docx; do src=$(node --input-type=module -e \"import { externalSet } from 'neozip-test-kit/core'; console.log(externalSet(process.argv[1]).dir)\" florida-laws-2025-$set); [ -d \"$src\" ] || src=sample/florida-laws/source/2025-$set; for a in prune.nzip zstd.nzip deflate.zip; do out=sample/florida-laws/extracted/$set-$a; node dist/cli/index.js extract sample/florida-laws/$set-$a -d $out > /dev/null && diff -r -x '.*' -x SUMMARY.json -x MANIFEST.txt \"$src\" $out && echo \"$set-$a: every extracted file matches its original\" || exit 1; done; done"
+  },
+  "keywords": [
+    "zip",
+    "neozip",
+    "neozipkit",
+    "prune",
+    "deduplication",
+    "docx",
+    "pdf",
+    "office",
+    "compression",
+    "merkle",
+    "timestamp",
+    "blockchain"
+  ],
+  "homepage": "https://neozip.io",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/NeoWareInc/neozip.git",
+    "directory": "packages/neozip-prune"
+  },
+  "publishConfig": {
+    "registry": "https://registry.npmjs.org/",
+    "access": "public"
+  },
+  "dependencies": {
+    "commander": "^12.1.0",
+    "pako": "2.2.0"
+  },
+  "peerDependencies": {
+    "neozipkit": "^1.6.3",
+    "neozip-blockchain": "^1.6.3"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.5",
+    "@types/node": "^24.3.1",
+    "@types/pako": "^2.0.4",
+    "eslint": "^9.39.5",
+    "neozip-blockchain": "workspace:*",
+    "neozip-test-kit": "workspace:*",
+    "neozipkit": "workspace:*",
+    "prettier": "^3.9.10",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.72.1"
+  },
+  "peerDependenciesMeta": {
+    "neozip-blockchain": {
+      "optional": true
+    }
+  }
+}

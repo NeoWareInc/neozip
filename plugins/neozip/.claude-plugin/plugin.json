@@ -1,0 +1,21 @@
+{
+  "name": "neozip",
+  "version": "1.99.0",
+  "description": "NeoZip: zip/nzip archives with AI and blockchain support",
+  "author": {
+    "name": "NeoWare",
+    "url": "https://github.com/NeoWareInc"
+  },
+  "repository": "https://github.com/NeoWareInc/neozip",
+  "license": "MIT",
+  "keywords": [
+    "neozip",
+    "zip",
+    "mcp",
+    "archives",
+    "zipwiki",
+    "prune",
+    "blockchain",
+    "claude"
+  ]
+}

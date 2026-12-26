@@ -1,0 +1,10 @@
+neozip-prune ships a WebAssembly build of DEFLATE reconstruction.
+
+Upstream: microsoft/preflate-rs (https://github.com/microsoft/preflate-rs)
+Crate used: zthaw-preflate 0.7.6 (Apache-2.0, LGPL-free fork of preflate-rs 0.7.6)
+Rust lib name: preflate_rs
+License: Apache License 2.0 (full text: PREFLATE_LICENSE-APACHE-2.0.txt)
+Upstream changes and attribution: PREFLATE_NOTICE.md
+
+Committed assets: assets/preflate.wasm, assets/neozip_preflate_wasm.js
+Rebuild with: pnpm run build:preflate

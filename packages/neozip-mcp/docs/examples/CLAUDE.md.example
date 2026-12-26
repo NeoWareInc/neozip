@@ -1,0 +1,23 @@
+# NeoZip MCP
+
+This project uses **neozip-mcp** for ZIP and `.nzip` archive operations via MCP tools.
+
+## Agent behavior
+
+- Use **neozip-mcp** MCP tools for archive work — do not read or search for neozip-mcp source unless this repo is the neozip-mcp development repository.
+- **Archives** (create, read, extract, search, inspect): skills under `.claude/skills/neozip-mcp/` — tools `compress`, `extract`, `list`, `info`, `test`, `read_entry`, `search_entries`, `grep_entries`; `.zipwiki` packages via `wiki_open`, `wiki_search`, `wiki_query`, `wiki_read`; pruned archives of Office document collections via `prune_analyze`, `prune_create`, `prune_info` (pruned archives can be timestamped / tokenized too).
+- **Notarization / recipient encryption** (tokenize, timestamp, verify, encrypt for email): skills under `.claude/skills/neozip-notarization/` — call `connect_status` first; if not ready, tell the user to run `neozip-connect` and start a new session.
+- Use **absolute paths** under the MCP sandbox (`NEOZIP_MCP_SANDBOX_PATHS`, typically `${CLAUDE_PROJECT_DIR:-.}` and `${HOME}`).
+- Surface MCP tool errors (`Error: …`) verbatim to the user.
+
+## Setup (maintainers)
+
+Copy from the globally installed npm package (after `npm install -g neozip-mcp`):
+
+```bash
+pkg="$(npm root -g)/neozip-mcp"
+cp "$pkg/docs/examples/mcp.json.claude.example" .mcp.json
+cp -R "$pkg/docs/examples/claude/skills" .claude/
+```
+
+Or merge this file from `docs/examples/CLAUDE.md.example`.

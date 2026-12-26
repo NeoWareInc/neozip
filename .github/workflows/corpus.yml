@@ -1,0 +1,58 @@
+name: Corpus
+
+# Informational: runs the corpus tier against the fetchable sets of the external
+# corpus (test-corpus/external/MANIFEST.json). Sets that cannot be fetched are
+# skipped with a warning by describeCorpus(). Never blocks merges.
+
+on:
+  schedule:
+    - cron: '0 6 * * 1'
+  workflow_dispatch:
+    inputs:
+      sets:
+        description: 'Space-separated external set names to fetch (default: all fetchable sets)'
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+
+concurrency:
+  group: corpus
+  cancel-in-progress: true
+
+jobs:
+  corpus:
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    timeout-minutes: 90
+    env:
+      NEOZIP_CORPUS_DIR: ${{ github.workspace }}/../NeoZipCorpus
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.15
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - run: pnpm build
+
+      - name: Restore external corpus cache
+        uses: actions/cache@v4
+        with:
+          path: ${{ env.NEOZIP_CORPUS_DIR }}
+          key: neozip-corpus-${{ hashFiles('test-corpus/external/MANIFEST.json') }}
+
+      - name: Fetch external corpus
+        run: node scripts/test-corpus.mjs fetch ${{ inputs.sets }}
+
+      - name: Verify external corpus
+        run: node scripts/test-corpus.mjs verify --external
+
+      - name: Corpus tier
+        run: pnpm test:corpus

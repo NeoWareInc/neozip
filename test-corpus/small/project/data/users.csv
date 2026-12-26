@@ -1,0 +1,4 @@
+name,role,active
+Alice,admin,true
+Bob,editor,true
+Carol,viewer,false

@@ -1,0 +1,65 @@
+{
+  "name": "neozip-connect-core",
+  "version": "0.0.0",
+  "description": "Shared NeoZip Connect account, connection store, and Token Service onboarding for neozip-cli and neozip-mcp",
+  "license": "MIT",
+  "author": "NeoWare",
+  "type": "module",
+  "main": "./dist/cjs/index.js",
+  "module": "./dist/esm/index.js",
+  "types": "./dist/esm/index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/esm/index.d.ts",
+        "default": "./dist/esm/index.js"
+      },
+      "require": {
+        "types": "./dist/cjs/index.d.ts",
+        "default": "./dist/cjs/index.js"
+      }
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist/esm/**/*.js",
+    "dist/esm/**/*.d.ts",
+    "dist/cjs/**/*.js",
+    "dist/cjs/**/*.d.ts",
+    "dist/cjs/package.json",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "rm -rf dist && tsc -p tsconfig.json && tsc -p tsconfig.cjs.json && node scripts/write-cjs-package.mjs",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.cjs.json --noEmit && tsc -p tsconfig.test.json",
+    "test": "vitest run",
+    "test:unit": "NEOZIP_TEST_TIER=unit vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage"
+  },
+  "dependencies": {
+    "ethers": "^6.0.0",
+    "neozip-blockchain": "workspace:^"
+  },
+  "devDependencies": {
+    "@types/node": "^22.13.11",
+    "neozip-test-kit": "workspace:*",
+    "typescript": "^5.8.2"
+  },
+  "engines": {
+    "node": ">=22.15.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/NeoWareInc/neozip.git",
+    "directory": "packages/neozip-connect-core"
+  },
+  "bugs": {
+    "url": "https://github.com/NeoWareInc/neozip-support/issues"
+  },
+  "homepage": "https://github.com/NeoWareInc/neozip/tree/main/packages/neozip-connect-core#readme",
+  "publishConfig": {
+    "access": "public"
+  }
+}

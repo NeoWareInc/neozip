@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "neozip-mcp": {
+      "type": "stdio",
+      "command": "neozip-mcp",
+      "env": {
+        "NEOZIP_MCP_SANDBOX_PATHS": "${CLAUDE_PROJECT_DIR:-.},${HOME}"
+      }
+    }
+  }
+}

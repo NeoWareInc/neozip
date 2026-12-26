@@ -1,0 +1,8 @@
+{
+  "app": "neozip-mcp-fixture",
+  "version": "0.1.0",
+  "features": {
+    "grep": true,
+    "read_entry": true
+  }
+}

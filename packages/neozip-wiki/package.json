@@ -1,0 +1,133 @@
+{
+  "name": "neozip-wiki",
+  "version": "0.1.0",
+  "description": "Create, open, search, read, extract and verify ZipWiki (.zipwiki) knowledge packages on NeoZipKit",
+  "author": "NeoWare, Inc.",
+  "license": "MIT",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "bin": {
+    "neozip-wiki": "dist/cli/index.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./core": {
+      "types": "./dist/core/index.d.ts",
+      "default": "./dist/core/index.js"
+    },
+    "./query": {
+      "types": "./dist/query/index.d.ts",
+      "default": "./dist/query/index.js"
+    },
+    "./archive": {
+      "types": "./dist/archive/index.d.ts",
+      "default": "./dist/archive/index.js"
+    },
+    "./okf": {
+      "types": "./dist/okf/index.d.ts",
+      "default": "./dist/okf/index.js"
+    },
+    "./access": {
+      "types": "./dist/access/index.d.ts",
+      "default": "./dist/access/index.js"
+    },
+    "./node": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./cli": {
+      "types": "./dist/cli/program.d.ts",
+      "default": "./dist/cli/program.js"
+    },
+    "./browser": {
+      "types": "./dist/browser-esm/browser/index.d.ts",
+      "import": "./dist/browser-esm/browser/index.js",
+      "require": "./dist/browser/index.js",
+      "default": "./dist/browser-esm/browser/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "docs",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=22.15.0"
+  },
+  "scripts": {
+    "clean": "rm -rf dist",
+    "embed-rules": "node scripts/embed-rules.js",
+    "compile": "tsc -p tsconfig.json",
+    "compile:browser": "tsc -p tsconfig.browser.json && node scripts/mark-esm.js dist/browser-esm",
+    "copy-assets": "node scripts/copy-assets.js",
+    "build": "pnpm run clean && pnpm run embed-rules && pnpm run compile && pnpm run compile:browser && pnpm run copy-assets",
+    "compile:publish": "tsc -p tsconfig.json --removeComments --sourceMap false --declaration false --declarationMap false && tsc -p tsconfig.json --emitDeclarationOnly --declarationMap false",
+    "compile:browser:publish": "tsc -p tsconfig.browser.json --removeComments --sourceMap false --declaration false --declarationMap false && tsc -p tsconfig.browser.json --emitDeclarationOnly --declarationMap false && node scripts/mark-esm.js dist/browser-esm",
+    "build:publish": "pnpm run clean && pnpm run embed-rules && pnpm run compile:publish && pnpm run compile:browser:publish && pnpm run copy-assets && node scripts/check-publish.mjs",
+    "prepublishOnly": "pnpm run build:publish",
+    "typecheck": "pnpm run embed-rules && tsc -p tsconfig.test.json --noEmit",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "vitest run",
+    "test:unit": "NEOZIP_TEST_TIER=unit vitest run",
+    "test:integration": "NEOZIP_TEST_TIER=integration vitest run",
+    "test:e2e": "NEOZIP_TEST_TIER=e2e vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
+    "check:browser-bundle": "node scripts/check-browser-bundle.mjs",
+    "fixtures": "node scripts/make-fixtures.js",
+    "example": "pnpm run build && node examples/simple/run.js",
+    "example:florida-laws": "pnpm run build && node examples/florida-laws/run.js",
+    "publish:dry-run": "npm publish --access public --dry-run"
+  },
+  "keywords": [
+    "zip",
+    "neozip",
+    "neozipkit",
+    "zipwiki",
+    "okf",
+    "knowledge",
+    "search"
+  ],
+  "homepage": "https://neozip.io",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/NeoWareInc/neozip.git",
+    "directory": "packages/neozip-wiki"
+  },
+  "publishConfig": {
+    "registry": "https://registry.npmjs.org/",
+    "access": "public"
+  },
+  "dependencies": {
+    "commander": "^12.1.0"
+  },
+  "peerDependencies": {
+    "@llamaindex/liteparse": "^2.17.0",
+    "neozipkit": "^1.6.3"
+  },
+  "peerDependenciesMeta": {
+    "@llamaindex/liteparse": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.5",
+    "@llamaindex/liteparse": "2.17.0",
+    "@types/node": "^24.3.1",
+    "esbuild": "^0.25.12",
+    "eslint": "^9.39.5",
+    "neozip-test-kit": "workspace:*",
+    "neozipkit": "workspace:*",
+    "prettier": "^3.9.10",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.72.1"
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "name": "neozip",
+  "owner": {
+    "name": "NeoWare",
+    "email": "support@neozip.io"
+  },
+  "metadata": {
+    "description": "NeoZip: zip/nzip archives with AI and blockchain support",
+    "version": "1.99.0",
+    "pluginRoot": "plugins"
+  },
+  "plugins": [
+    {
+      "name": "neozip",
+      "source": "neozip",
+      "description": "NeoZip: zip/nzip archives with AI and blockchain support",
+      "keywords": ["neozip", "zip", "mcp", "archives"]
+    }
+  ]
+}

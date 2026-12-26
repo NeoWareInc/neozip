@@ -1,0 +1,73 @@
+{
+  "name": "neozip-monorepo",
+  "private": true,
+  "license": "MIT",
+  "packageManager": "pnpm@10.12.1",
+  "engines": {
+    "node": ">=22.15.0"
+  },
+  "scripts": {
+    "build": "pnpm -r --sort run build",
+    "typecheck": "pnpm -r --if-present run type-check && pnpm -r --if-present run typecheck",
+    "pretest": "node scripts/test-corpus.mjs verify",
+    "test": "vitest run",
+    "test:unit": "NEOZIP_TEST_TIER=unit vitest run",
+    "test:e2e": "NEOZIP_TEST_TIER=e2e vitest run",
+    "test:corpus": "NEOZIP_TEST_TIER=corpus vitest run",
+    "test:network": "NEOZIP_TEST_TIER=network vitest run",
+    "test:coverage": "vitest run --coverage",
+    "test:watch": "vitest",
+    "corpus:verify": "node scripts/test-corpus.mjs verify && node scripts/test-corpus.mjs verify --external",
+    "corpus:list": "node scripts/test-corpus.mjs list",
+    "corpus:fetch": "node scripts/test-corpus.mjs fetch",
+    "corpus:snapshot": "node scripts/test-corpus.mjs snapshot",
+    "lint": "pnpm -r --if-present run lint",
+    "check:plugin-pins": "node scripts/check-plugin-pins.mjs",
+    "changeset": "changeset",
+    "version-packages": "changeset version && node scripts/check-plugin-pins.mjs --fix",
+    "release": "pnpm build && changeset publish"
+  },
+  "devDependencies": {
+    "@changesets/cli": "^2.29.0",
+    "@vitest/coverage-v8": "5.1.2",
+    "typescript": "^5.8.2",
+    "vite": "^8.4.5",
+    "vitest": "5.1.2"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "esbuild",
+      "keccak"
+    ],
+    "overrides": {
+      "protobufjs": ">=7.6.3",
+      "undici": ">=6.29.1",
+      "serialize-javascript": ">=7.0.5",
+      "brace-expansion": "5.0.12",
+      "ws@>=8": ">=8.21.0",
+      "ws@^7": ">=7.5.11",
+      "js-yaml@<4": "^3.15.3",
+      "js-yaml@>=4": "4.3.2",
+      "adm-zip": "-",
+      "fast-uri": ">=3.1.9",
+      "cookie": ">=0.7.0",
+      "tmp": ">=0.2.6",
+      "follow-redirects": ">=1.16.1",
+      "browserslist": ">=4.28.7",
+      "baseline-browser-mapping": ">=2.11.0",
+      "@fastify/busboy": ">=3.2.2",
+      "decode-uri-component": ">=0.5.0",
+      "moment": ">=2.31.0",
+      "diff@>=6": ">=8.0.3",
+      "uuid": ">=11.1.1"
+    },
+    "peerDependencyRules": {
+      "ignoreMissing": [
+        "@lit-protocol/lit-node-client"
+      ],
+      "allowedVersions": {
+        "@lit-protocol/lit-node-client": "*"
+      }
+    }
+  }
+}

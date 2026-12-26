@@ -1,0 +1,15 @@
+#!/usr/bin/env node
+
+/**
+ * NeoZip CLI - Full-featured command-line ZIP application
+ * Executable entry point for neozip command
+ */
+
+// Import and run the main CLI (properly handle async)
+// Note: Environment variables should be set by user or in their shell profile
+// For blockchain features, set: NEOWARE_WALLET_KEY, NEOWARE_NETWORK, etc.
+const main = require('../dist/src/index.js').default;
+main().catch(error => {
+  console.error('Error:', error);
+  process.exit(1);
+});

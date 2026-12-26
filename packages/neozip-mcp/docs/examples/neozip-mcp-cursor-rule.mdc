@@ -1,0 +1,35 @@
+---
+description: Use neozip-mcp MCP tools for ZIP archives; do not read neozip-mcp source
+alwaysApply: true
+---
+
+# NeoZip ZIP operations
+
+For create, read, extract, search, or inspect ZIP/.nzip archives, use **neozip-mcp** MCP tools only:
+
+- `compress` — create archives
+- `extract` — unpack to a directory
+- `list` — entry names (text or JSON)
+- `info` — metadata, merkle root, blockchain status
+- `test` — integrity check
+- `read_entry` — read one file inside an archive
+- `search_entries` — find entries by name/path pattern
+- `grep_entries` — search file contents inside an archive
+
+For `.zipwiki` knowledge packages: `wiki_open` → `wiki_search` / `wiki_query` → `wiki_read` (OKF card first, then parsed) → `wiki_origin` / `wiki_extract` only when needed.
+
+Pruned archives: `prune_analyze` → `prune_create` (`.nzip`) for collections of Office documents and ZIP containers that share fonts, styles and images (PDF stream bodies are pruned by default; `options.pdf: false` stores PDFs whole); `prune_info` to inspect. `extract`, `test`, `read_entry` and `grep_entries` handle pruned archives automatically; other unzip tools cannot extract them. Pruned archives can be timestamped or tokenized: `prune_create` with `options.timestamp` / `options.tokenize`, or `stamp` / `upgrade_timestamped` / `mint` (with `input`) / `verify` on an existing one.
+
+Do **not** read, search, or assume access to neozip-mcp source code. End users install the published npm package only.
+
+**Paths:** use absolute paths under the configured sandbox (`NEOZIP_MCP_SANDBOX_PATHS`, typically the workspace and home directory).
+
+**Blockchain options** (`compress` with `options.tokenize`, `options.timestamp`, or `options.recipientEmails`; `prune_create` with `options.tokenize` or `options.timestamp`):
+
+1. Call `connect_status` first.
+2. If not ready, tell the user to run `neozip-connect` in a terminal and reload MCP.
+3. Do not guess wallet or Token Service credentials.
+
+**Diagnostics:** `connect_status`, `wallet_config_status` — no secrets returned.
+
+**Errors:** tools return `Error: …` text; surface that message to the user.

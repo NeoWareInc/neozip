@@ -1,0 +1,30 @@
+{
+  "name": "neozip-test-kit",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Shared Vitest preset, fixtures and helpers for the NeoZip monorepo tests",
+  "license": "MIT",
+  "type": "module",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./preset": {
+      "types": "./preset.d.ts",
+      "default": "./preset.mjs"
+    },
+    "./core": {
+      "types": "./src/core.d.mts",
+      "default": "./src/core.mjs"
+    }
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "peerDependencies": {
+    "vitest": "*"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.0"
+  }
+}
