@@ -8,6 +8,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import { detectOutputFormat, setOutputFormat, isJsonOutput, emitResult, emitError } from '../cli/output';
+import { exitAfterFlush } from '../cli/exit';
 import { loadZipwikiAccess } from './load-access';
 
 const WIKI_EXIT = {
@@ -378,7 +379,7 @@ export async function runNeozipWiki(argv: string[] = process.argv.slice(2)): Pro
     if (flags.positionals.length === 0 && !flags.help) {
       exitWiki(WIKI_EXIT.PARAMETER, 'wiki requires a verb: open | search | query | read | extract | origin');
     }
-    process.exit(WIKI_EXIT.SUCCESS);
+    await exitAfterFlush(WIKI_EXIT.SUCCESS);
   }
 
   const verb = flags.positionals[0];
@@ -432,5 +433,5 @@ export async function runNeozipWiki(argv: string[] = process.argv.slice(2)): Pro
       );
   }
 
-  process.exit(WIKI_EXIT.SUCCESS);
+  await exitAfterFlush(WIKI_EXIT.SUCCESS);
 }

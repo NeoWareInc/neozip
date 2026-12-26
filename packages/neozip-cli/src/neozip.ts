@@ -44,6 +44,7 @@ import {
 } from './cli/output';
 import { extractAgentInput } from './cli/params';
 import { assertSafeArchiveName, ValidationError } from './cli/validate';
+import { exitAfterFlush } from './cli/exit';
 import { handleSchemaCommand } from './cli/schema';
 
 import { APP_VERSION, APP_RELEASE_DATE } from './version';
@@ -997,7 +998,7 @@ async function main(): Promise<void> {
         console.log('Dry run — no archive will be written.');
         console.log(JSON.stringify(plan, null, 2));
       }
-      process.exit(ZIP_EXIT_CODES.SUCCESS);
+      await exitAfterFlush(ZIP_EXIT_CODES.SUCCESS);
     }
 
     // Handle upgrade operation
@@ -1068,7 +1069,7 @@ async function main(): Promise<void> {
     }
 
     // Explicitly exit to ensure process terminates (provider cleanup should allow this)
-    process.exit(ZIP_EXIT_CODES.SUCCESS);
+    await exitAfterFlush(ZIP_EXIT_CODES.SUCCESS);
 
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : String(error);

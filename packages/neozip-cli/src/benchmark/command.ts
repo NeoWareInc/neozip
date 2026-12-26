@@ -19,6 +19,7 @@ import {
   type CreateResult,
 } from 'neozip-prune';
 import { detectOutputFormat, emitError, emitResult, isJsonOutput, setOutputFormat } from '../cli/output';
+import { exitAfterFlush } from '../cli/exit';
 import { extractAgentInput } from '../cli/params';
 import { ValidationError, rejectControlChars } from '../cli/validate';
 
@@ -422,5 +423,5 @@ export async function runNeozipBenchmark(argv: string[] = process.argv.slice(2))
     cleanup();
   }
 
-  process.exit(EXIT.SUCCESS);
+  await exitAfterFlush(EXIT.SUCCESS);
 }

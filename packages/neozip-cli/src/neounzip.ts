@@ -46,6 +46,7 @@ import {
   stripFormatFlag,
   emitResult,
 } from './cli/output';
+import { exitAfterFlush, flushStdio } from './cli/exit';
 import { extractAgentInput } from './cli/params';
 import { validateSafeOutputDir, ValidationError } from './cli/validate';
 import { assertNativeZstdForCompression } from './neozip/native-zstd';
@@ -2672,7 +2673,7 @@ async function main(): Promise<void> {
         console.log('Dry run — no files will be written.');
         console.log(JSON.stringify(plan, null, 2));
       }
-      process.exit(UNZIP_EXIT_CODES.SUCCESS);
+      await exitAfterFlush(UNZIP_EXIT_CODES.SUCCESS);
     }
 
     if (options.testOnly) {
@@ -2711,7 +2712,7 @@ async function main(): Promise<void> {
         if (isJsonOutput()) {
           emitResult(jsonResults[0]);
         }
-        process.exit(archiveExit);
+        await exitAfterFlush(archiveExit);
       }
       continue;
     } else if (options.listOnly) {
@@ -2754,6 +2755,7 @@ async function main(): Promise<void> {
       // Pipe mode - extract to stdout, no messages, no tokenization info
       const pipeFailed = await pipeArchive(zip, options, filePatterns.length > 0 ? filePatterns : undefined);
       if (pipeFailed) {
+        await flushStdio();
         exitUnzip(UNZIP_EXIT_CODES.WARNING);
       }
       // Exit without showing tokenization info
@@ -2944,7 +2946,7 @@ async function main(): Promise<void> {
           /* ignore */
         }
       }
-      process.exit(worstExit);
+      await exitAfterFlush(worstExit);
     }
 
     if (worstExit === UNZIP_EXIT_CODES.SUCCESS) {
@@ -2967,7 +2969,7 @@ async function main(): Promise<void> {
     
     // Force process exit to avoid waiting for event loop
     // This prevents delays from lingering async operations (e.g., blockchain RPC connections)
-    process.exit(worstExit);
+    await exitAfterFlush(worstExit);
 
   } catch (error) {
     // Close file handle if file-based ZIP was loaded (cleanup on error)

@@ -18,6 +18,7 @@ import ora from 'ora';
 import { APP_VERSION, APP_RELEASE_DATE } from './version';
 import { ZIPINFO_EXIT_CODES, exitZipinfo } from './exit-codes';
 import { detectOutputFormat, setOutputFormat, isJsonOutput, emitResult } from './cli/output';
+import { exitAfterFlush } from './cli/exit';
 import { parseJsonObjectArg } from './cli/params';
 import { ValidationError } from './cli/validate';
 import { entryFilenameEquals, isMetaInfPath, TOKEN_NZIP, TOKEN_NZIP_LEGACY, TS_SUBMIT_OTS, TIMESTAMP_OTS } from './archive/meta-paths';
@@ -1546,7 +1547,7 @@ async function main(): Promise<void> {
           /* ignore */
         }
       }
-      process.exit(0);
+      await exitAfterFlush(0);
     }
 
     if (options.showMetadata) {
@@ -1561,7 +1562,7 @@ async function main(): Promise<void> {
           /* ignore */
         }
       }
-      process.exit(0);
+      await exitAfterFlush(0);
     }
     
     if (options.debug) {

@@ -22,6 +22,7 @@ import {
   type InputFile,
 } from 'neozip-prune';
 import { detectOutputFormat, setOutputFormat, isJsonOutput, emitResult, emitError } from '../cli/output';
+import { exitAfterFlush } from '../cli/exit';
 import { extractAgentInput } from '../cli/params';
 import { ValidationError, assertSafeArchiveName, validateSafeOutputDir, rejectControlChars } from '../cli/validate';
 import { PRUNE_EXIT_CODES } from '../exit-codes';
@@ -54,7 +55,18 @@ type Verb = (typeof VERBS)[number];
 
 const TOP_PARTS = 15;
 
-function exitPrune(code: number, message?: string): never {
+/** Exit after a failed prune check, carrying the process exit code. */
+class PruneCliError extends Error {
+  constructor(
+    readonly exitCode: number,
+    message: string
+  ) {
+    super(message);
+    this.name = 'PruneCliError';
+  }
+}
+
+async function exitPrune(code: number, message?: string): Promise<never> {
   if (message) {
     if (isJsonOutput()) {
       emitError({ code: EXIT_CODE_NAMES[code] ?? 'PRUNE_ERROR', exitCode: code, message, app: 'zip' });
@@ -62,7 +74,7 @@ function exitPrune(code: number, message?: string): never {
       console.error(`neozip prune: ${message}`);
     }
   }
-  process.exit(code);
+  return exitAfterFlush(code);
 }
 
 function showPruneHelp(): void {
@@ -398,16 +410,20 @@ function expandInputs(paths: readonly string[], exclude?: string): InputFile[] {
 }
 
 function requireArchive(opts: PruneOptions, mustExist: boolean): string {
-  if (!opts.archive) exitPrune(PRUNE_EXIT.PARAMETER, `prune ${opts.verb} requires an archive path`);
+  if (!opts.archive) {
+    throw new PruneCliError(PRUNE_EXIT.PARAMETER, `prune ${opts.verb} requires an archive path`);
+  }
   const archive = assertSafeArchiveName(opts.archive);
   if (mustExist && !fs.existsSync(archive)) {
-    exitPrune(PRUNE_EXIT.ARCHIVE_NOT_FOUND, `Archive not found: ${archive}`);
+    throw new PruneCliError(PRUNE_EXIT.ARCHIVE_NOT_FOUND, `Archive not found: ${archive}`);
   }
   return archive;
 }
 
 function requireFiles(opts: PruneOptions): void {
-  if (opts.files.length === 0) exitPrune(PRUNE_EXIT.PARAMETER, `prune ${opts.verb} requires files or directories`);
+  if (opts.files.length === 0) {
+    throw new PruneCliError(PRUNE_EXIT.PARAMETER, `prune ${opts.verb} requires files or directories`);
+  }
 }
 
 function printAnalyze(report: AnalyzeReport): void {
@@ -458,14 +474,16 @@ async function cmdCreate(opts: PruneOptions): Promise<void> {
   }
 
   const outDir = path.dirname(path.resolve(archive));
-  if (!fs.existsSync(outDir)) exitPrune(PRUNE_EXIT.PARAMETER, `Output directory does not exist: ${outDir}`);
+  if (!fs.existsSync(outDir)) {
+    throw new PruneCliError(PRUNE_EXIT.PARAMETER, `Output directory does not exist: ${outDir}`);
+  }
 
   const compression = opts.compression ?? 'zstd';
   const wantsProof = opts.timestamp || opts.tokenize;
   if (wantsProof) {
     // Fail before writing anything when the network or connection store cannot support the proof.
     const notReady = preflightPrunedProof(opts.tokenize ? 'token' : 'timestamp', opts);
-    if (notReady) exitPrune(PRUNE_EXIT.PARAMETER, notReady);
+    if (notReady) throw new PruneCliError(PRUNE_EXIT.PARAMETER, notReady);
   }
   const showProgress = makeCreateProgress(opts.quiet);
   const res = await createPrunedArchive(archive, inputs, {
@@ -513,7 +531,10 @@ async function cmdCreate(opts: PruneOptions): Promise<void> {
           : await timestampPrunedArchive(archive, proofOptions)) ?? undefined;
     } catch (err) {
       const reason = err instanceof Error ? err.message : String(err);
-      exitPrune(PRUNE_EXIT.GENERIC, `${archive} was written, but the ${opts.tokenize ? 'token' : 'timestamp'} failed: ${reason}`);
+      throw new PruneCliError(
+        PRUNE_EXIT.GENERIC,
+        `${archive} was written, but the ${opts.tokenize ? 'token' : 'timestamp'} failed: ${reason}`
+      );
     }
   }
 
@@ -551,13 +572,13 @@ async function cmdCreate(opts: PruneOptions): Promise<void> {
 
 const PROOF_FAILURES = new Set(['merkle-mismatch', 'integrity-error', 'invalid-proof', 'incomplete-proof', 'token-invalid', 'unconfirmed']);
 
-function reportRestore(
+async function reportRestore(
   res: ExtractResult,
   action: 'extract' | 'verify',
   archive: string,
   exdir?: string,
   proofs?: Awaited<ReturnType<typeof verifyPrunedProofs>>
-): void {
+): Promise<void> {
   const failed = res.entries.filter((e) => !e.ok).length;
   const proof = proofs && proofs.status !== 'none' ? proofs : undefined;
   const proofFailed = proof ? PROOF_FAILURES.has(proof.status) : false;
@@ -604,7 +625,7 @@ function reportRestore(
     );
     if (proof) console.log(`  proof: ${proof.kind} ${proof.status} (Merkle root ${proof.merkle.root ?? 'unknown'})`);
   }
-  if (!res.ok || proofFailed) process.exit(PRUNE_EXIT.INTEGRITY);
+  if (!res.ok || proofFailed) await exitPrune(PRUNE_EXIT.INTEGRITY);
 }
 
 function extractOpts(opts: PruneOptions): { entries?: readonly string[] } {
@@ -664,14 +685,14 @@ async function cmdExtract(opts: PruneOptions): Promise<void> {
     }
     return;
   }
-  reportRestore(await extractPrunedArchive(archive, exdir, filter), 'extract', archive, exdir);
+  await reportRestore(await extractPrunedArchive(archive, exdir, filter), 'extract', archive, exdir);
 }
 
 async function cmdVerify(opts: PruneOptions): Promise<void> {
   const archive = requireArchive(opts, true);
   const res = await verifyPrunedArchive(archive, extractOpts(opts));
   const proofs = res.ok ? await verifyPrunedProofs(archive, { online: opts.online }) : undefined;
-  reportRestore(res, 'verify', archive, undefined, proofs);
+  await reportRestore(res, 'verify', archive, undefined, proofs);
 }
 
 function cmdInfo(opts: PruneOptions): void {
@@ -716,13 +737,14 @@ export async function runNeozipPrune(argv: string[] = process.argv.slice(2)): Pr
   try {
     opts = parsePruneArgs(argv);
   } catch (err) {
-    exitPrune(PRUNE_EXIT.PARAMETER, err instanceof Error ? err.message : String(err));
+    await exitPrune(PRUNE_EXIT.PARAMETER, err instanceof Error ? err.message : String(err));
+    throw err;
   }
 
   if (opts.help || !opts.verb) {
     showPruneHelp();
-    if (!opts.help) exitPrune(PRUNE_EXIT.PARAMETER, `prune requires a verb: ${VERBS.join(' | ')}`);
-    process.exit(PRUNE_EXIT.SUCCESS);
+    if (!opts.help) await exitPrune(PRUNE_EXIT.PARAMETER, `prune requires a verb: ${VERBS.join(' | ')}`);
+    await exitPrune(PRUNE_EXIT.SUCCESS);
   }
 
   try {
@@ -745,10 +767,11 @@ export async function runNeozipPrune(argv: string[] = process.argv.slice(2)): Pr
     }
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
-    if (err instanceof ValidationError) exitPrune(PRUNE_EXIT.PARAMETER, message);
-    if (err instanceof IntegrityError) exitPrune(PRUNE_EXIT.INTEGRITY, message);
-    exitPrune(PRUNE_EXIT.GENERIC, message);
+    if (err instanceof PruneCliError) await exitPrune(err.exitCode, message);
+    if (err instanceof ValidationError) await exitPrune(PRUNE_EXIT.PARAMETER, message);
+    if (err instanceof IntegrityError) await exitPrune(PRUNE_EXIT.INTEGRITY, message);
+    await exitPrune(PRUNE_EXIT.GENERIC, message);
   }
 
-  process.exit(PRUNE_EXIT.SUCCESS);
+  await exitPrune(PRUNE_EXIT.SUCCESS);
 }
