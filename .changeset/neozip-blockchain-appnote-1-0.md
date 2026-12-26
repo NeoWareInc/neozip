@@ -11,3 +11,4 @@ Match NeoZip Application Note 1.0.
 - `parseAccessMetadata` and its browser version apply the same checks. They reject an unknown `scheme`, an empty recipient list, and mixed identity types in version 1.0 metadata. `EncryptionScheme` includes `zipstamp-hybrid`.
 - `VERSION`, `NEOZIP_BLOCKCHAIN_INFO.version` and the `proVersion` in `ACCESS.NZIP` match the package version. `NEOZIP_BLOCKCHAIN_INFO.releaseDate` is removed.
 - Wallet setup accepts every supported network name and fails on an unknown one. Before, names such as `base-mainnet` silently connected to Base Sepolia. The retired `base-goerli` entry is removed from `NETWORKS`.
+- A recipient whose public key was recorded with a `0x` prefix can decrypt the archive.

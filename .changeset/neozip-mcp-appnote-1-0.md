@@ -9,3 +9,4 @@ Match NeoZip Application Note 1.0.
 - Timestamp metadata records the timestamp registry address, never the NFT contract address.
 - `META-INF/ACCESS.NZIP` is found whatever its letter case. Two entries that match are an error.
 - An archive with method 208 or 209 entries but no valid `META-INF/PRUNE.NZIP` gives a clear error.
+- The `wiki_*` tools say when a package has two manifests, instead of calling it "not a ZipWiki package".

@@ -57,10 +57,11 @@ describe('RecipientEncryption (integration)', () => {
     fs.rmSync(tmpDir, { recursive: true, force: true });
   });
 
-  it('encrypts for a single recipient and decrypts successfully', async () => {
+  it.each(['', '0x'])('encrypts for a single recipient and decrypts (public key prefix "%s")', async (prefix) => {
     const zip = new ZipkitNode();
+    const recipient = { ...aliceIdentity, publicKeyHex: prefix + aliceIdentity.publicKeyHex };
 
-    await encryptForRecipients(zip, [testFile], outputNzip, [aliceIdentity]);
+    await encryptForRecipients(zip, [testFile], outputNzip, [recipient]);
 
     // Verify the archive exists and has ACCESS.NZIP
     const readZip = new ZipkitNode();

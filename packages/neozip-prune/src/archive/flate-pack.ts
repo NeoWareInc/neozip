@@ -183,6 +183,14 @@ export function encodeSolidPack(
   return w.finish();
 }
 
+function isZstdFrame(data: Buffer): boolean {
+  return data.length >= 4 && data.readUInt32LE(0) === 0xfd2fb528;
+}
+
+function hasId(chunk: Buffer, id: Buffer): boolean {
+  return createHash('sha256').update(chunk).digest().equals(id);
+}
+
 export class DecodedFlatePack {
   private readonly byId = new Map<string, Buffer>();
   private readonly blockMeta: { uncompressed: number; compressed: number }[] = [];
@@ -267,6 +275,14 @@ export class DecodedFlatePack {
     return raw;
   }
 
+  private decodeEqualLengthFrame(frame: Buffer, blockIndex: number): Buffer {
+    const raw = zstdDecompressSync(frame);
+    if (raw.length !== frame.length) {
+      throw new FormatError(`NZFP block ${blockIndex} decompressed to the wrong size`);
+    }
+    return raw;
+  }
+
   get(id: Buffer): Buffer | undefined {
     const hex = id.toString('hex');
     const eager = this.byId.get(hex);
@@ -277,6 +293,12 @@ export class DecodedFlatePack {
     if (meta.offset + meta.length > block.length) {
       throw new FormatError('NZFP chunk exceeds its block');
     }
-    return block.subarray(meta.offset, meta.offset + meta.length);
+    const chunk = block.subarray(meta.offset, meta.offset + meta.length);
+    if (block === this.compressedBlocks[meta.blockIndex] && isZstdFrame(block) && !hasId(chunk, id)) {
+      // neozip-prune 1.0.1 and earlier kept a zstd frame that was exactly as long as its data
+      this.decodedBlocks.set(meta.blockIndex, this.decodeEqualLengthFrame(block, meta.blockIndex));
+      return this.get(id);
+    }
+    return chunk;
   }
 }

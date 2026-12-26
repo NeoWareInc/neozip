@@ -74,12 +74,12 @@ describe('AppNote 9.1.2 conformance', () => {
     writeFileSync(archive, bytes);
   };
 
-  test('version needed is 6.3 for zstd entries and 2.0 for prune entries', () => {
+  test('version needed is 6.3 for zstd, 2.0 for prune and 1.0 for stored entries', () => {
     const records = centralRecords(readFileSync(archive));
     expect(records.some((r) => r.method === 93)).toBe(true);
     expect(records.some((r) => r.method === PRUNE_METHOD)).toBe(true);
     for (const r of records) {
-      expect(r.needed).toBe(r.method === 93 ? 63 : 20);
+      expect(r.needed).toBe({ 0: 10, 93: 63 }[r.method] ?? 20);
       expect(r.localNeeded).toBe(r.needed);
     }
   });

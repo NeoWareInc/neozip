@@ -76,11 +76,19 @@ describe('PDF Flate preset', () => {
     expect(() => new DecodedFlatePack(mixedPack).get(a.id)).toThrow(/invalid stored length/);
   });
 
-  test('NZFP v2 reads an older block whose zstd frame is longer than its data', () => {
-    const noise = randomBytes(300);
+  test.each(['longer than', 'as long as'])('NZFP v2 reads an older block whose zstd frame is %s its data', (kind) => {
+    // A few repeated bytes offset the frame header, so some padding gives an equal length
+    const candidates = kind === 'longer than' ? [0] : Array.from({ length: 200 }, (_, i) => i);
+    const base = randomBytes(300);
+    const noise = candidates
+      .map((n) => Buffer.concat([base, Buffer.alloc(n, 7)]))
+      .find((data) => {
+        const length = zstdCompressSync(data).length;
+        return kind === 'longer than' ? length > data.length : length === data.length;
+      })!;
+    expect(noise).toBeDefined();
     const id = createHash('sha256').update(noise).digest();
     const frame = zstdCompressSync(noise);
-    expect(frame.length).toBeGreaterThan(noise.length);
     const w = new ByteWriter();
     w.bytes(Buffer.from('NZFP')).u8(2).u8(1).varint(1).varint(noise.length).varint(frame.length);
     w.varint(1).bytes(id).varint(noise.length).varint(0).varint(0).bytes(frame);

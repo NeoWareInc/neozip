@@ -241,7 +241,7 @@ export async function decryptAsRecipient(
     const myPubKeyX25519 = publicKeyFromPrivateX25519(cleanPriv);
 
     const match = metadata.recipients.find((r) => {
-      const pub = r.publicKeyHex.toLowerCase();
+      const pub = r.publicKeyHex.replace(/^0x/i, '').toLowerCase();
       return pub === myPubKeySecp.toLowerCase() || pub === myPubKeyX25519.toLowerCase();
     });
 

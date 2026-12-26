@@ -62,10 +62,11 @@ export function readFdSlice(fd: number, offset: number, length: number): Buffer 
   return out;
 }
 
-/** ZIP "version needed to extract": 6.3 for Zstandard, 4.5 for Zip64, otherwise 2.0. */
+/** ZIP "version needed to extract": 6.3 for Zstandard, 4.5 for Zip64, 1.0 for stored, otherwise 2.0. */
 function versionNeeded(method: number, zip64: boolean): number {
   if (method === 93) return 63;
-  return zip64 ? 45 : 20;
+  if (zip64) return 45;
+  return method === 0 ? 10 : 20;
 }
 
 /**

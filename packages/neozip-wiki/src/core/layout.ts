@@ -94,11 +94,11 @@ export function findManifestEntry<T extends { name: string }>(
 ): T | undefined {
   const found = entries.filter((e) => isManifestPath(e.name));
   if (found.length > 1) {
-    throw new Error(
-      `malformed archive: ${BUNDLE_PATHS.manifest} appears ${found.length} times: ${found
-        .map((e) => `"${e.name}"`)
-        .join(", ")}`,
+    const names = found.map((e) => `"${e.name}"`).join(", ");
+    const err = new Error(
+      `malformed archive: ${BUNDLE_PATHS.manifest} appears ${found.length} times: ${names}`,
     );
+    throw Object.assign(err, { code: "invalid_package" });
   }
   return found[0];
 }
