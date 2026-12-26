@@ -6,11 +6,22 @@
  *
  *   node scripts/check-publish.mjs [distDir]
  */
-import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, rmSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 
 const dist = process.argv[2] ?? 'dist';
 const problems = [];
+
+function stripMaps(dir) {
+  for (const name of readdirSync(dir)) {
+    const abs = join(dir, name);
+    if (statSync(abs).isDirectory()) {
+      stripMaps(abs);
+      continue;
+    }
+    if (name.endsWith('.map')) rmSync(abs);
+  }
+}
 
 function walk(dir) {
   for (const name of readdirSync(dir)) {
@@ -31,6 +42,7 @@ function walk(dir) {
   }
 }
 
+stripMaps(dist);
 walk(dist);
 
 const wasm = join(dist, 'flate', 'preflate.wasm');

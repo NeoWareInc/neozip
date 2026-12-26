@@ -16,7 +16,7 @@ Releases only come from `main`.
 
 1. Merge `dev` into `main`.
 2. The `Release` workflow opens or updates a "Version packages" pull request. It runs `pnpm version-packages`, which applies the pending changesets (versions and changelogs) and then runs `scripts/check-plugin-pins.mjs --fix`. So when `neozip-mcp` bumps, the plugin manifests, the `neozip-mcp@x.y.z` launcher pins, and both marketplace files bump with it. When those packages bump, also update the version constants Changesets does not touch: `VERSION.number` in `packages/neozipkit/src/core/version.ts`, `VERSION` in `packages/neozip-wiki/src/version.ts` and `packages/neozip-prune/src/version.ts`, and the server version in `packages/neozip-mcp/src/server.ts`. Update the version table in the root `README.md` in the same pull request.
-3. Review and merge that pull request. The workflow then runs `pnpm release` (build, then `changeset publish`). This publishes every package whose version is not on npm yet, with provenance, and pushes the tags.
+3. Review and merge that pull request. The workflow then runs `pnpm release` (build, then `changeset publish`). This publishes every package whose version is not on npm yet, with provenance, and pushes the tags. Changesets publishes those packages in parallel, so `prepublishOnly` rebuilds take a shared lock and the prune/wiki publish builds overwrite `dist` in place instead of deleting it.
 4. Check that `npx neozip-mcp@<new version>` starts before submitting the plugin update to the marketplaces. The plugin must never pin an unpublished version.
 
 The release job refuses to run on a commit that is not in `origin/main`.
@@ -26,7 +26,7 @@ The release job refuses to run on a commit that is not in `origin/main`.
 The `Release` job is skipped until the repository variable `RELEASE_ENABLED` is `true`. Before setting it:
 
 - Make the repository public. npm rejects provenance from private repositories.
-- Add the `NPM_TOKEN` secret, or configure npm trusted publishing (OIDC) for each package and point it at this repository and `release.yml`.
+- Add the `NPM_TOKEN` secret. The Release workflow sets both `NPM_TOKEN` (Changesets) and `NODE_AUTH_TOKEN` (`.npmrc`). Trusted publishing (OIDC) can be configured as well, but Changesets uses the token when `NPM_TOKEN` is present.
 - Expect the first run to publish `neozip-connect-core@0.1.0`. The package stays at `0.0.0` until the Version packages PR applies its minor changeset. The CLI and MCP depend on `neozip-connect-core@^0.1.0` after that PR, and that version is not on npm yet, so their next releases cannot install without it.
 
 The old `neozip-mcp` workflow also moved the `beta` dist-tag to every release. This workflow does not. Run `npm dist-tag add neozip-mcp@<version> beta` by hand if that tag is still wanted.
