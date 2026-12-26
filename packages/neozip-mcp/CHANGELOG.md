@@ -1,5 +1,30 @@
 # Changelog
 
+## 2.1.0
+
+### Minor Changes
+
+- 4587ea8: Match NeoZip Application Note 1.0.
+
+  - Upgrading a timestamp removes the pending `TS-SUBMIT.NZIP`. Adding a timestamp or token removes the sidecars it replaces and updates the manifest profiles.
+  - Timestamping an archive that already has a confirmed timestamp or token for the same content is refused, because it would remove that proof.
+  - Timestamp metadata records the timestamp registry address, never the NFT contract address.
+  - `META-INF/ACCESS.NZIP` is found whatever its letter case. Two entries that match are an error.
+  - An archive with method 208 or 209 entries but no valid `META-INF/PRUNE.NZIP` gives a clear error.
+  - The `wiki_*` tools say when a package has two manifests, instead of calling it "not a ZipWiki package".
+
+### Patch Changes
+
+- Updated dependencies [4587ea8]
+- Updated dependencies [433e709]
+- Updated dependencies [dfb21a3]
+- Updated dependencies [6bc4921]
+  - neozip-blockchain@2.0.0
+  - neozip-prune@2.0.0
+  - neozip-wiki@1.0.0
+  - neozipkit@1.7.0
+  - neozip-connect-core@0.1.1
+
 ## 2.0.0
 
 ### Major Changes

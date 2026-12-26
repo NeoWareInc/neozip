@@ -1,6 +1,6 @@
 {
   "name": "neozip-wiki",
-  "version": "0.1.1",
+  "version": "1.0.0",
   "description": "Create, open, search, read, extract and verify ZipWiki (.zipwiki) knowledge packages on NeoZipKit",
   "author": "NeoWare, Inc.",
   "license": "MIT",
@@ -111,7 +111,7 @@
   },
   "peerDependencies": {
     "@llamaindex/liteparse": "^2.17.0",
-    "neozipkit": "^1.6.4"
+    "neozipkit": "^1.7.0"
   },
   "peerDependenciesMeta": {
     "@llamaindex/liteparse": {
