@@ -4,7 +4,8 @@
  */
 
 import { VERSION } from '../version';
-import { isIdentityType, type ResolvedIdentity } from '../identity/types';
+import type { ResolvedIdentity } from '../identity/types';
+import { validateAccessMetadata } from './validateAccess';
 import type {
   AccessControlMetadata,
   WrappedRecipient,
@@ -65,28 +66,9 @@ export function serializeAccessMetadata(
 
 /**
  * Parse a raw buffer (extracted from META-INF/ACCESS.NZIP) back into typed metadata.
- * Throws on malformed JSON or missing required fields.
+ * Throws on malformed JSON, missing fields, an unknown scheme, or mixed recipient types.
  */
 export function parseAccessMetadata(raw: Buffer | string): AccessControlMetadata {
   const text = typeof raw === 'string' ? raw : raw.toString('utf8');
-  const parsed = JSON.parse(text) as AccessControlMetadata;
-
-  if (!parsed.version || !parsed.scheme || !Array.isArray(parsed.recipients)) {
-    throw new Error('Invalid ACCESS.NZIP: missing version, scheme, or recipients');
-  }
-
-  for (const r of parsed.recipients) {
-    if (!r.identityType || !isIdentityType(r.identityType)) {
-      throw new Error(
-        `Invalid ACCESS.NZIP recipient "${r.identity ?? '?'}": unknown or missing identityType`,
-      );
-    }
-    if (!r.wrappedKey || !r.ephemeralPublicKey || !r.keyAlgorithm) {
-      throw new Error(
-        `Invalid ACCESS.NZIP recipient "${r.identity}": missing wrappedKey, ephemeralPublicKey, or keyAlgorithm`,
-      );
-    }
-  }
-
-  return parsed;
+  return validateAccessMetadata(JSON.parse(text));
 }

@@ -3,11 +3,9 @@
  */
 
 import { basename } from "node:path";
+import { findManifestEntry, layoutFromManifest } from "../core/layout.js";
 import { conceptFileNameFor } from "../okf/render.js";
 import {
-  DEFAULT_AI_ROOT,
-  DEFAULT_PARSED_DIR,
-  DEFAULT_OKF_DIR,
   classifyEntry,
   parsedPathFor,
   type NeoZipAiPrimary,
@@ -40,10 +38,11 @@ export type PackageInventory = {
   primaries: Map<string, PrimarySlot>;
 };
 
-function parseManifest(zipPath: string, names: Set<string>): NeoZipManifest | null {
-  if (!names.has("META-INF/manifest.json")) return null;
+function parseManifest(zipPath: string, listed: ZipListEntry[]): NeoZipManifest | null {
+  const entry = findManifestEntry(listed);
+  if (!entry) return null;
   try {
-    const raw = readZipEntryVerified(zipPath, "META-INF/manifest.json").data.toString(
+    const raw = readZipEntryVerified(zipPath, entry.name).data.toString(
       "utf8",
     );
     return JSON.parse(raw) as NeoZipManifest;
@@ -66,16 +65,8 @@ function primaryFromParsePath(
 export function loadPackageInventory(zipPath: string): PackageInventory {
   const listed = listZipEntries(zipPath);
   const names = new Set(listed.map((e) => e.name.replace(/\\/g, "/")));
-  const manifest = parseManifest(zipPath, names);
-  const aiRoot =
-    typeof manifest?.ai?.root === "string"
-      ? manifest.ai.root.replace(/\/+$/, "")
-      : DEFAULT_AI_ROOT;
-  const parsedDir =
-    typeof manifest?.ai?.parsedDir === "string"
-      ? manifest.ai.parsedDir.replace(/\/+$/, "")
-      : DEFAULT_PARSED_DIR;
-  const okfRoot = `${aiRoot}/${DEFAULT_OKF_DIR}/`;
+  const manifest = parseManifest(zipPath, listed);
+  const { aiRoot, parsedDir, okfRoot } = layoutFromManifest(manifest);
 
   const logical = new Set<string>();
   for (const e of listed) {

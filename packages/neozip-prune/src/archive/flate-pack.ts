@@ -5,12 +5,14 @@
  * Version 2: class-grouped, block-indexed zstd frames for random-access extract.
  *
  *   v2:
- *   magic "NZFP" | version u8 (= 2) | flags u8 (bit 0 = blocks are zstd)
+ *   magic "NZFP" | version u8 (= 2) | flags u8 (bit 0 = blocks may be zstd)
  *   | blockCount varint
  *   | blocks: blockCount * (uncompressedLength varint | compressedLength varint)
  *   | chunkCount varint
  *   | index: chunkCount * (sha256[32] | length varint | blockIndex varint | offsetInBlock varint)
- *   | payload: concatenation of compressed blocks
+ *   | payload: concatenation of stored blocks
+ *
+ * A v2 block whose two lengths are equal is stored raw; any other block is a zstd frame.
  */
 
 import { createHash } from 'crypto';
@@ -141,13 +143,11 @@ export function encodeSolidPack(
   const flush = (): void => {
     if (current.length === 0) return;
     const raw = Buffer.concat(current, currentSize);
-    const compressed =
-      raw.length === 0
-        ? raw
-        : zstdCompressSync(raw, {
-            params: { [constants.ZSTD_c_compressionLevel]: level },
-          });
-    blocks.push({ raw, compressed });
+    const zstd = zstdCompressSync(raw, {
+      params: { [constants.ZSTD_c_compressionLevel]: level },
+    });
+    // Readers tell the two forms apart by length, so a frame that is not shorter is not used.
+    blocks.push({ raw, compressed: zstd.length < raw.length ? zstd : raw });
     current = [];
     currentSize = 0;
   };
@@ -170,7 +170,7 @@ export function encodeSolidPack(
   const w = new ByteWriter(32 + index.length * 48 + blocks.length * 16 + payload.length);
   w.bytes(FLATE_PACK_MAGIC)
     .u8(FLATE_PACK_VERSION_V2)
-    .u8(blocks.some((b) => b.raw.length > 0) ? FLAG_ZSTD : 0);
+    .u8(blocks.some((b) => b.compressed.length < b.raw.length) ? FLAG_ZSTD : 0);
   w.varint(blocks.length);
   for (const b of blocks) {
     w.varint(b.raw.length).varint(b.compressed.length);
@@ -183,6 +183,14 @@ export function encodeSolidPack(
   return w.finish();
 }
 
+function isZstdFrame(data: Buffer): boolean {
+  return data.length >= 4 && data.readUInt32LE(0) === 0xfd2fb528;
+}
+
+function hasId(chunk: Buffer, id: Buffer): boolean {
+  return createHash('sha256').update(chunk).digest().equals(id);
+}
+
 export class DecodedFlatePack {
   private readonly byId = new Map<string, Buffer>();
   private readonly blockMeta: { uncompressed: number; compressed: number }[] = [];
@@ -193,6 +201,7 @@ export class DecodedFlatePack {
   private readonly compressedBlocks: Buffer[] = [];
   private readonly decodedBlocks = new Map<number, Buffer>();
   readonly version: number;
+  private readonly zstdBlocks: boolean;
 
   constructor(buf: Buffer) {
     const r = new ByteReader(buf);
@@ -204,6 +213,7 @@ export class DecodedFlatePack {
     }
     const flags = r.u8();
     if ((flags & ~FLAG_ZSTD) !== 0) throw new FormatError(`unknown NZFP flags ${flags}`);
+    this.zstdBlocks = (flags & FLAG_ZSTD) !== 0;
 
     if (version === FLATE_PACK_VERSION) {
       const count = r.varint();
@@ -253,16 +263,23 @@ export class DecodedFlatePack {
     const meta = this.blockMeta[blockIndex];
     if (!meta) throw new FormatError(`NZFP block ${blockIndex} is missing`);
     const compressed = this.compressedBlocks[blockIndex]!;
-    const raw =
-      meta.uncompressed === 0
-        ? Buffer.alloc(0)
-        : meta.uncompressed === compressed.length
-          ? compressed
-          : zstdDecompressSync(compressed);
+    const stored = meta.uncompressed === compressed.length;
+    if (!stored && !this.zstdBlocks) {
+      throw new FormatError(`NZFP block ${blockIndex} has an invalid stored length`);
+    }
+    const raw = stored ? compressed : zstdDecompressSync(compressed);
     if (raw.length !== meta.uncompressed) {
       throw new FormatError(`NZFP block ${blockIndex} decompressed to the wrong size`);
     }
     this.decodedBlocks.set(blockIndex, raw);
+    return raw;
+  }
+
+  private decodeEqualLengthFrame(frame: Buffer, blockIndex: number): Buffer {
+    const raw = zstdDecompressSync(frame);
+    if (raw.length !== frame.length) {
+      throw new FormatError(`NZFP block ${blockIndex} decompressed to the wrong size`);
+    }
     return raw;
   }
 
@@ -276,6 +293,12 @@ export class DecodedFlatePack {
     if (meta.offset + meta.length > block.length) {
       throw new FormatError('NZFP chunk exceeds its block');
     }
-    return block.subarray(meta.offset, meta.offset + meta.length);
+    const chunk = block.subarray(meta.offset, meta.offset + meta.length);
+    if (block === this.compressedBlocks[meta.blockIndex] && isZstdFrame(block) && !hasId(chunk, id)) {
+      // neozip-prune 1.0.1 and earlier kept a zstd frame that was exactly as long as its data
+      this.decodedBlocks.set(meta.blockIndex, this.decodeEqualLengthFrame(block, meta.blockIndex));
+      return this.get(id);
+    }
+    return chunk;
   }
 }

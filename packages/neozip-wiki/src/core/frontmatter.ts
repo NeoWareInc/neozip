@@ -304,14 +304,14 @@ export function repairOkfFrontmatter(
 
 /**
  * Resolve an OKF `sources[].resource` (relative to `wiki/okf/`) to a zip entry.
- * Absolute and URI resources are outside the package and are not checked.
+ * Absolute paths (`/…`, `C:/…`) and URIs are outside the package: null.
  */
 export function resolveOkfResource(
   okfRoot: string,
   resource: string,
 ): string | null {
   const raw = resource.replace(/\\/g, "/").trim();
-  if (!raw || raw.includes("://") || raw.startsWith("/")) return null;
+  if (!raw || raw.startsWith("/") || /^[A-Za-z][A-Za-z0-9+.-]*:/.test(raw)) return null;
   const parts = okfRoot.replace(/\\/g, "/").replace(/\/+$/, "").split("/").filter(Boolean);
   for (const seg of raw.split("/")) {
     if (seg === "" || seg === ".") continue;

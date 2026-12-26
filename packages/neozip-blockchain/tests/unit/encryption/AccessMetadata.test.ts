@@ -4,6 +4,8 @@ import {
   parseAccessMetadata,
   ACCESS_NZIP_PATH,
 } from '../../../src/encryption/AccessMetadata';
+import { parseAccessMetadataBrowser } from '../../../src/encryption/browser';
+import { ENCRYPTION_SCHEMES } from '../../../src/identity/types';
 import type { ResolvedIdentity } from '../../../src/identity/types';
 import type { WrappedKeyResult } from '../../../src/encryption/types';
 
@@ -116,8 +118,8 @@ describe('AccessMetadata', () => {
 
   it('supports multiple recipients', () => {
     const bob: ResolvedIdentity = {
-      identity: '0xBBBB',
-      identityType: 'address',
+      identity: 'bob.eth',
+      identityType: 'ens',
       address: '0xBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB',
       publicKeyHex: '04' + 'ee'.repeat(64),
     };
@@ -135,6 +137,39 @@ describe('AccessMetadata', () => {
 
     const parsed = parseAccessMetadata(serializeAccessMetadata(meta));
     expect(parsed.recipients[0].identity).toBe('alice.eth');
-    expect(parsed.recipients[1].identity).toBe('0xBBBB');
+    expect(parsed.recipients[1].identity).toBe('bob.eth');
+  });
+
+  const record = (identityType: string) => ({
+    identity: 'someone',
+    identityType,
+    wrappedKey: 'AA==',
+    ephemeralPublicKey: '04',
+    keyAlgorithm: 'ecies-secp256k1-aes256gcm',
+  });
+
+  // The Node and browser parsers must accept and reject the same files (AppNote §9.3)
+  describe.each([
+    ['Node', parseAccessMetadata],
+    ['browser', parseAccessMetadataBrowser],
+  ])('%s parser', (_name, parse) => {
+    const read = (scheme: string, recipients: unknown[]) =>
+      parse(JSON.stringify({ version: '1.0', scheme, recipients }));
+
+    it.each(ENCRYPTION_SCHEMES)('accepts scheme %s', (scheme) => {
+      expect(read(scheme, [record('zipstamp')]).scheme).toBe(scheme);
+    });
+
+    it('rejects an unknown scheme', () => {
+      expect(() => read('rot13', [record('ens')])).toThrow(/unknown scheme/);
+    });
+
+    it('rejects an empty recipient list', () => {
+      expect(() => read('ens-hybrid', [])).toThrow(/no recipients/);
+    });
+
+    it('rejects mixed identity types in version 1.0', () => {
+      expect(() => read('ens-hybrid', [record('ens'), record('address')])).toThrow(/share one identityType/);
+    });
   });
 });

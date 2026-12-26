@@ -35,6 +35,7 @@ export {
   tokenizeSearchQuery,
   type FollowWindow,
 } from "./text.js";
+export { layoutSteps } from "./layout.js";
 export {
   NO_EXTRACT_REASON,
   TEXT_PRIMARY_SCAN_BYTES,

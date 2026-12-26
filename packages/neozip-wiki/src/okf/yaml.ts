@@ -1,6 +1,5 @@
 /** Minimal YAML emitters for OKF frontmatter. */
 
-import { resolve } from "node:path";
 import { yamlEscape } from "../core/yaml.js";
 
 export { yamlEscape };
@@ -63,20 +62,23 @@ export function relativeParseFromOkf(
 }
 
 /**
- * Package-aware OKF `sources` for ZipWiki.
+ * Package-aware OKF `sources` for ZipWiki (APPNOTE §6.3).
  * Omits `id` (optional in OKF; descriptions distinguish entries).
- * When the primary is not stored in the `.nzip`, cite the absolute host path
- * and note that it is outside the package.
+ * When the primary is not stored in the package, cite its origin URI if known,
+ * otherwise its logical path (the manifest marks it `sourceIncluded: false`).
+ * Never cites a path on the build host.
  */
 export function buildZipWikiOkfSources(input: {
   originalName: string;
-  absolutePath: string;
   parseAvailable: boolean;
-  /** True when primary bytes are (or will be) stored in the `.nzip`. */
+  /** True when primary bytes are (or will be) stored in the package. */
   primaryInPackage: boolean;
+  /** Resolved origin URI of the original, cited when it is not stored. */
+  originUri?: string;
+  /** Parse directory under the AI root. Default `parsed`. */
+  parsedDir?: string;
 }): Array<{ resource: string; description: string }> {
   const zipPrimary = input.originalName.replace(/\\/g, "/");
-  const abs = resolve(input.absolutePath);
   const sources: Array<{ resource: string; description: string }> = [];
 
   if (input.primaryInPackage) {
@@ -86,14 +88,14 @@ export function buildZipWikiOkfSources(input: {
     });
   } else {
     sources.push({
-      resource: abs,
-      description: `Primary not included in this package; source on disk (${input.originalName})`,
+      resource: input.originUri?.trim() || relativeFromOkfRoot(zipPrimary),
+      description: `Original not included in this package (${input.originalName})`,
     });
   }
 
   if (input.parseAvailable) {
     sources.push({
-      resource: relativeParseFromOkf(zipPrimary),
+      resource: relativeParseFromOkf(zipPrimary, input.parsedDir),
       description: `Parsed markdown in this package (${input.originalName})`,
     });
   }

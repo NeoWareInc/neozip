@@ -22,9 +22,10 @@
     "corpus:fetch": "node scripts/test-corpus.mjs fetch",
     "corpus:snapshot": "node scripts/test-corpus.mjs snapshot",
     "lint": "pnpm -r --if-present run lint",
+    "check:versions": "node scripts/check-version-constants.mjs",
     "check:plugin-pins": "node scripts/check-plugin-pins.mjs",
     "changeset": "changeset",
-    "version-packages": "changeset version && node scripts/check-plugin-pins.mjs --fix",
+    "version-packages": "changeset version && node scripts/check-plugin-pins.mjs --fix && node scripts/check-version-constants.mjs --fix",
     "release": "pnpm build && changeset publish"
   },
   "devDependencies": {

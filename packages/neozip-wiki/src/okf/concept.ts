@@ -12,7 +12,7 @@ import { conceptFileNameFor } from "./render.js";
 import { buildZipWikiOkfSources } from "./yaml.js";
 
 export type OkfConceptInput = {
-  /** Source file on disk (cited when the original is not stored). */
+  /** Source file on disk. Never written into the card. */
   abs: string;
   /** Zip path of the primary (e.g. `report.pdf`). */
   originalName: string;
@@ -30,6 +30,10 @@ export type OkfConceptInput = {
   model?: string;
   /** Omittable documents with a parse are not stored as primaries. */
   omitOriginalDocuments?: boolean;
+  /** Origin URI of the source, cited when the original is not stored. */
+  originUri?: string;
+  /** Parse directory under the AI root. Default `parsed`. */
+  parsedDir?: string;
   /** Hash original bytes for OKF `contentSha256`. */
   includeSha256?: boolean;
   okfProfile?: OkfProfile;
@@ -78,9 +82,10 @@ export async function buildOkfConcept(
   });
   const sources = buildZipWikiOkfSources({
     originalName: input.originalName,
-    absolutePath: input.abs,
     parseAvailable: parseStored,
     primaryInPackage: !omitOriginal,
+    ...(input.originUri ? { originUri: input.originUri } : {}),
+    ...(input.parsedDir ? { parsedDir: input.parsedDir } : {}),
   });
   const digest = parseAvailable
     ? undefined

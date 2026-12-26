@@ -28,6 +28,7 @@ import {
   type PruneManifest,
   type RestorationTableEntry,
 } from './manifest';
+import type { MemberIndex } from './members';
 import {
   decodeNzp1Header,
   KIND_PREFLATE,
@@ -44,6 +45,8 @@ export interface MemberLocation {
   dataStart: number;
   compressedSize: number;
   method: number;
+  /** CRC-32 from the ZIP header; for a method 0xD0 entry it must equal `rebuiltCrc32`. */
+  crc32: number;
   /** From Extra Field `0x034E`; required on every `0xD0` / `0xD1` entry. */
   realMethod?: number | null;
 }
@@ -114,7 +117,7 @@ export function restoreNzp1Entry(opts: {
   uncompressedSize: number;
   declaredSha256: Buffer | null;
   manifest: PruneManifest | null;
-  members: ReadonlyMap<string, MemberLocation>;
+  members: Pick<MemberIndex, 'get'>;
   packCache?: FlatePackCache;
   onChunk?: (chunk: Buffer) => void;
 }): RestoredEntry {
@@ -144,6 +147,9 @@ export function restoreNzp1Entry(opts: {
   if (header.rebuiltSize !== opts.uncompressedSize) {
     throw new IntegrityError(`${name}: NZP1 size differs from the entry size`, name);
   }
+  if (header.rebuiltCrc32 >>> 0 !== entry.crc32 >>> 0) {
+    throw new IntegrityError(`${name}: NZP1 CRC-32 differs from the entry CRC-32`, name);
+  }
   if (header.skeletonDataOffset + header.skeletonSize !== entry.compressedSize) {
     throw new FormatError(`${name}: NZP1 skeleton size does not match the entry payload size`);
   }
@@ -156,7 +162,7 @@ export function restoreNzp1Entry(opts: {
   };
   const flatePack = (): DecodedFlatePack => {
     if (opts.packCache?.pack) return opts.packCache.pack;
-    const loc = opts.members.get(FLATE_PACK_NAME.toUpperCase());
+    const loc = opts.members.get(FLATE_PACK_NAME);
     if (!loc || loc.method !== 0) {
       throw new IntegrityError(`${name}: Flate pack ${FLATE_PACK_NAME} is missing`, name);
     }
@@ -211,7 +217,7 @@ export function restoreNzp1Entry(opts: {
       opts.manifest?.prunedItems.find(
         (it) => it.type === r.type && it.crc32 >>> 0 === r.crc32 >>> 0
       )?.storeName ?? prunedItemEntryName(r.type, r.crc32);
-    const loc = opts.members.get(storeName.toUpperCase());
+    const loc = opts.members.get(storeName);
     if (!loc) {
       throw new IntegrityError(`${name}: pruned part ${storeName} is missing`, name);
     }

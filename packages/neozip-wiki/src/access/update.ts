@@ -2,7 +2,8 @@
  * Knowledge-coherent add / update / delete for an existing `.zipwiki`.
  * Full ZIP rewrite; unchanged members keep compressed bytes.
  *
- * Text inputs (UTF-8 bytes, any extension) are stored as-is and never parsed.
+ * Text inputs (a known text name and UTF-8 bytes) are stored as-is and never
+ * parsed.
  * Other inputs go to `UpdateIngestHooks.parse`; without it, or when it fails,
  * they are stored without an extract. OKF, parser recording, and the package
  * digest also come from the hooks, with local rules as the default.
@@ -50,6 +51,7 @@ import {
   originLocatorPresent,
   splitOriginRecord,
   cliOriginOverlay,
+  indexWithNotice,
   isOriginPackInputName,
   loadOriginListFile,
   resolveOriginUri,
@@ -77,6 +79,7 @@ import {
 } from "../okf/profiles.js";
 import { reportActivity } from "../plugins/index.js";
 import { classifyDocument } from "../core/classify.js";
+import { isConceptPath, isManifestPath, layoutFromManifest } from "../core/layout.js";
 import { isTextMimeType, isTextPrimary } from "../core/text-source.js";
 import { AccessError } from "./resolve.js";
 
@@ -159,7 +162,7 @@ export type UpdatePackageInput = {
   del?: string[];
   update?: UpdateSpec[];
   noAiOkf?: boolean;
-  /** `auto`, `book`, `legislation`, or `invoice`. Omitted keeps a stored profile. */
+  /** `auto`, `book`, `legislation`, `invoice`, or `earnings`. Omitted keeps a stored profile. */
   okfProfile?: string;
   noOkf?: boolean;
   omitOriginalDocuments?: boolean;
@@ -226,7 +229,7 @@ function writeStageDir(
   const prefix = `${aiRoot.replace(/\/+$/, "")}/`;
   for (const e of entries) {
     const name = e.name.replace(/\\/g, "/");
-    if (name !== BUNDLE_PATHS.manifest && !name.startsWith(prefix)) continue;
+    if (!isManifestPath(name) && !name.startsWith(prefix)) continue;
     const dest = join(stageDir, name);
     mkdirSync(dirname(dest), { recursive: true });
     writeFileSync(dest, e.data);
@@ -252,8 +255,30 @@ export function guessMime(path: string): string {
     ".yaml": "application/yaml",
     ".yml": "application/yaml",
     ".svg": "image/svg+xml",
+    ".gif": "image/gif",
+    ".webp": "image/webp",
+    ".bmp": "image/bmp",
+    ".tif": "image/tiff",
+    ".tiff": "image/tiff",
+    ".heic": "image/heic",
+    ".doc": "application/msword",
+    ".xls": "application/vnd.ms-excel",
+    ".ppt": "application/vnd.ms-powerpoint",
     ".docx":
       "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    ".xlsx": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    ".pptx":
+      "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+    ".odt": "application/vnd.oasis.opendocument.text",
+    ".ods": "application/vnd.oasis.opendocument.spreadsheet",
+    ".odp": "application/vnd.oasis.opendocument.presentation",
+    ".rtf": "application/rtf",
+    ".epub": "application/epub+zip",
+    ".zip": "application/zip",
+    ".mp3": "audio/mpeg",
+    ".wav": "audio/wav",
+    ".mp4": "video/mp4",
+    ".mov": "video/quicktime",
   };
   return map[ext] ?? "application/octet-stream";
 }
@@ -501,6 +526,8 @@ async function ingestFile(input: {
         parseStored: Boolean(markdown),
         useAi: noAiOkf !== true,
         omitOriginalDocuments: omit,
+        ...(originUri ? { originUri } : {}),
+        parsedDir: inventory.parsedDir,
         includeSha256:
           input.originSha256 === true || opts.sha256Extra === true,
         okfProfile,
@@ -578,9 +605,12 @@ async function patchManifest(
   primaries: NeoZipAiPrimary[],
   noAiOkf: boolean,
   hooks: UpdateIngestHooks,
-  dropTokenizedProfile = false,
+  dropProofProfiles = false,
 ): Promise<void> {
-  const existing = map.get(BUNDLE_PATHS.manifest);
+  // The rewrite uses the canonical spelling whatever the input used (§1.3).
+  const existingName = [...map.keys()].find(isManifestPath);
+  const existing = existingName ? map.get(existingName) : undefined;
+  if (existingName) map.delete(existingName);
   let man: NeoZipManifest;
   if (existing) {
     man = JSON.parse(existing.data.toString("utf8")) as NeoZipManifest;
@@ -592,8 +622,8 @@ async function patchManifest(
       "invalid_package",
     );
   }
-  if (dropTokenizedProfile && Array.isArray(man.profiles)) {
-    const profiles = man.profiles.filter((p) => p !== "tokenized");
+  if (dropProofProfiles && Array.isArray(man.profiles)) {
+    const profiles = man.profiles.filter((p) => p !== "tokenized" && p !== "timestamped");
     if (profiles.length > 0) man.profiles = profiles;
     else delete man.profiles;
   }
@@ -601,13 +631,8 @@ async function patchManifest(
     n.includes(".assets/"),
   ).length;
   const previous = man.ai ?? { root: inventory.aiRoot };
-  const okfNames = [...map.keys()].filter(
-    (n) =>
-      n.startsWith(inventory.okfRoot) &&
-      n.endsWith(".md") &&
-      !n.endsWith("index.md") &&
-      !n.endsWith("/log.md"),
-  );
+  const layout = layoutFromManifest(man);
+  const okfNames = [...map.keys()].filter((n) => isConceptPath(n, layout));
   const hasIndex = map.has(`${inventory.okfRoot}index.md`);
   let okf = previous.okf;
   if (okfNames.length > 0 || hasIndex) {
@@ -867,8 +892,12 @@ export async function updatePackage(
     );
   }
   for (const name of synced.delete) map.delete(name);
+  const notice = inventory.manifest?.ai?.notice;
+  const indexName = `${inventory.okfRoot}index.md`;
   for (const file of synced.put) {
-    map.set(file.name, { name: file.name, data: Buffer.from(file.data, "utf8") });
+    // The rebuilt index keeps the package notice that `create` placed in it.
+    const data = notice && file.name === indexName ? indexWithNotice(file.data, notice) : file.data;
+    map.set(file.name, { name: file.name, data: Buffer.from(data, "utf8") });
   }
 
   const primaries: NeoZipAiPrimary[] = [...inventory.primaries.values()].map(

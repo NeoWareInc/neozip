@@ -24,6 +24,12 @@ export {
   type ParserEngine,
 } from "../core/constants.js";
 
+export {
+  AI_ROOTS,
+  layoutFromManifest,
+  type PackageLayout,
+} from "../core/layout.js";
+
 export { invocationDir, resolveRepoPath, fail } from "./paths.js";
 
 export type {
@@ -86,21 +92,6 @@ export {
   type ZipCompressionAlg,
 } from "./compress.js";
 export { isMetaInfPath } from "neozipkit/node";
-/** @deprecated APPNOTE 0.2 uses per-primary `codex/parsed/{P}.md`, not structured.pack. */
-export type {
-  StructuredPackBuildResult,
-  StructuredPackMemberInput,
-  StructuredPackSlice,
-} from "./structured-pack.js";
-/** @deprecated See structured-pack note above. */
-export {
-  buildStructuredPack,
-  readStructuredPackMember,
-} from "./structured-pack.js";
-/** @deprecated llms.txt is not part of APPNOTE 0.2. */
-export type { BuildLlmsTxtInput, LlmsTxtMember } from "./llms-txt.js";
-/** @deprecated llms.txt is not part of APPNOTE 0.2. */
-export { buildCollectionLlmsTxt } from "./llms-txt.js";
 export type { ZipHandle, ZipListEntry } from "./zip-list.js";
 export {
   closeZipHandle,

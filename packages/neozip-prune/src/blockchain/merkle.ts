@@ -6,14 +6,13 @@ import {
   MANIFEST_NAME,
   PRUNE_ITEM_METHOD,
   PRUNE_METHOD,
+  loadMemberIndex,
   openPrunedArchive,
-  readPruneMethodExtra,
   readSha256Extra,
   restoreNzp1Entry,
   restorePlainEntry,
 } from '../archive';
-import type { MemberLocation } from '../archive';
-import { scanZipCentralDirectoryFromFd, scanZipLayoutFromFd } from '../zip';
+import { scanZipCentralDirectoryFromFd } from '../zip';
 
 /**
  * One content entry of an archive Merkle tree (APPNOTE section 7.4, algorithm v1).
@@ -78,21 +77,7 @@ export async function pruneMerkleLeaves(archivePath: string): Promise<PruneMerkl
   const archive = openPrunedArchive(archivePath);
   const fd = openSync(archivePath, 'r');
   try {
-    const realMethodByName = new Map(
-      archive.reader
-        .entries()
-        .map((e) => [e.name.toUpperCase(), readPruneMethodExtra(e.centralExtra)] as const)
-    );
-    const members = new Map<string, MemberLocation>();
-    for (const m of scanZipLayoutFromFd(fd, fstatSync(fd).size).members) {
-      members.set(m.name.toUpperCase(), {
-        name: m.name,
-        dataStart: m.dataStart,
-        compressedSize: m.compressedSize,
-        method: m.method,
-        realMethod: realMethodByName.get(m.name.toUpperCase()) ?? null,
-      });
-    }
+    const members = loadMemberIndex(fd, archive.reader);
     const sha256ByName = new Map<string, Buffer>(
       (archive.manifest?.entries ?? []).flatMap((e) =>
         e.sha256 ? [[e.name, Buffer.from(e.sha256, 'hex')] as const] : []
@@ -103,7 +88,7 @@ export async function pruneMerkleLeaves(archivePath: string): Promise<PruneMerkl
     const packCache = {};
     for (const e of archive.reader.entries()) {
       if (isMetaInfPath(e.name) || e.name.endsWith('/') || e.method === PRUNE_ITEM_METHOD) continue;
-      const loc = members.get(e.name.toUpperCase());
+      const loc = members.get(e.name);
       if (!loc) throw new Error(`${e.name}: entry data not found`);
 
       const leafHash = createHash('sha256').update(Buffer.from([0x00]));
@@ -131,7 +116,7 @@ export async function pruneMerkleLeaves(archivePath: string): Promise<PruneMerkl
                 entry: loc,
                 uncompressedSize: e.uncompressedSize,
                 crc32: e.crc32,
-                sha256: sha256ByName.get(e.name) ?? null,
+                sha256: sha256ByName.get(e.name) ?? readSha256Extra(e.centralExtra),
                 onChunk,
               });
       } catch (err) {

@@ -736,5 +736,22 @@ describe("neozip-prune support", () => {
       assert.match(ok(await executeReadEntry({ input: fake, entryPath: "notes.txt" }, sandbox, limiter, config)), /regular zip/);
       assert.equal(parse(await executePruneInfo({ input: fake }, deps)).pruned, false);
     });
+
+    it("prune entries without a META-INF/PRUNE.NZIP manifest are a clear error", async () => {
+      const source = path.join(root, "with-manifest.nzip");
+      ok(await executePruneCreate({ input: docs, output: source }, deps));
+      const broken = path.join(root, "no-manifest.nzip");
+      const bytes = fs.readFileSync(source);
+      const name = Buffer.from("META-INF/PRUNE.NZIP");
+      for (let at = bytes.indexOf(name); at >= 0; at = bytes.indexOf(name, at + 1)) {
+        bytes.write("META-INF/OTHER.NZIP", at, "ascii");
+      }
+      fs.writeFileSync(broken, bytes);
+      await assert.rejects(
+        openArchive(broken, sandbox, limiter, config),
+        /PRUNE\.NZIP is missing/
+      );
+      assertError(await executeList({ input: broken }, sandbox, limiter, config), /PRUNE\.NZIP is missing/);
+    });
   });
 });

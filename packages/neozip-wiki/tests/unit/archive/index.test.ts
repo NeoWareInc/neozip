@@ -8,7 +8,6 @@ import {
   PACKAGE_SPEC_VERSION,
   assignContentPaths,
   buildNeoZipManifest,
-  buildStructuredPack,
   classifyEntry,
   findOrphanParses,
   isNzipPath,
@@ -21,7 +20,6 @@ import {
   unixTimeSeconds,
   parsedPathFor,
   parsedMarkdownFileName,
-  readStructuredPackMember,
   readZipEntry,
   serializeNeoZipManifest,
   toDosDateTime,
@@ -334,23 +332,6 @@ describe("archive schema", () => {
       readZipEntry(out, "wiki/okf/index.md").toString("utf-8"),
       indexMd,
     );
-  });
-});
-
-describe("structured pack (legacy helper)", () => {
-  it("round-trips member slices without scanning siblings", () => {
-    const { pack, members } = buildStructuredPack([
-      { markdown: "# One\n" },
-      { markdown: "# Two longer body\n" },
-    ]);
-    assert.equal(members.length, 2);
-    const second = readStructuredPackMember(
-      pack,
-      members[1]!.offset,
-      members[1]!.length,
-    );
-    assert.equal(second, "# Two longer body\n");
-    assert.ok(members[1]!.offset >= members[0]!.length);
   });
 });
 

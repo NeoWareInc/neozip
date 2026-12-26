@@ -179,6 +179,12 @@ export async function matchDeclaredMerkleRoot(
 ): Promise<MerkleMatchResult | null> {
   const expected = normalizeDeclaredRoot(declaredRoot);
 
+  // The root of a pruned archive covers the rebuilt files, and is always v1 (§9.1.2)
+  if (archivePath && isPrunedArchive(archivePath)) {
+    const root = await computeContentMerkleRootV1(zip, archivePath);
+    return root === expected ? { root, algorithm: 'v1', security: 'high' } : null;
+  }
+
   // 1) Streaming / leaf path on the open archive (preferred)
   try {
     const v1 = await zip.getMerkleRootAsync({ algorithm: 'v1' });

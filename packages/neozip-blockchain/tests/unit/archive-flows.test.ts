@@ -69,6 +69,7 @@ import {
   mintDirect,
   verifyArchive,
 } from '../../src/archive';
+import { getContractConfig } from '../../src/core/contracts';
 import { buildSubmitSidecar, buildTimestampSidecar, writeSidecars } from '../../src/sidecars';
 import {
   buildZipwikiFixture,
@@ -136,6 +137,7 @@ describe('archive flows', () => {
         batchId: 'batch-1',
         status: 'pending',
         serverUrl: SERVER,
+        contractAddress: getContractConfig(84532).registryAddress,
       });
       // And the result verifies as a bound, pending proof.
       const v = await verifyArchive(file);

@@ -86,7 +86,7 @@ function primaryForSelector(
 ): string | null {
   const n = normalizeEntryName(selector);
   if (inventory.primaries.has(n)) return n;
-  const fromParsed = primaryPathFromParsed(n, inventory.aiRoot);
+  const fromParsed = primaryPathFromParsed(n, inventory.aiRoot, inventory.parsedDir);
   if (fromParsed && inventory.primaries.has(fromParsed)) return fromParsed;
   const stem = n.replace(/\.md$/i, "").split("/").pop() ?? n;
   for (const key of inventory.primaries.keys()) {
@@ -114,6 +114,7 @@ export function originSummaryInPackage(
     listZipEntries(zipPath),
     selector,
     inventory.aiRoot,
+    inventory.parsedDir,
   );
   const primaryPath =
     extra?.primaryPath ?? primaryForSelector(inventory, selector);
@@ -121,12 +122,9 @@ export function originSummaryInPackage(
   const slot = inventory.primaries.get(primaryPath);
   const manifestOrigin = slot?.manifest?.origin;
   if (!extra && !manifestOriginPresent(manifestOrigin)) return null;
-  const parsedPath =
-    extra?.parsedPath ??
-    slot?.parsedPath ??
-    `${inventory.aiRoot.replace(/\/+$/, "")}/parsed/${primaryPath}.md`;
+  const parsedPath = extra?.parsedPath ?? slot?.parsedPath ?? undefined;
   return {
-    parsedPath,
+    ...(parsedPath ? { parsedPath } : {}),
     primaryPath,
     ...mergeOriginApiFields(
       extra ? pickOriginApiFields(extra) : {},
@@ -278,7 +276,9 @@ function writeOriginFile(
  * (and size / SHA-256 when those tags were written).
  *
  * Does not return payload bytes. Writes to disk only when `dest` is set
- * (or `write` is true). Refuses to write on a failed check.
+ * (or `write` is true). Refuses to write on a failed check. When the package
+ * recorded no CRC-32, SHA-256 or size there is nothing to check: the bytes are
+ * written as asked and the result says `verified: false` (APPNOTE §7.1.1.2).
  */
 export async function fetchOrigin(args: {
   package?: string;
@@ -294,7 +294,7 @@ export async function fetchOrigin(args: {
   const loc = lookupOrigin({ package: zipPath, path: args.path, name: args.name });
   if (!loc.originUri) {
     throw new AccessError(
-      `Parse ${loc.parsedPath} has no originUri (cannot fetch)`,
+      `${loc.primaryPath} has no originUri (cannot fetch)`,
       "not_found",
     );
   }

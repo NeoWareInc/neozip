@@ -18,6 +18,11 @@ Hardhat config ignores invalid/placeholder `PRIVATE_KEY` values so compile still
 Existing registry: `0x3CFc4E3886839dC859f611887660783a3EE241b4`  
 Existing NFT v2.51: `0xe4ee4f36CBAF2Bf2959740F6A0B326Acd175Ce77`
 
+`CONTRACT_CONFIGS[84532]` and the NFT v2.51 constructor both use the registry above.
+`deployments/base-sepolia/NZIP-TimestampReg-v0.90.json` records a different, later
+deployment of the same contract, `0xA137B66ccbC025B6FE1E31Ff4f4b3Eb445348260`
+(2026-08-04). The packages do not use that one.
+
 ### Compile
 
 From the monorepo root (contracts is a workspace package):

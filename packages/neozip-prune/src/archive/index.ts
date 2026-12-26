@@ -10,6 +10,7 @@ export {
 export type { Nzp1Header, SkeletonCodec } from './nzp1';
 export { StreamingZipWriter } from './zip-writer';
 export { FLATE_PACK_NAME } from './flate-pack';
+export { MemberIndex, loadMemberIndex } from './members';
 export { restoreNzp1Entry, restorePlainEntry } from './restore';
 export type { FlatePackCache, MemberLocation, RestoredEntry } from './restore';
 export { resolveInputs } from './inputs';

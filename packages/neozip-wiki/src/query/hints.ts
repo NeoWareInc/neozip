@@ -1,6 +1,7 @@
 /** Next-read hints for catalog rows and search hits (CLI `read` / MCP tools). */
-import { BUNDLE_PATHS, posixBasename } from "../core/constants.js";
+import { posixBasename } from "../core/constants.js";
 import { resolveOkfResource } from "../core/frontmatter.js";
+import { DEFAULT_LAYOUT, type PackageLayout } from "../core/layout.js";
 
 export type CatalogReadHints = {
   /** Stem for `read --okf <stem>` / MCP `read_okf` stem. */
@@ -65,7 +66,7 @@ export function readHintsForSearchHit(hit: {
   kind: "okf" | "parsed" | "text";
   path: string;
   sources?: string[];
-}): CatalogReadHints {
+}, layout: PackageLayout = DEFAULT_LAYOUT): CatalogReadHints {
   const next: string[] = [];
   let okfStem: string | undefined;
   let parsedName: string | undefined;
@@ -74,12 +75,11 @@ export function readHintsForSearchHit(hit: {
     okfStem = okfStemFromPath(hit.path);
     next.push(`read --okf ${okfStem}`);
     const sources = hit.sources ?? [];
-    const parsedSource = sources.find((s) => /(^|\/)parsed\//.test(s));
+    const resolved = sources.map((s) => resolveOkfResource(layout.okfRoot, s));
+    const parsedSource = resolved.find((p) => p?.startsWith(layout.parsed));
     const primary = parsedSource
       ? null
-      : sources
-          .map((s) => resolveOkfResource(BUNDLE_PATHS.okfRoot, s))
-          .find((p): p is string => p !== null && !p.startsWith("wiki/"));
+      : resolved.find((p): p is string => p !== null && !p.startsWith(layout.rootPrefix));
     if (parsedSource) {
       parsedName = posixBasename(parsedSource).replace(/\.md$/i, "");
       next.push(`read --parsed ${parsedName}`);

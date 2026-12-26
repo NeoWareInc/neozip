@@ -1,5 +1,11 @@
 export type { IdentityResolver, IdentityType, EncryptionScheme, ResolvedIdentity } from './types';
-export { IDENTITY_TYPES, isIdentityType } from './types';
+export {
+  ENCRYPTION_SCHEMES,
+  IDENTITY_TYPES,
+  encryptionSchemeFor,
+  isEncryptionScheme,
+  isIdentityType,
+} from './types';
 export {
   ENSResolver,
   AddressResolver,

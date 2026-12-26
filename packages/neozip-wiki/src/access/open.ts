@@ -1,11 +1,19 @@
 import {
   BUNDLE_PATHS,
   listZipEntries,
+  loadPackageInventory,
   pickOriginApiFields,
   readZipEntryVerified,
   useZipHandle,
   type ZipListEntry,
 } from "../archive/index.js";
+import {
+  findManifestEntry,
+  isConceptPath,
+  isMetaPath,
+  layoutFromManifest,
+  type PackageLayout,
+} from "../core/layout.js";
 import {
   bufferLooksUtf8,
   clipBytes,
@@ -39,17 +47,13 @@ function entryExists(entries: ZipListEntry[], name: string): boolean {
   return entries.some((e) => e.name === name || e.name === `${name}/`);
 }
 
-function okfConceptPaths(entries: ZipListEntry[]): string[] {
-  return entries
-    .filter(
-      (e) =>
-        e.name.startsWith(BUNDLE_PATHS.okfRoot) &&
-        e.name.endsWith(".md") &&
-        !e.name.endsWith("index.md") &&
-        !e.name.endsWith("/log.md") &&
-        !e.name.endsWith("/"),
-    )
-    .map((e) => e.name);
+function okfConceptPaths(entries: ZipListEntry[], layout: PackageLayout): string[] {
+  return entries.map((e) => e.name).filter((name) => isConceptPath(name, layout));
+}
+
+/** Layout the package declares. Call inside `useZipHandle`. */
+function packageLayout(zipPath: string): PackageLayout {
+  return layoutFromManifest(loadPackageInventory(zipPath).manifest);
 }
 
 function readVerified(zipPath: string, entryName: string): Buffer {
@@ -81,7 +85,8 @@ export type OpenResult = {
   primaries: Array<Record<string, unknown>>;
   /** Parsed members that carry an original locator. */
   origins: Array<{
-    parsedPath: string;
+    /** Absent when the package stores no parse for the document. */
+    parsedPath?: string;
     primaryPath: string;
     originUri?: string;
     originCrc32?: string;
@@ -104,33 +109,33 @@ export function openPackage(packagePath?: string): OpenResult {
 function openPackageLoaded(path: string): OpenResult {
   const entries = listZipEntries(path);
   let manifest: Record<string, unknown> | null = null;
-  if (entryExists(entries, BUNDLE_PATHS.manifest)) {
-    const raw = readVerified(path, BUNDLE_PATHS.manifest).toString("utf8");
+  const manifestEntry = findManifestEntry(entries);
+  if (manifestEntry) {
+    const raw = readVerified(path, manifestEntry.name).toString("utf8");
     manifest = JSON.parse(raw) as Record<string, unknown>;
   }
   const ai = (manifest?.ai ?? null) as Record<string, unknown> | null;
   const okf = (ai?.okf ?? null) as Record<string, unknown> | null;
   const primariesRaw = Array.isArray(ai?.primaries) ? ai.primaries : [];
-  const aiRoot =
-    typeof ai?.root === "string" ? ai.root : BUNDLE_PATHS.aiRoot;
+  const layout = layoutFromManifest(manifest);
+  const { aiRoot, parsedDir, rootPrefix } = layout;
 
   const originByPrimary = new Map<
     string,
-    ReturnType<typeof pickOriginApiFields> & { parsedPath: string }
+    ReturnType<typeof pickOriginApiFields> & { parsedPath?: string }
   >();
-  const rootPrefix = `${aiRoot.replace(/\/+$/, "")}/`;
   for (const e of entries) {
     if (!entryHasOrigin(e)) continue;
-    const fromParse = primaryPathFromParsed(e.name, aiRoot);
+    const fromParse = primaryPathFromParsed(e.name, aiRoot, parsedDir);
     // A primary with no parse (e.g. a text primary) carries 0x014F itself.
     const onPrimary =
-      !fromParse && !e.name.startsWith(rootPrefix) && !e.name.startsWith(BUNDLE_PATHS.metaInf);
+      !fromParse && !e.name.startsWith(rootPrefix) && !isMetaPath(e.name);
     const primaryPath = fromParse ?? (onPrimary ? e.name : null);
     if (!primaryPath || (onPrimary && originByPrimary.has(primaryPath))) continue;
     const fields = pickOriginApiFields(e);
     originByPrimary.set(primaryPath, {
       ...fields,
-      parsedPath: fromParse ? e.name : `${rootPrefix}parsed/${primaryPath}.md`,
+      ...(fromParse ? { parsedPath: e.name } : {}),
     });
   }
   for (const p of primariesRaw) {
@@ -142,16 +147,15 @@ function openPackageLoaded(path: string): OpenResult {
     if (typeof rec.path !== "string" || !rec.origin) continue;
     const existing = originByPrimary.get(rec.path);
     const fields = mergeOriginApiFields(existing ?? {}, rec.origin);
+    const parsedPath = `${layout.parsed}${rec.path}.md`;
     originByPrimary.set(rec.path, {
       ...fields,
-      parsedPath:
-        existing?.parsedPath ??
-        `${aiRoot.replace(/\/+$/, "")}/parsed/${rec.path}.md`,
+      ...(entryExists(entries, parsedPath) ? { parsedPath } : {}),
     });
   }
   const origins: OpenResult["origins"] = [...originByPrimary.entries()].map(
     ([primaryPath, fields]) => ({
-      parsedPath: fields.parsedPath,
+      ...(fields.parsedPath ? { parsedPath: fields.parsedPath } : {}),
       primaryPath,
       ...pickOriginApiFields(fields),
     }),
@@ -168,7 +172,7 @@ function openPackageLoaded(path: string): OpenResult {
     return rec;
   });
 
-  const concepts = okfConceptPaths(entries);
+  const concepts = okfConceptPaths(entries, layout);
   const catalog = buildCatalog(path);
   return {
     package: path,
@@ -181,8 +185,8 @@ function openPackageLoaded(path: string): OpenResult {
     parsedCount: ai?.parsedCount ?? null,
     okf: {
       present: Boolean(okf?.present) || concepts.length > 0,
-      root: okf?.root ?? BUNDLE_PATHS.okfRoot,
-      index: okf?.index ?? BUNDLE_PATHS.okfIndex,
+      root: layout.okfRoot,
+      index: layout.okfIndex,
       version: okf?.version ?? null,
       conceptCount: concepts.length,
       concepts,
@@ -313,7 +317,8 @@ function readOkfIndexLoaded(
   const maxBytes = args.maxBytes ?? DEFAULT_MAX_BYTES;
   const offset = args.offset ?? 0;
   const entries = listZipEntries(path);
-  const indexPath = BUNDLE_PATHS.okfIndex;
+  const layout = packageLayout(path);
+  const indexPath = layout.okfIndex;
   if (entryExists(entries, indexPath)) {
     const clipped = clipUtf8(readVerified(path, indexPath), maxBytes, offset);
     return {
@@ -329,8 +334,8 @@ function readOkfIndexLoaded(
   return {
     package: path,
     path: null,
-    note: "No OKF index; listing concept files under wiki/okf/",
-    concepts: okfConceptPaths(entries),
+    note: `No OKF index; listing concept files under ${layout.okfRoot}`,
+    concepts: okfConceptPaths(entries, layout),
   };
 }
 
@@ -356,17 +361,18 @@ function readOkfLoaded(
 ): ReadResult {
   const maxBytes = args.maxBytes ?? DEFAULT_MAX_BYTES;
   const offset = args.offset ?? 0;
+  const { okfRoot } = packageLayout(zipPath);
   let entry = args.path?.trim();
   if (!entry && args.stem?.trim()) {
     const stem = args.stem.trim().replace(/\.md$/i, "");
-    entry = `${BUNDLE_PATHS.okfRoot}${stem}.md`;
+    entry = `${okfRoot}${stem}.md`;
   }
   if (!entry) {
     throw new AccessError("Provide `path` (e.g. wiki/okf/foo.md) or `stem`.");
   }
   entry = normalizeEntryName(entry);
-  if (!entry.startsWith(BUNDLE_PATHS.okfRoot)) {
-    entry = `${BUNDLE_PATHS.okfRoot}${entry.replace(/^wiki\/okf\//, "")}`;
+  if (!entry.startsWith(okfRoot)) {
+    entry = `${okfRoot}${entry.replace(/^wiki\/okf\//, "")}`;
   }
   const clipped = clipUtf8(readVerified(zipPath, entry), maxBytes, offset);
   return {
@@ -402,29 +408,30 @@ function readParsedLoaded(
 ): ReadResult {
   const maxBytes = args.maxBytes ?? DEFAULT_MAX_BYTES;
   const offset = args.offset ?? 0;
+  const layout = packageLayout(zipPath);
   let entry = args.path?.trim();
   let data: Buffer | undefined;
   if (!entry && args.name?.trim()) {
     const name = args.name.trim();
     const names = new Set(listZipEntries(zipPath).map((e) => e.name));
-    if (name.startsWith(BUNDLE_PATHS.parsed)) {
+    if (name.startsWith(layout.parsed)) {
       entry = name;
     } else if (name.endsWith(".md")) {
       // `notes.md` names a parse file or a markdown primary (parse `notes.md.md`).
-      const direct = `${BUNDLE_PATHS.parsed}${name}`;
+      const direct = `${layout.parsed}${name}`;
       entry = names.has(direct) || !names.has(`${direct}.md`) ? direct : `${direct}.md`;
     } else {
-      entry = `${BUNDLE_PATHS.parsed}${name}.md`;
+      entry = `${layout.parsed}${name}.md`;
     }
     // Hints name parses by basename; find a unique one stored in a subfolder.
     if (!names.has(entry) && !name.includes("/")) {
-      const suffix = `/${entry.slice(BUNDLE_PATHS.parsed.length)}`;
-      const nested = [...names].filter((n) => n.startsWith(BUNDLE_PATHS.parsed) && n.endsWith(suffix));
+      const suffix = `/${entry.slice(layout.parsed.length)}`;
+      const nested = [...names].filter((n) => n.startsWith(layout.parsed) && n.endsWith(suffix));
       if (nested.length === 1) entry = nested[0]!;
     }
     // Text primaries have no parse; the stored file is the text.
     const primary = normalizeEntryName(name);
-    if (!names.has(normalizeEntryName(entry)) && names.has(primary) && !primary.startsWith("wiki/")) {
+    if (!names.has(normalizeEntryName(entry)) && names.has(primary) && !primary.startsWith(layout.rootPrefix)) {
       const bytes = readVerified(zipPath, primary);
       if (bufferLooksUtf8(bytes)) {
         entry = primary;
@@ -517,16 +524,18 @@ export function readEntries(args: {
   );
 }
 
-/** Always `META-INF/manifest.json` (raw JSON body). */
+/** `META-INF/manifest.json` in any ASCII case (raw JSON body). */
 export function readManifest(args: {
   package?: string;
   maxBytes?: number;
 }): ReadResult {
-  return readEntry({
-    package: args.package,
-    path: BUNDLE_PATHS.manifest,
-    maxBytes: args.maxBytes,
-  });
+  const zipPath = resolvePackagePath(args.package);
+  return useZipHandle(zipPath, () =>
+    readEntryLoaded(zipPath, {
+      path: findManifestEntry(listZipEntries(zipPath))?.name ?? BUNDLE_PATHS.manifest,
+      maxBytes: args.maxBytes,
+    }),
+  );
 }
 
 /** Header line before a part when `read` dumps more than one entry. */

@@ -74,7 +74,7 @@ export interface TimestampMetadata {
   batchNumber?: number;
   chainId?: number;
   network?: string;
-  status?: 'pending' | 'confirmed'; // Optional: only present in TIMESTAMP.NZIP (confirmed), not in TS-SUBMIT.NZIP
+  status?: 'pending' | 'confirmed'; // 'pending' in TS-SUBMIT.NZIP, 'confirmed' in TIMESTAMP.NZIP
   serverUrl: string;
   submittedAt: string;
   // Fields populated after upgrade (for direct blockchain verification)

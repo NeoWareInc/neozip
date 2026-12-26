@@ -50,9 +50,16 @@ export const FORBIDDEN_PACKAGE_PATHS = [
   "wiki/okf/topics/pdf.md",
 ] as const;
 
-export function isForbiddenPackagePath(name: string): boolean {
+export function isForbiddenPackagePath(
+  name: string,
+  aiRoot: string = BUNDLE_PATHS.aiRoot,
+): boolean {
   const n = name.replace(/\\/g, "/").replace(/^\/+/, "");
-  return (FORBIDDEN_PACKAGE_PATHS as readonly string[]).includes(n);
+  const root = `${aiRoot.replace(/\/+$/, "")}/`;
+  if (!n.startsWith(root)) return false;
+  return (FORBIDDEN_PACKAGE_PATHS as readonly string[]).includes(
+    `${BUNDLE_PATHS.aiRoot}/${n.slice(root.length)}`,
+  );
 }
 
 /** Document type labels used for dictionary selection & compression. */

@@ -312,6 +312,8 @@ export class ZipkitMinter {
       contractAddress: this.networkConfig.address,
       merkleRoot: this.merkleRoot,
       encryptedHash: this.encryptedHash || undefined,  // Include encrypted hash if present (v2.11+)
+      owner: this.wallet.address,
+      mintedAt: now.toISOString(),
       mintDate: now.toLocaleDateString('en-US') + ' at ' + now.toLocaleTimeString('en-US'),
       creationTimestamp: Math.floor(now.getTime() / 1000),
       transactionHash,

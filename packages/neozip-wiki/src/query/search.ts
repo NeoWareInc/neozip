@@ -2,15 +2,16 @@
  * Ranked discovery over OKF concept cards (preferred) and document text:
  * parsed markdown and text primaries. Returns snippets, never full bodies.
  */
-import { BUNDLE_PATHS } from "../core/constants.js";
 import type { WikiEntry } from "../core/entry.js";
 import {
   parseFrontmatterFields,
   resolveOkfResource,
   splitFrontmatter,
 } from "../core/frontmatter.js";
+import { DEFAULT_LAYOUT, isConceptPath, type PackageLayout } from "../core/layout.js";
 import type { ReadStep } from "./drive.js";
 import { readHintsForSearchHit, type CatalogReadHints } from "./hints.js";
+import { layoutSteps } from "./layout.js";
 import { parseWikiSearchIndex, scoreWikiSearchDoc, wikiSearchDocBlob } from "./legacy-index.js";
 import { TEXT_PRIMARY_SCAN_BYTES, isTextPrimaryEntry } from "./read-kind.js";
 import { scoreField, snippetAround, tokenizeSearchQuery } from "./text.js";
@@ -61,6 +62,8 @@ export type SearchOptions = {
   snippetChars?: number;
   /** Add `documents` (cited document text present in the package) to each hit. */
   withDocuments?: boolean;
+  /** Layout already resolved by the caller. Default: read from the manifest. */
+  layout?: PackageLayout;
 };
 
 export type SearchResult = {
@@ -87,14 +90,15 @@ function sourcesFromFrontmatter(md: string): string[] | undefined {
 export function citedParsedDocuments(
   sources: readonly string[] | undefined,
   names: ReadonlySet<string>,
+  layout: PackageLayout = DEFAULT_LAYOUT,
 ): string[] {
   const found: string[] = [];
   for (const resource of sources ?? []) {
-    const resolved = resolveOkfResource(BUNDLE_PATHS.okfRoot, resource);
+    const resolved = resolveOkfResource(layout.okfRoot, resource);
     if (!resolved || !names.has(resolved) || found.includes(resolved)) continue;
     const parsed =
-      resolved.startsWith(BUNDLE_PATHS.parsed) && resolved.toLowerCase().endsWith(".md");
-    if (!parsed && !isTextPrimaryEntry(resolved)) continue;
+      resolved.startsWith(layout.parsed) && resolved.toLowerCase().endsWith(".md");
+    if (!parsed && !isTextPrimaryEntry(resolved, layout)) continue;
     found.push(resolved);
   }
   return found;
@@ -105,17 +109,20 @@ export function citedParsedDocuments(
  * scan, and primaries that also have a parse (packages written before text
  * primaries stopped being parsed).
  */
-export function documentTextEntries(entries: readonly WikiEntry[]): WikiEntry[] {
+export function documentTextEntries(
+  entries: readonly WikiEntry[],
+  layout: PackageLayout = DEFAULT_LAYOUT,
+): WikiEntry[] {
   const files = entries.filter((e) => !e.name.endsWith("/"));
   const parsed = files.filter(
-    (e) => e.name.startsWith(BUNDLE_PATHS.parsed) && e.name.endsWith(".md"),
+    (e) => e.name.startsWith(layout.parsed) && e.name.endsWith(".md"),
   );
   const parsedNames = new Set(parsed.map((e) => e.name));
   const text = files.filter(
     (e) =>
-      isTextPrimaryEntry(e.name) &&
+      isTextPrimaryEntry(e.name, layout) &&
       e.uncompressedSize <= TEXT_PRIMARY_SCAN_BYTES &&
-      !parsedNames.has(`${BUNDLE_PATHS.parsed}${e.name}.md`),
+      !parsedNames.has(`${layout.parsed}${e.name}.md`),
   );
   return [...parsed, ...text];
 }
@@ -173,16 +180,6 @@ function hitFromOkfMarkdown(
   };
 }
 
-function isConceptCandidate(name: string): boolean {
-  return (
-    name.startsWith(BUNDLE_PATHS.okfRoot) &&
-    name.endsWith(".md") &&
-    !name.endsWith("index.md") &&
-    !name.endsWith("/log.md") &&
-    !name.endsWith("/")
-  );
-}
-
 /**
  * Rank OKF cards (and document text when asked, or when no card matches).
  * Reads are strict: a corrupt entry fails the search.
@@ -202,14 +199,15 @@ export function* searchSteps(
   const limit = Math.min(Math.max(opts.limit ?? 10, 1), 25);
   const snippetChars = Math.min(Math.max(opts.snippetChars ?? 240, 40), 2000);
 
+  const layout = opts.layout ?? (yield* layoutSteps(entries));
   const hits: SearchHit[] = [];
   const entryNames = new Set(entries.map((e) => e.name));
   const read = (path: string) => ({ path, strict: true });
 
   if (wantOkf) {
     let usedCatalog = false;
-    if (entryNames.has(BUNDLE_PATHS.searchIndex)) {
-      const raw = yield read(BUNDLE_PATHS.searchIndex);
+    if (entryNames.has(layout.searchIndex)) {
+      const raw = yield read(layout.searchIndex);
       const catalog = raw ? parseWikiSearchIndex(raw) : null;
       if (catalog && catalog.documents.length > 0) {
         usedCatalog = true;
@@ -239,11 +237,11 @@ export function* searchSteps(
     }
 
     if (!usedCatalog) {
-      const indexPath = BUNDLE_PATHS.okfIndex;
+      const indexPath = layout.okfIndex;
       let indexRows: Array<{ path: string; title?: string; description?: string }> = [];
       if (entryNames.has(indexPath)) {
         const indexMd = yield read(indexPath);
-        indexRows = indexMd ? parseIndexHrefs(indexMd, BUNDLE_PATHS.okfRoot) : [];
+        indexRows = indexMd ? parseIndexHrefs(indexMd, layout.okfRoot) : [];
       }
       const indexHits = indexRows
         .map((row) => ({
@@ -263,7 +261,7 @@ export function* searchSteps(
 
       const candidates = preferIndex
         ? indexHits.slice(0, Math.max(limit * 3, limit)).map((h) => h.row.path)
-        : entries.filter((e) => isConceptCandidate(e.name)).map((e) => e.name);
+        : entries.filter((e) => isConceptPath(e.name, layout)).map((e) => e.name);
 
       for (const name of candidates) {
         if (!entryNames.has(name)) continue;
@@ -278,14 +276,14 @@ export function* searchSteps(
   const skipParsed = wantParsed && strongOkf >= limit;
   const okfMiss = fallbackToParsed && !hits.some((h) => h.kind === "okf");
   if ((wantParsed && !skipParsed) || okfMiss) {
-    const documentFiles = documentTextEntries(entries).slice(0, 80);
+    const documentFiles = documentTextEntries(entries, layout).slice(0, 80);
     for (const e of documentFiles) {
       const full = yield read(e.name);
       if (!full) continue;
       const text = full.slice(0, 64_000);
       const score = scoreField(text, tokens, 1);
       if (score <= 0) continue;
-      const parsed = e.name.startsWith(BUNDLE_PATHS.parsed);
+      const parsed = e.name.startsWith(layout.parsed);
       const stem = parsed ? (e.name.split("/").pop()?.replace(/\.md$/i, "") ?? e.name) : e.name;
       hits.push({
         score: score * 0.6,
@@ -307,13 +305,13 @@ export function* searchSteps(
     seen.add(h.path);
     const documents = opts.withDocuments
       ? h.kind === "okf"
-        ? citedParsedDocuments(h.sources, entryNames)
+        ? citedParsedDocuments(h.sources, entryNames, layout)
         : [h.path]
       : [];
     unique.push({
       ...h,
       ...(documents.length > 0 ? { documents } : {}),
-      readHints: readHintsForSearchHit(h),
+      readHints: readHintsForSearchHit(h, layout),
     });
     if (unique.length >= limit) break;
   }

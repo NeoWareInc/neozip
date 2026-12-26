@@ -2,7 +2,8 @@
  * Tests for ZipkitMinter
  */
 
-import { validatePrivateKey } from '../../src/core/ZipkitMinter';
+import { ZipkitMinter, validatePrivateKey } from '../../src/core/ZipkitMinter';
+import type { TokenMetadata } from '../../src/types';
 
 describe('ZipkitMinter Utilities', () => {
   describe('validatePrivateKey', () => {
@@ -25,3 +26,16 @@ describe('ZipkitMinter Utilities', () => {
   });
 });
 
+describe('ZipkitMinter.createTokenMetadata', () => {
+  it('records an ISO mintedAt and the owner (AppNote §8.4)', () => {
+    const minter = new ZipkitMinter('ab'.repeat(32), {
+      network: 'base-sepolia',
+      walletPrivateKey: `0x${'11'.repeat(32)}`,
+    } as never);
+    const meta = (
+      minter as unknown as { createTokenMetadata(id: string, tx: string): TokenMetadata }
+    ).createTokenMetadata('7', '0xabc');
+    expect(meta.mintedAt).toBe(new Date(meta.mintedAt!).toISOString());
+    expect(meta.owner).toMatch(/^0x[0-9a-fA-F]{40}$/);
+  });
+});
