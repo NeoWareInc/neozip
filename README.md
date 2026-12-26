@@ -4,7 +4,7 @@ Open source tooling that brings ZIP files into the AI era, with Merkle-tree inte
 
 This repository is a pnpm monorepo. Each package versions and publishes independently.
 
-- **Specification:** [`NEOZIP_APPNOTE.md`](NEOZIP_APPNOTE.md) is the NeoZip Application Note (pre-release 0.99.0; 1.0 will be the first open source revision). Remaining work before 1.0 is tracked in [`docs/APPNOTE_1.0_READINESS.md`](docs/APPNOTE_1.0_READINESS.md).
+- **Specification:** [`NEOZIP_APPNOTE.md`](NEOZIP_APPNOTE.md) is the NeoZip Application Note (1.0.0, the first open-source revision).
 - **Why NeoZip:** [`WHY_NEOZIP.md`](WHY_NEOZIP.md) explains the problems with plain ZIP and how the project addresses them.
 - **License:** MIT. See [`LICENSE`](LICENSE).
 - **Requirements:** Node.js 22.15 or later (native zstd) and pnpm 10.

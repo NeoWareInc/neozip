@@ -4,7 +4,7 @@ ZIP is the most widely used container for files in the world. It holds documents
 
 NeoZip keeps ZIP and fills those gaps. **It is built specifically to support ZIP files in the AI era**, when archives are no longer only opened by people: AI agents read them, search them, create them and hand them to other agents, and the people relying on the result need to know what went in and that it was not altered. A NeoZip archive is a ZIP file with extra, documented information stored in the format's own extension points. The same idea is delivered as a specification, a set of libraries, and two applications: a command-line tool for people and pipelines, and an MCP server for AI agents.
 
-- **Specification:** [`NEOZIP_APPNOTE.md`](NEOZIP_APPNOTE.md), the NeoZip Application Note (pre-release 0.99.0; 1.0 will be the first open source revision).
+- **Specification:** [`NEOZIP_APPNOTE.md`](NEOZIP_APPNOTE.md), the NeoZip Application Note (1.0.0, the first open-source revision).
 - **Code:** this repository, MIT licensed. See the [README](README.md) for the packages.
 - **More:** [https://neozip.io](https://neozip.io)
 
@@ -100,7 +100,7 @@ You can adopt as little or as much as you need. Use `neozipkit` alone for a ZIP 
 - It does not make a ZIP unreadable to other tools by default; it does mean the default settings favor features over maximum compatibility, and `--legacy` exists for the cases where compatibility wins.
 - A timestamp or token proves that specific bytes existed by a specific time. It does not prove who authored them, that they are true, or that you own them.
 - Blockchain features need a network connection and, for tokenization, a funded wallet. The Token Service route needs a verified NeoZip account. Local archiving, testing and extraction never do.
-- The Application Note is a pre-release. Formats may still change before 1.0. [`docs/APPNOTE_1.0_READINESS.md`](docs/APPNOTE_1.0_READINESS.md) lists the work that remains.
+- The Application Note is 1.0.0. After that revision, format changes follow the semantic-versioning rules in the note.
 
 ## Get started
 
