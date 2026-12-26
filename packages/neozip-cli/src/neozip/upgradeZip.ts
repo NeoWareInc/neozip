@@ -141,7 +141,8 @@ export async function upgradeZipForTimestamp(
     merkleRoot: verified.merkleRoot ?? metadata.merkleRoot,
     transactionHash: verified.transactionHash ?? metadata.transactionHash,
     blockNumber: verified.blockNumber ?? metadata.blockNumber,
-    timestamp: verified.timestamp ?? metadata.timestamp
+    timestamp: verified.timestamp ?? metadata.timestamp,
+    confirmedAt: new Date().toISOString()
   };
 
   const metadataFiles = getMetadataFileNames();

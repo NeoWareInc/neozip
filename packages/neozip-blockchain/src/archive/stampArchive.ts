@@ -91,7 +91,7 @@ export async function stampArchive(
   const metadata: TimestampMetadata = {
     digest: response.digest ?? merkleRoot,
     status: 'pending',
-    contractAddress: networkChainId ? getContractConfig(networkChainId)?.address : undefined,
+    contractAddress: networkChainId ? getContractConfig(networkChainId)?.registryAddress : undefined,
     network: response.network || 'unknown',
     chainId: networkChainId || undefined,
     batchId: response.batchId ?? null,

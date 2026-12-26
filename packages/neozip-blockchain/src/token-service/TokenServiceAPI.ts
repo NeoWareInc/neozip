@@ -248,12 +248,10 @@ export async function createTimestamp(
       ? (getChainIdByName(response.network) || 0)
       : 0;
 
-    // Get contract address from network config if available
-    let contractAddress = '';
-    if (networkChainId) {
-      const config = getContractConfig(networkChainId);
-      contractAddress = config?.address || '';
-    }
+    // Timestamps are anchored in the timestamp registry, not in the NFT contract (AppNote §8.3.1)
+    const contractAddress = networkChainId
+      ? getContractConfig(networkChainId).registryAddress
+      : undefined;
 
     const timestampMetadata: TimestampMetadata = {
       digest: response.digest,

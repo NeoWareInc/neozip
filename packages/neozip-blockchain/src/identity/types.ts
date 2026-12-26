@@ -11,7 +11,25 @@ export function isIdentityType(value: string): value is IdentityType {
   return (IDENTITY_TYPES as readonly string[]).includes(value);
 }
 
-export type EncryptionScheme = 'ens-hybrid' | 'address-hybrid' | 'did-hybrid' | 'lit-protocol';
+/** All values allowed in ACCESS.NZIP `scheme`. */
+export const ENCRYPTION_SCHEMES = [
+  'zipstamp-hybrid',
+  'ens-hybrid',
+  'address-hybrid',
+  'did-hybrid',
+  'lit-protocol',
+] as const;
+
+export type EncryptionScheme = (typeof ENCRYPTION_SCHEMES)[number];
+
+export function isEncryptionScheme(value: string): value is EncryptionScheme {
+  return (ENCRYPTION_SCHEMES as readonly string[]).includes(value);
+}
+
+/** The ACCESS.NZIP `scheme` for recipients of one identity type (AppNote §9.3.4). */
+export function encryptionSchemeFor(type: IdentityType): EncryptionScheme {
+  return type === 'lit-pkp' ? 'lit-protocol' : `${type}-hybrid`;
+}
 
 export interface ResolvedIdentity {
   /** Original identity string the sender provided (e.g. "alice.eth", "0x…", "did:ethr:0x…"). */

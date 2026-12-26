@@ -224,12 +224,15 @@ export async function handleTokenMinting(
               tokenId: mintResult.tokenMetadata.tokenId,
               contractAddress: mintResult.tokenMetadata.contractAddress,
               network: mintResult.tokenMetadata.network,
-              networkChainId: (mintResult.tokenMetadata as any).networkChainId || networkConfig?.chainId || 84532,
+              networkChainId: mintResult.tokenMetadata.networkChainId || networkConfig?.chainId || 84532,
               transactionHash: mintResult.tokenMetadata.transactionHash,
               merkleRoot: mintResult.tokenMetadata.merkleRoot,
-              encryptedHash: (mintResult.tokenMetadata as any).encryptedHash, // Currently unused, but preserve if present
-              mintedAt: mintResult.tokenMetadata.mintDate
-            } as TokenMetadata;
+              encryptedHash: mintResult.tokenMetadata.encryptedHash, // Currently unused, but preserve if present
+              owner: mintResult.tokenMetadata.owner,
+              blockNumber: mintResult.tokenMetadata.blockNumber,
+              creationTimestamp: mintResult.tokenMetadata.creationTimestamp,
+              mintedAt: mintResult.tokenMetadata.mintedAt
+            };
             
             // Cleanup before returning
             if (minter !== initialMinter) {

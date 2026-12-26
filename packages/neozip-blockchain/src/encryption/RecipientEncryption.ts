@@ -31,7 +31,12 @@ import {
   serializeAccessMetadata,
   parseAccessMetadata,
 } from './AccessMetadata';
-import type { ResolvedIdentity, EncryptionScheme, IdentityType } from '../identity/types';
+import {
+  encryptionSchemeFor,
+  type EncryptionScheme,
+  type IdentityType,
+  type ResolvedIdentity,
+} from '../identity/types';
 import type { RecipientEncryptionFileInput, RecipientEncryptionOptions } from './types';
 
 function normalizeRecipientEncryptionFiles(
@@ -60,11 +65,7 @@ function assertHomogeneousIdentityTypes(recipients: ResolvedIdentity[]): void {
 
 function encryptionSchemeForRecipients(recipients: ResolvedIdentity[]): EncryptionScheme {
   assertHomogeneousIdentityTypes(recipients);
-  const t = recipients[0].identityType;
-  if (t === 'lit-pkp') {
-    return 'lit-protocol';
-  }
-  return `${t}-hybrid` as EncryptionScheme;
+  return encryptionSchemeFor(recipients[0].identityType);
 }
 
 // ---------------------------------------------------------------------------

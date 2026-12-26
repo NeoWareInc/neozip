@@ -67,7 +67,7 @@ export async function createZip(archiveName: string, files: string[], options: Z
  * 3. METADATA ADDITION (handleTokenization):
  *    - After all files are compressed, calculates blockchain metadata (if enabled)
  *    - Creates metadata entry using zipkit.createZipEntry() for:
- *      - META-INF/TOKEN.NZIP / NZIP.TOKEN (blockchain token metadata)
+ *      - META-INF/TOKEN.NZIP (blockchain token metadata)
  *      - META-INF/TS-SUBMIT.NZIP / TIMESTAMP.NZIP (Token Service timestamp)
  *    - Each metadata entry is automatically added to zip.zipEntries[] (at the end)
  *    - Writes metadata to ZIP file using same sequential process:
@@ -559,30 +559,6 @@ class ZipCreator {
     // Also set lastModTimeDate for better compatibility (same as timeDateDOS)
     entry.lastModTimeDate = entry.timeDateDOS;
     
-    // Set extended timestamps for better accuracy on Unix/Mac systems
-    // Try to set extended timestamps if the properties exist
-    try {
-      // @ts-ignore neozipkit ZipEntry may have extended timestamp properties
-      (entry as any).ntfsTime = {
-        mtime: stat.mtimeMs,
-        atime: stat.atimeMs,
-        ctime: stat.ctimeMs
-      };
-    } catch (e) {
-      // Property may not exist, that's okay
-    }
-    
-    try {
-      // @ts-ignore neozipkit ZipEntry may have extended timestamp properties
-      (entry as any).extendedTime = {
-        mtime: stat.mtimeMs,
-        atime: stat.atimeMs,
-        ctime: stat.ctimeMs
-      };
-    } catch (e) {
-      // Property may not exist, that's okay
-    }
-    
     // Preserve UID/GID if requested (Unix-like systems only)
       if (this.options.preservePerms && process.platform !== 'win32') {
       try {
@@ -644,7 +620,6 @@ class ZipCreator {
       console.log(`  File mtime: ${stat.mtimeMs} (${new Date(stat.mtimeMs).toISOString()})`);
       console.log(`  timeDateDOS set to: ${Math.floor(stat.mtimeMs / 1000)}`);
       console.log(`  lastModTimeDate set to: ${Math.floor(stat.mtimeMs / 1000)}`);
-      console.log(`  Extended timestamps set: ntfsTime=${!!(entry as any).ntfsTime}, extendedTime=${!!(entry as any).extendedTime}`);
     }
     entry.uncompressedSize = stat.size;
     
@@ -968,7 +943,7 @@ class ZipCreator {
     // Create token metadata JSON
     const tokenContent = JSON.stringify(tokenMeta, null, 2);
     const tokenBuffer = Buffer.from(tokenContent, 'utf8');
-    const tokenPath = 'META-INF/NZIP.TOKEN';
+    const tokenPath = TOKENIZED_METADATA;
     
     console.log('✅ Token metadata prepared for ZIP');
     console.log(`📄 Token content:\n${tokenContent}`);

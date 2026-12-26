@@ -171,6 +171,7 @@ jobs:
           node-version: 22.15
 
       - run: node scripts/check-plugin-pins.mjs
+      - run: node scripts/check-version-constants.mjs
 
   gitleaks:
     runs-on: ubuntu-latest
