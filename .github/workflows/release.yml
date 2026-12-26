@@ -12,6 +12,7 @@ jobs:
     # Publishing stays off until the repository variable RELEASE_ENABLED is set to "true".
     if: vars.RELEASE_ENABLED == 'true'
     runs-on: ubuntu-latest
+    environment: release
     permissions:
       contents: write
       pull-requests: write
