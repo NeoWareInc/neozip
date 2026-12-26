@@ -24,15 +24,6 @@ rule broken but limited reach; **L** = cosmetic, docs, or hygiene.
   `src/archive/zip-writer.ts:129`, `src/archive/zip-writer.ts:213-214`. §9.1.
   (Values for methods 208/209 are set in §9.1.2.)
 
-### Archive updates
-
-- **H — neozip-cli — `neozip -d` writes an unreadable archive.**
-  `deleteFromArchive` writes the remaining payloads without local headers, so
-  every remaining entry fails to extract. `src/neozip/file-operations.ts:516-539`. §0.
-- **H — neozip-cli — `neozip -u` drops the entries it does not update.**
-  Updating one file of an archive leaves only that file in it.
-  `src/neozip/createZip.ts:497-560`.
-
 ### Reserved `META-INF/` names
 
 - **H — neozip-cli — `neozip -b` writes legacy `META-INF/NZIP.TOKEN`.**
@@ -51,10 +42,9 @@ rule broken but limited reach; **L** = cosmetic, docs, or hygiene.
 ### Names, timestamps, platform extras
 
 - **L — neozip-cli — dead extended-time properties.** `ntfsTime` and
-  `extendedTime` are set in memory but never written to the archive, so the
-  update check that reads them always falls back. neozipkit writes and reads
-  `0x5455` through `universalTime`. `src/neozip/createZip.ts:589-605`,
-  `src/neozip/file-operations.ts:36-39`. §9.7.
+  `extendedTime` are set in memory but nothing reads or writes them. neozipkit
+  writes and reads `0x5455` through `universalTime`.
+  `src/neozip/createZip.ts`. §9.7.
 
 ### Encryption
 
