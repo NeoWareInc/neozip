@@ -6,11 +6,22 @@
  *
  *   node scripts/check-publish.mjs [distDir]
  */
-import { readdirSync, readFileSync, statSync } from "node:fs";
+import { readdirSync, readFileSync, rmSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 
 const dist = process.argv[2] ?? "dist";
 const problems = [];
+
+function stripMaps(dir) {
+  for (const name of readdirSync(dir)) {
+    const abs = join(dir, name);
+    if (statSync(abs).isDirectory()) {
+      stripMaps(abs);
+      continue;
+    }
+    if (name.endsWith(".map")) rmSync(abs);
+  }
+}
 
 function walk(dir) {
   for (const name of readdirSync(dir)) {
@@ -31,6 +42,7 @@ function walk(dir) {
   }
 }
 
+stripMaps(dist);
 walk(dist);
 if (problems.length > 0) {
   console.error(`check-publish: ${problems.length} problem(s); run the publish build (pnpm run build:publish)`);
