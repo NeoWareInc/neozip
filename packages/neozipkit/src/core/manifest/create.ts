@@ -1,5 +1,17 @@
 import type { NeoZipManifest } from './types';
 
+const RFC3339_UTC = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z$/;
+
+/**
+ * `createdAt` as writers must emit it: an RFC 3339 date-time in UTC (APPNOTE §4.1). Another
+ * spelling of an instant is converted; text that is not a date is returned unchanged for
+ * {@link validateManifest} to report.
+ */
+export function toRfc3339Utc(value: string): string {
+  const ms = Date.parse(value);
+  return Number.isNaN(ms) || RFC3339_UTC.test(value) ? value : new Date(ms).toISOString();
+}
+
 export function createManifest(opts: {
   specVersion: string;
   profiles?: string[];
@@ -8,7 +20,7 @@ export function createManifest(opts: {
   const m: NeoZipManifest = {
     format: 'neozip',
     specVersion: opts.specVersion,
-    createdAt: opts.createdAt ?? new Date().toISOString(),
+    createdAt: toRfc3339Utc(opts.createdAt ?? new Date().toISOString()),
   };
   if (opts.profiles && opts.profiles.length > 0) {
     m.profiles = [...new Set(opts.profiles)];

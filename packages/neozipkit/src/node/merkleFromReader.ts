@@ -27,20 +27,21 @@ function digestOf(entry: { centralExtra: Buffer }): Buffer | null {
  *
  * - `v1` (default): inflates and verifies each member via `readEntry`, then hashes
  *   `SHA-256(0x00 ‖ bytes)` leaves.
- * - `v0`: uses the declared `0x014E` digests only (no inflate); members without one
- *   are skipped, matching `Zipkit.getMerkleRoot({ algorithm: 'v0' })`.
+ * - `v0`: inflates and verifies each member the same way, then hashes its bytes.
+ *   With `declaredDigestsOnly`, uses the declared `0x014E` digests without inflating and
+ *   skips members that have none; that reproduces roots from early writers (APPNOTE §7.3).
  *
  * Returns null when there are no usable leaves. Throws {@link ZipIntegrityError}
  * if a member fails its CRC / size / 0x014E check while being read.
  */
 export async function computeMerkleRoot(
   reader: ZipReaderNode,
-  options?: { algorithm?: MerkleAlgorithm }
+  options?: { algorithm?: MerkleAlgorithm; declaredDigestsOnly?: boolean }
 ): Promise<string | null> {
   const algorithm = options?.algorithm ?? 'v1';
   const entries: MerkleContentEntry[] = [];
   for (const e of contentEntries(reader)) {
-    if (algorithm === 'v0') {
+    if (algorithm === 'v0' && options?.declaredDigestsOnly) {
       const d = digestOf(e);
       if (d) entries.push({ path: e.name, contentSha256: d });
     } else {
@@ -51,8 +52,8 @@ export async function computeMerkleRoot(
 }
 
 /**
- * Verify a declared root (APPNOTE §6.4): try v1 over the real payloads, then v0
- * over the `0x014E` digests. Returns the algorithm that matched, or null.
+ * Verify a declared root (APPNOTE §7.5): try v1, then v0, over the real payloads, then
+ * v0 over only the members that declare `0x014E`. Returns the algorithm that matched, or null.
  */
 export async function matchMerkleRoot(
   reader: ZipReaderNode,
@@ -68,7 +69,7 @@ export async function matchMerkleRoot(
     const d = digestOf(e);
     if (d) v0Entries.push({ path: e.name, contentSha256: d });
   }
-  // Core tries v1 over payloads, then v0 over digests of the same members.
+  // Core tries v1 over payloads, then v0 over the same members.
   const hit = matchMerkleRootCore(entries, declaredRoot);
   if (hit) return hit;
   // Legacy writers (Zipkit.getMerkleRoot v0) only include members that carry 0x014E.

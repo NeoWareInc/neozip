@@ -5,7 +5,7 @@ export type {
   PairingResult,
 } from './types';
 export { validateManifest } from './validate';
-export { createManifest, serializeManifest, addProfile, removeProfile } from './create';
+export { createManifest, toRfc3339Utc, serializeManifest, addProfile, removeProfile } from './create';
 export {
   registerManifestBlock,
   getRegisteredBlocks,

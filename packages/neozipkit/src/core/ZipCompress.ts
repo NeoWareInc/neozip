@@ -18,6 +18,7 @@ import { ZstdNode } from '../node/ZstdNode';
 import Zipkit from './Zipkit';
 import { Logger } from './components/Logger';
 import ZipEntry from './ZipEntry';
+import { optionsForEntry, selectCompressionMethod } from './writerPolicy';
 import Errors from './constants/Errors';
 import { CMP_METHOD, GP_FLAG, ENCRYPT_HDR_SIZE } from './constants/Headers';
 import { HashCalculator } from './components/HashCalculator';
@@ -30,10 +31,10 @@ import { NeoCrypto, NEO_CRYPTO_ALGORITHM_AES256_V1 } from './encryption/NeoCrypt
  */
 export interface CompressOptions {
   level?: number;             // Compression level (1-9, 0=store)
-  password?: string | null;   // Password for encryption
+  password?: string | null;   // Password for encryption; never applied to META-INF/** (package metadata)
   encryptionMethod?: 'aes256' | 'zipcrypto' | 'neo-aes256'; // default NeoEncrypt when password set; 'aes256' = WinZip AE (method 99); 'neo-aes256' = Extra Field 0x024E
   useSHA256?: boolean;        // Whether to calculate SHA256 hash default is false
-  useZstd?: boolean;          // Use Zstandard (method 93); default false (Deflate). Node ≥ 22.15 required when true.
+  useZstd?: boolean;          // Use Zstandard (method 93); default false (Deflate). Entries under 100 bytes are stored. Node needs ≥ 22.15, a browser needs CompressionStream('zstd').
   bufferSize?: number;        // Override default buffer size
   /**
    * Force APPNOTE Zip64 Version 1 even when sizes/offsets/counts fit classic fields.
@@ -98,6 +99,7 @@ export class ZipCompress {
    */
   async compressData(entry: ZipEntry, data: Buffer, options?: CompressOptions, onOutputBuffer?: (data: Buffer) => Promise<void>): Promise<Buffer> {
     this.log(`compressData() called for entry: ${entry.filename}`);
+    options = optionsForEntry(entry, options);
     
     // Set uncompressed size if not already set
     if (!entry.uncompressedSize || entry.uncompressedSize === 0) {
@@ -110,25 +112,7 @@ export class ZipCompress {
     this.log(`Compression options:`, { level: options?.level, useZstd: options?.useZstd, bufferSize });
     
     // Determine compression method
-    let compressionMethod: number;
-    
-    if (options?.level === 0) {
-      compressionMethod = CMP_METHOD.STORED;
-      this.log(`Using STORED method (no compression)`);
-    } else if (options?.useZstd) {
-      // ZSTD fallback to STORED if file too small
-      if (totalSize < 100) {
-        compressionMethod = CMP_METHOD.STORED;
-        this.log(`ZSTD fallback to STORED (file too small: ${totalSize} bytes)`);
-      } else {
-        compressionMethod = CMP_METHOD.ZSTD;
-        this.log(`Using ZSTD method (zstd compression)`);
-      }
-    } else {
-      compressionMethod = CMP_METHOD.DEFLATED;
-      this.log(`Using DEFLATED method (default compression)`);
-    }
-    
+    const compressionMethod = selectCompressionMethod(options, totalSize);
     entry.cmpMethod = compressionMethod;
     
     // Initialize hash calculator

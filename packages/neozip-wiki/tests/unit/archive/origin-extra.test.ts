@@ -4,7 +4,6 @@ import {
   ORIGIN_EXTRA_VERSION,
   concatExtraFields,
   makeOriginExtra,
-  originCrc32Hex,
   originCrc32Of,
   originLocatorFromOriginal,
   originSha256Of,
@@ -14,7 +13,7 @@ import {
 } from "../../../src/archive/origin-extra.js";
 
 describe("origin-extra 0x014F", () => {
-  it("round-trips v1 URI, CRC-32, size, Unix mtime, and SHA-256", () => {
+  it("round-trips v1 URI, size, Unix mtime, and SHA-256, which replaces CRC-32", () => {
     const uri = "https://laws.flrules.org/2025/1";
     const body = Buffer.from("pdf-bytes");
     const crc = originCrc32Of(body);
@@ -35,7 +34,6 @@ describe("origin-extra 0x014F", () => {
       { ...parsed, sha256: parsed?.sha256 && Buffer.from(parsed.sha256) },
       {
         uri,
-        crc32: crc,
         size: body.length,
         mtime,
         sha256: sha,
@@ -43,7 +41,6 @@ describe("origin-extra 0x014F", () => {
     );
     assert.deepEqual(originToApiFields(parsed), {
       originUri: uri,
-      originCrc32: originCrc32Hex(crc),
       originSize: body.length,
       originMtime: mtime,
       originMtimeUtc: "2020-06-15T18:30:44Z",

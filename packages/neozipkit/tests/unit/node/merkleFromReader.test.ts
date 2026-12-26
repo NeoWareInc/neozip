@@ -58,7 +58,7 @@ describe('merkle from reader', () => {
     expect(await matchMerkleRoot(r, v0!)).toEqual({ algorithm: 'v0', security: 'legacy' });
   });
 
-  test('v0 skips members without 0x014E; v1 still covers them', async () => {
+  test('v0 hashes members without 0x014E; declaredDigestsOnly gives the subset early writers used', async () => {
     const mixed = buildZipBufferSync([
       { name: 'a.txt', data: Buffer.from('alpha'), method: 0, useSHA256: true },
       { name: 'b.txt', data: Buffer.from('bravo'), method: 0 },
@@ -68,7 +68,16 @@ describe('merkle from reader', () => {
       [{ path: 'a.txt', content: Buffer.from('alpha') }],
       'v0'
     );
-    expect(await computeMerkleRoot(r, { algorithm: 'v0' })).toBe(onlyA);
+    const full = computeArchiveMerkleRoot(
+      [
+        { path: 'a.txt', content: Buffer.from('alpha') },
+        { path: 'b.txt', content: Buffer.from('bravo') },
+      ],
+      'v0'
+    );
+    expect(await computeMerkleRoot(r, { algorithm: 'v0' })).toBe(full);
+    expect(await computeMerkleRoot(r, { algorithm: 'v0', declaredDigestsOnly: true })).toBe(onlyA);
+    expect(await matchMerkleRoot(r, full!)).toEqual({ algorithm: 'v0', security: 'legacy' });
     // Legacy writers' roots (digest-bearing members only) still verify.
     expect(await matchMerkleRoot(r, onlyA!)).toEqual({ algorithm: 'v0', security: 'legacy' });
   });

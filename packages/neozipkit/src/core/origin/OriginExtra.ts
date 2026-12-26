@@ -12,7 +12,7 @@ import { crc32, sha256 } from '../encryption/ZipCrypto';
 /** Payload version byte. Stays 0x01 until first release. */
 export const ORIGIN_EXTRA_VERSION = 0x01;
 
-/** Soft cap on URI byte length (well under uint16 extra size). */
+/** Longest URI a writer may emit, in UTF-8 bytes (APPNOTE §7.1.1.1). */
 export const ORIGIN_URI_MAX_BYTES = 2048;
 
 /** Registered v1 TLV tags. Unknown tags are skipped (forward compatible). */
@@ -82,6 +82,17 @@ export function originSha256Of(buf: Buffer): Buffer {
   return Buffer.from(sha256(buf), 'hex');
 }
 
+/**
+ * Reject anything but an absolute `https:`, `http:` or `file:` URI. Relative and bare OS
+ * paths, whitespace, control characters and a byte-order mark are not allowed.
+ */
+function assertOriginUri(uri: string): void {
+  const absolute = /^(https?:\/\/[^/?#]|file:\/)/i.test(uri);
+  if (!absolute || /[\u0000-\u0020\u007F\uFEFF]/.test(uri) || !URL.canParse(uri)) {
+    throw new Error(`0x014F URI must be an absolute http, https or file URI: ${JSON.stringify(uri)}`);
+  }
+}
+
 /** Truncate a Date to Unix seconds (UTC). */
 export function unixTimeSeconds(date: Date): number {
   return Math.floor(date.getTime() / 1000);
@@ -89,7 +100,8 @@ export function unixTimeSeconds(date: Date): number {
 
 /**
  * Build Extra Field 0x014F (v1 TLV). Throws if no attribute is present,
- * if URI is empty when provided, or if URI exceeds max bytes.
+ * or if the URI is empty, not absolute, or longer than {@link ORIGIN_URI_MAX_BYTES}.
+ * Only one digest is written: `sha256` when given, otherwise `crc32` (APPNOTE §7.1.1.2).
  */
 export function makeOriginExtra(loc: OriginLocator): Buffer {
   const records: Buffer[] = [];
@@ -99,6 +111,7 @@ export function makeOriginExtra(loc: OriginLocator): Buffer {
     throw new Error('0x014F URI must be non-empty when present');
   }
   if (uri) {
+    assertOriginUri(uri);
     const uriBuf = Buffer.from(uri, 'utf8');
     if (uriBuf.length > ORIGIN_URI_MAX_BYTES) {
       throw new Error(
@@ -108,7 +121,7 @@ export function makeOriginExtra(loc: OriginLocator): Buffer {
     records.push(tlv(ORIGIN_TAG.URI, uriBuf));
   }
 
-  if (loc.crc32 !== undefined) {
+  if (loc.crc32 !== undefined && loc.sha256 === undefined) {
     assertInteger('crc32', loc.crc32);
     const b = Buffer.alloc(4);
     b.writeUInt32LE(loc.crc32 >>> 0, 0);

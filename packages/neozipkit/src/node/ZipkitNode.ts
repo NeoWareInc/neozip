@@ -7,20 +7,21 @@ import Zipkit, { CompressOptions, StreamingFileHandle } from '../core';
 import ZipEntry from '../core/ZipEntry';
 import Errors from '../core/constants/Errors';
 import { ZipCompressNode } from './ZipCompressNode';
-import { ZipDecompressNode } from './ZipDecompressNode';
+import { ZipDecompressNode, type EntryTestResult } from './ZipDecompressNode';
 import { 
   CENTRAL_END, 
   CENTRAL_DIR, 
   LOCAL_HDR,
   GP_FLAG,
   CMP_METHOD,
-  ENCRYPT_HDR_SIZE,
   HDR_ID,
 } from '../core/constants/Headers';
 import {
   buildEndRecords,
   classicEocdNeedsZip64,
   exceedsU32,
+  MAX_DATA_DESCRIPTOR_SIZE,
+  measureDataDescriptor,
   parseZip64Eocd,
   parseZip64Locator,
   writeU64,
@@ -28,6 +29,8 @@ import {
   ZIP64_LOCATOR_SIZE,
   ZIP64_U32,
 } from '../core/zip64/Zip64';
+import { optionsForEntry, selectCompressionMethod } from '../core/writerPolicy';
+import { decodeZipText } from '../core/zipText';
 import { NEO_CRYPTO_ALGORITHM_AES256_V1 } from '../core/encryption/NeoCrypto';
 import { AesCrypto } from '../core/encryption/AesCrypto';
 import {
@@ -51,6 +54,9 @@ import { isMerkleContentPath, isMetaInfPath } from '../core/constants/MetaPaths'
 // Re-export everything from core Zipkit
 export * from '../core';
 export { ZipEntry, Errors };
+
+/** Unix file type of a symbolic link in the high 16 bits of the external attributes. */
+const S_IFLNK = 0o120000;
 
 // ============================================================================
 // ZIP File Writer Interface
@@ -139,6 +145,7 @@ export default class ZipkitNode extends Zipkit {
   async getMerkleRootAsync(options?: {
     algorithm?: MerkleAlgorithm;
     includeDirectoryEntries?: boolean;
+    declaredDigestsOnly?: boolean;
   }): Promise<string | null> {
     const algorithm: MerkleAlgorithm = options?.algorithm ?? 'v1';
     let zipEntries: ZipEntry[];
@@ -160,10 +167,21 @@ export default class ZipkitNode extends Zipkit {
     }
 
     if (algorithm === 'v0') {
-      const digests = contentEntries
-        .filter((e) => e.sha256)
-        .map((e) => ({ path: e.filename || '', sha256: e.sha256 as string }));
-      return computeMerkleRootV0FromDigests(digests);
+      const fileBacked = !(this as any).inBuffer && (this.fileHandle || this.filePath);
+      if (!fileBacked || options?.declaredDigestsOnly) {
+        return super.getMerkleRootAsync(options);
+      }
+      try {
+        const digests: Array<{ path: string; sha256: string }> = [];
+        for (const entry of contentEntries) {
+          const { contentSha256 } = await this.getZipDecompressNode().testEntry(entry);
+          digests.push({ path: entry.filename || '', sha256: contentSha256 as string });
+        }
+        return computeMerkleRootV0FromDigests(digests);
+      } catch (err) {
+        console.error('[ZipkitNode.getMerkleRootAsync] stream hash failed:', err);
+        return null;
+      }
     }
 
     if (contentEntries.every((e) => !!e.merkleLeafV1)) {
@@ -532,7 +550,7 @@ export default class ZipkitNode extends Zipkit {
    * @param options - Optional test options:
    *   - skipHashCheck: Skip hash verification (default: false)
    *   - onProgress: Callback function receiving bytes processed as parameter
-   * @returns Promise that resolves to an object containing the verified hash (if SHA-256) or undefined
+   * @returns Promise that resolves to the verified hash (when the entry declares a SHA-256) and the SHA-256 of its content
    * @throws Error if validation fails (INVALID_CRC or INVALID_SHA256) or if not a File-based ZIP
    */
   async testEntry(
@@ -541,7 +559,7 @@ export default class ZipkitNode extends Zipkit {
       skipHashCheck?: boolean;
       onProgress?: (bytes: number) => void;
     }
-  ): Promise<{ verifiedHash?: string }> {
+  ): Promise<EntryTestResult> {
     return this.getZipDecompressNode().testEntry(entry, options);
   }
 
@@ -739,20 +757,23 @@ export default class ZipkitNode extends Zipkit {
       onHashCalculated?: (entry: ZipEntry, hash: Buffer) => void;
     }
   ): Promise<void> {
+    options = optionsForEntry(entry, options);
     if (options?.forceZip64) {
       entry.forceZip64 = true;
     }
 
-    // Set compression method based on options
-    const level = options?.level ?? 6;
-    let realCmpMethod: number;
-    if (level === 0) {
-      realCmpMethod = 0; // STORED
-    } else if (options?.useZstd !== false) {
-      realCmpMethod = 93; // ZSTD
-    } else {
-      realCmpMethod = 8; // DEFLATED
+    // A symbolic link is stored the standard way: its target is the entry's data and the
+    // file type is S_IFLNK (NEOZIP_APPNOTE §9.6).
+    const linkData =
+      entry.isSymlink && entry.linkTarget ? Buffer.from(entry.linkTarget, 'utf8') : null;
+    if (linkData) {
+      const permissions = (entry.extFileAttr >>> 16) & 0o777 || 0o777;
+      entry.extFileAttr = (((S_IFLNK | permissions) << 16) | (entry.extFileAttr & 0xffff)) >>> 0;
     }
+    entry.uncompressedSize = linkData ? linkData.length : fs.statSync(filePath).size;
+
+    // The method written here must be the one the compressor uses for the data
+    const realCmpMethod = selectCompressionMethod(options, entry.uncompressedSize);
 
     // For AES encryption, pre-configure the entry so the initial local header
     // matches the chosen scheme (WinZip method 99 + 0x9901, or NeoEncrypt + 0x024E).
@@ -803,6 +824,7 @@ export default class ZipkitNode extends Zipkit {
     const bufferSize = options?.bufferSize || this.getBufferSize();
     const useZipCrypto = encMethod === 'zipcrypto';
     const shouldUseChunked =
+      !linkData &&
       !!entry.uncompressedSize &&
       entry.uncompressedSize > bufferSize &&
       !useZipCrypto;
@@ -861,14 +883,13 @@ export default class ZipkitNode extends Zipkit {
         entry.compressedSize = streamedBytes;
         entry.isEncrypted = true;
         entry.bitFlags |= GP_FLAG.ENCRYPTED;
-        // compressFileStream overwrites cmpMethod with the real codec — restore AES/Neo metadata
+        // compressFileStream set cmpMethod to the real codec — restore AES/Neo metadata
         if (isAesRequested) {
-          entry.realCmpMethod = realCmpMethod;
+          entry.realCmpMethod = entry.cmpMethod;
           entry.cmpMethod = CMP_METHOD.AES_ENCRYPT;
           entry.aesVersion = 1;
           entry.aesStrength = 3;
         } else if (isNeoRequested) {
-          entry.cmpMethod = realCmpMethod;
           entry.neoCryptoPayloadVersion = 1;
           entry.neoCryptoAlgorithm = NEO_CRYPTO_ALGORITHM_AES256_V1;
           entry.neoCryptoFlags = 0;
@@ -876,11 +897,13 @@ export default class ZipkitNode extends Zipkit {
       }
     } else {
       // Small files / ZipCrypto: buffer compression (may encrypt inside compressFile)
-      const compressedData = await this.compressFile(filePath, entry, options);
+      const compressedData = linkData
+        ? await this.compressData(entry, linkData, options)
+        : await this.compressFile(filePath, entry, options);
       await writeChunk(compressedData);
     }
 
-    // Step 4: Patch local header in-place with final compressed size, CRC, and flags
+    // Step 4: Patch the local header in-place with the values known after compression
     if (entry.compressedSize === undefined) {
       throw new Error(`Compressed size not set for entry: ${entry.filename}`);
     }
@@ -930,9 +953,10 @@ export default class ZipkitNode extends Zipkit {
         );
       }
     } else {
-      const sizeBuffer = Buffer.alloc(4);
+      const sizeBuffer = Buffer.alloc(8);
       sizeBuffer.writeUInt32LE(entry.compressedSize, 0);
-      fs.writeSync(writer.outputFd, sizeBuffer, 0, 4, classicCmp);
+      sizeBuffer.writeUInt32LE(entry.uncompressedSize, 4);
+      fs.writeSync(writer.outputFd, sizeBuffer, 0, 8, classicCmp);
     }
 
     if (entry.crc !== undefined) {
@@ -941,11 +965,14 @@ export default class ZipkitNode extends Zipkit {
       fs.writeSync(writer.outputFd, crcBuffer, 0, 4, entry.localHdrOffset + 14);
     }
 
-    if (entry.isEncrypted || (entry.bitFlags & GP_FLAG.ENCRYPTED)) {
-      const bitFlagsBuffer = Buffer.alloc(2);
-      bitFlagsBuffer.writeUInt16LE(entry.bitFlags >>> 0, 0);
-      fs.writeSync(writer.outputFd, bitFlagsBuffer, 0, 2, entry.localHdrOffset + LOCAL_HDR.FLAGS);
-    }
+    // Version needed, flags, method and DOS time: encryption and the file's own
+    // timestamp are only applied while compressing.
+    const fields = Buffer.alloc(10);
+    fields.writeUInt16LE(entry.versionNeededToExtract(), 0);
+    fields.writeUInt16LE(entry.bitFlags & 0xffff, 2);
+    fields.writeUInt16LE(entry.cmpMethod, 4);
+    fields.writeUInt32LE(entry.timeDateDOS >>> 0, 6);
+    fs.writeSync(writer.outputFd, fields, 0, fields.length, entry.localHdrOffset + LOCAL_HDR.VER_EXTRACT);
 
     // Call hash callback if provided
     if (callbacks?.onHashCalculated && entry.sha256) {
@@ -1203,19 +1230,19 @@ export default class ZipkitNode extends Zipkit {
     // Extract header information
     const filenameLength = localHeaderBuffer.readUInt16LE(LOCAL_HDR.FNAME_LEN);
     const extraFieldLength = localHeaderBuffer.readUInt16LE(LOCAL_HDR.EXTRA_LEN);
-    const bitFlags = localHeaderBuffer.readUInt16LE(LOCAL_HDR.FLAGS);
     
-    // Check for encryption header
-    let encryptionHeaderLength = 0;
-    if (bitFlags & GP_FLAG.ENCRYPTED) {
-      encryptionHeaderLength = ENCRYPT_HDR_SIZE;
+    // Calculate sizes (compressedSize already covers any encryption header)
+    const localHeaderSize = LOCAL_HDR.SIZE + filenameLength + extraFieldLength;
+    let totalLocalEntrySize = localHeaderSize + entry.compressedSize;
+    if (entry.bitFlags & GP_FLAG.DATA_DESC) {
+      const tail = Buffer.alloc(MAX_DATA_DESCRIPTOR_SIZE);
+      const tailRead = await this.fileHandle.read(
+        tail, 0, tail.length, entry.localHdrOffset + totalLocalEntrySize
+      );
+      totalLocalEntrySize += measureDataDescriptor(tail.subarray(0, tailRead), entry);
     }
     
-    // Calculate sizes
-    const localHeaderSize = LOCAL_HDR.SIZE + filenameLength + extraFieldLength;
-    const totalLocalEntrySize = localHeaderSize + encryptionHeaderLength + entry.compressedSize;
-    
-    // Read the entire local entry (header + filename + extra field + encryption header + compressed data)
+    // Read the entire local entry (header + filename + extra field + compressed data + data descriptor)
     const entryBuffer = Buffer.alloc(totalLocalEntrySize);
     await this.fileHandle.read(entryBuffer, 0, totalLocalEntrySize, entry.localHdrOffset);
     
@@ -1381,7 +1408,7 @@ export default class ZipkitNode extends Zipkit {
         const commentBuffer = Buffer.alloc(commentLength);
         await this.fileHandle.read(commentBuffer, 0, commentLength, eocdOffset + 22);
         const zipkitAny = this as any;
-        zipkitAny.zipComment = commentBuffer.toString();
+        zipkitAny.zipComment = decodeZipText(commentBuffer, false);
       }
     } finally {
       // Clean up search buffer to help GC (can be up to 65KB)
@@ -1452,7 +1479,7 @@ export default class ZipkitNode extends Zipkit {
       const filename = entry.filename || '';
       
       // Skip metadata files if requested
-      if (skipMetadata && (filename.startsWith('META-INF/') || filename === 'META-INF')) {
+      if (skipMetadata && isMetaInfPath(filename)) {
         return false;
       }
       
@@ -1500,6 +1527,7 @@ export default class ZipkitNode extends Zipkit {
    * @param destination - Destination directory
    * @param options - Optional path options
    * @returns Absolute output path for the entry
+   * @throws Error if the entry name is absolute or would leave `destination` (NEOZIP_APPNOTE §9.5)
    */
   prepareExtractionPath(
     entry: ZipEntry,
@@ -1509,6 +1537,10 @@ export default class ZipkitNode extends Zipkit {
     }
   ): string {
     const filename = entry.filename || '';
+    const segments = filename.replace(/\\/g, '/').split('/');
+    if (segments[0] === '' || /^[A-Za-z]:/.test(filename) || segments.includes('..')) {
+      throw new Error(`Unsafe path in archive, refusing to extract: ${filename}`);
+    }
     
     // Determine output path
     let outputPath: string;
@@ -1536,32 +1568,8 @@ export default class ZipkitNode extends Zipkit {
    * @returns Object with mtime, atime, ctime (Date objects or null)
    */
   extractEntryTimestamps(entry: ZipEntry): { mtime: Date | null; atime: Date | null; ctime: Date | null } {
-    let mtime: Date | null = null;
-    let atime: Date | null = null;
-    let ctime: Date | null = null;
-
-    // Try extended timestamps first (most accurate)
-    if ((entry as any).ntfsTime) {
-      const ntfs = (entry as any).ntfsTime;
-      if (ntfs.mtime) mtime = new Date(ntfs.mtime);
-      if (ntfs.atime) atime = new Date(ntfs.atime);
-      if (ntfs.ctime) ctime = new Date(ntfs.ctime);
-    } else if ((entry as any).extendedTime) {
-      const ext = (entry as any).extendedTime;
-      if (ext.mtime) mtime = new Date(ext.mtime);
-      if (ext.atime) atime = new Date(ext.atime);
-      if (ext.ctime) ctime = new Date(ext.ctime);
-    }
-
-    // Fall back to standard DOS timestamps (ZIP stores packed 32-bit time+date, not Unix time)
-    if (!mtime && (entry as any).parseDateTime) {
-      const dosTimestamp = entry.lastModTimeDate || entry.timeDateDOS || 0;
-      if (dosTimestamp) {
-        mtime = (entry as any).parseDateTime(dosTimestamp);
-      }
-    }
-
-    return { mtime, atime, ctime };
+    // The kit reads only a modification time: 0x5455 when present, otherwise the DOS fields
+    return { mtime: entry.getModifiedTime(), atime: null, ctime: null };
   }
 
   /**
@@ -1728,7 +1736,6 @@ export default class ZipkitNode extends Zipkit {
     try {
       // Check if entry is a symbolic link
       const isSymlink = (entry as any).isSymlink && (entry as any).linkTarget;
-      const S_IFLNK = 0o120000;
       const fileType = entry.extFileAttr ? ((entry.extFileAttr >>> 16) & 0o170000) : 0;
       const isSymlinkByAttr = fileType === S_IFLNK;
       
