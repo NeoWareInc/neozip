@@ -5,6 +5,7 @@ Release notes for people who install and use **`neozipkit`** from npm. For block
 ## 1.7.0 (unreleased)
 
 - **Data loss fix: stored files larger than 512 KB.** `level: 0` wrote an empty payload for any file larger than `bufferSize`, without an error. If you made archives with `level: 0` (`neozip -0`), test them and create them again from the original files.
+- **Large archives open again.** `loadZipFile` failed with "Zip entry data is too small or corrupt" when the central directory was larger than 512 KB (roughly 5,000 entries or more).
 - **NeoZip Application Note 1.0.** Headers, names, `META-INF` rules, encryption, Merkle roots, time stamps and links now follow the specification. The changelog lists the behaviour changes to check when you upgrade.
 - **Safer extraction.** Entry names that are absolute or contain `..` are refused.
 

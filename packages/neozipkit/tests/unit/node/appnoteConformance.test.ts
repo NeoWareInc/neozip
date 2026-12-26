@@ -623,6 +623,17 @@ describe('§7.1.1 origin locator', () => {
   });
 });
 
+test('loadZipFile reads a central directory larger than the buffer', async () => {
+  const members = Array.from({ length: 6000 }, (_, i) => ({
+    name: `${i}-${'n'.repeat(60)}`,
+    data: Buffer.from('x'),
+    method: 0 as const,
+  }));
+  const kit = await open(put('many.zip', buildZipBufferSync(members)));
+  expect(kit.getDirectory().map((e) => e.filename)).toEqual(members.map((m) => m.name));
+  await kit.closeFile();
+});
+
 test('the exported version constants agree', () => {
   expect(NEOZIPKIT_INFO.version).toBe(VERSION.number);
 });

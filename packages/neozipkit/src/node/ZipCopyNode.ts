@@ -17,6 +17,8 @@ import {
   measureDataDescriptor,
 } from '../core/zip64/Zip64';
 
+const COPY_BUFFER_SIZE = 1024 * 1024;
+
 /**
  * Options for copying ZIP files
  */
@@ -173,28 +175,24 @@ export class ZipCopyNode {
     }
     const totalEntrySize = localHeaderSize + entry.compressedSize + descLen;
 
-    // Read the entire entry (local header + compressed data + data descriptor if present) from source
-    const entryBuffer = Buffer.alloc(totalEntrySize);
-    const bytesRead = fs.readSync(sourceFd, entryBuffer, 0, totalEntrySize, entry.localHdrOffset);
-    
-    if (bytesRead !== totalEntrySize) {
-      throw new Error(
-        `Failed to read complete entry for ${entry.filename}: ` +
-        `expected ${totalEntrySize} bytes, got ${bytesRead}`
-      );
+    // Copy the entry (local header + compressed data + data descriptor if present) in chunks
+    const buffer = Buffer.alloc(Math.min(COPY_BUFFER_SIZE, totalEntrySize));
+    for (let done = 0; done < totalEntrySize; ) {
+      const want = Math.min(buffer.length, totalEntrySize - done);
+      const bytesRead = fs.readSync(sourceFd, buffer, 0, want, entry.localHdrOffset + done);
+      if (bytesRead === 0) {
+        throw new Error(
+          `Failed to read complete entry for ${entry.filename}: ` +
+          `expected ${totalEntrySize} bytes, got ${done}`
+        );
+      }
+      for (let written = 0; written < bytesRead; ) {
+        written += fs.writeSync(destFd, buffer, written, bytesRead - written);
+      }
+      done += bytesRead;
     }
 
-    // Write to destination
-    const bytesWritten = fs.writeSync(destFd, entryBuffer, 0, totalEntrySize);
-    
-    if (bytesWritten !== totalEntrySize) {
-      throw new Error(
-        `Failed to write complete entry for ${entry.filename}: ` +
-        `expected ${totalEntrySize} bytes, wrote ${bytesWritten}`
-      );
-    }
-
-    return bytesWritten;
+    return totalEntrySize;
   }
 
   /**

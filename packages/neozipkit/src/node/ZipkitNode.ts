@@ -274,37 +274,16 @@ export default class ZipkitNode extends Zipkit {
       // Load EOCD to get central directory info (sets zipComment internally)
       await this.loadEOCD();
 
-      // Load central directory in chunks
+      // Read the central directory whole: an entry may lie across any chunk boundary
+      const centralDir = Buffer.alloc(zipkit.centralDirSize);
+      await this.readFully(centralDir, zipkit.centralDirOffset);
+
       const entries: ZipEntry[] = [];
-      let offset = zipkit.centralDirOffset;
-      let remaining = zipkit.centralDirSize;
-      const bufferSize = this.getBufferSize();
-
-      while (remaining > 0) {
-        const currentBufferSize = Math.min(bufferSize, remaining);
-        const chunk = Buffer.alloc(currentBufferSize);
-        await this.fileHandle.read(chunk, 0, currentBufferSize, offset);
-
-        // Parse entries from chunk
-        let chunkOffset = 0;
-        while (chunkOffset < chunk.length) {
-          if (chunk.readUInt32LE(chunkOffset) !== CENTRAL_DIR.SIGNATURE) {
-            break; // End of central directory
-          }
-
-          // Parse central directory entry
-          const entry = new ZipEntry(null, null, false);
-          const entryData = chunk.subarray(chunkOffset);
-          const remainingData = entry.readZipEntry(entryData);
-
-          entries.push(entry);
-
-          // Move to next entry
-          chunkOffset += (entryData.length - remainingData.length);
-        }
-
-        offset += currentBufferSize;
-        remaining -= currentBufferSize;
+      let rest: Buffer = centralDir;
+      while (rest.length >= CENTRAL_DIR.SIZE && rest.readUInt32LE(0) === CENTRAL_DIR.SIGNATURE) {
+        const entry = new ZipEntry(null, null, false);
+        rest = entry.readZipEntry(rest);
+        entries.push(entry);
       }
 
       // Store entries in zipEntries[] array (single source of truth)
@@ -1214,39 +1193,52 @@ export default class ZipkitNode extends Zipkit {
    * @throws Error if file handle not available
    */
   async copyEntry(entry: ZipEntry): Promise<Buffer> {
-    if (!this.fileHandle) {
-      throw new Error('File handle not available');
-    }
-    
-    // Read local file header (30 bytes)
-    const localHeaderBuffer = Buffer.alloc(LOCAL_HDR.SIZE);
-    await this.fileHandle.read(localHeaderBuffer, 0, LOCAL_HDR.SIZE, entry.localHdrOffset);
-    
-    // Verify signature
-    if (localHeaderBuffer.readUInt32LE(0) !== LOCAL_HDR.SIGNATURE) {
+    const chunks: Buffer[] = [];
+    for await (const chunk of this.copyEntryChunks(entry)) chunks.push(chunk);
+    return Buffer.concat(chunks);
+  }
+
+  /**
+   * Same bytes as `copyEntry()`, one buffer at a time, for entries of any size.
+   *
+   * @param entry - Entry of the loaded file, with its original `localHdrOffset`
+   */
+  async *copyEntryChunks(entry: ZipEntry): AsyncGenerator<Buffer> {
+    const start = entry.localHdrOffset;
+    const localHeader = Buffer.alloc(LOCAL_HDR.SIZE);
+    await this.readFully(localHeader, start);
+    if (localHeader.readUInt32LE(0) !== LOCAL_HDR.SIGNATURE) {
       throw new Error(Errors.INVALID_CEN);
     }
-    
-    // Extract header information
-    const filenameLength = localHeaderBuffer.readUInt16LE(LOCAL_HDR.FNAME_LEN);
-    const extraFieldLength = localHeaderBuffer.readUInt16LE(LOCAL_HDR.EXTRA_LEN);
-    
-    // Calculate sizes (compressedSize already covers any encryption header)
-    const localHeaderSize = LOCAL_HDR.SIZE + filenameLength + extraFieldLength;
-    let totalLocalEntrySize = localHeaderSize + entry.compressedSize;
+
+    // compressedSize already covers any encryption header
+    let size =
+      LOCAL_HDR.SIZE +
+      localHeader.readUInt16LE(LOCAL_HDR.FNAME_LEN) +
+      localHeader.readUInt16LE(LOCAL_HDR.EXTRA_LEN) +
+      entry.compressedSize;
     if (entry.bitFlags & GP_FLAG.DATA_DESC) {
       const tail = Buffer.alloc(MAX_DATA_DESCRIPTOR_SIZE);
-      const tailRead = await this.fileHandle.read(
-        tail, 0, tail.length, entry.localHdrOffset + totalLocalEntrySize
-      );
-      totalLocalEntrySize += measureDataDescriptor(tail.subarray(0, tailRead), entry);
+      const tailRead = await this.getFileHandle().read(tail, 0, tail.length, start + size);
+      size += measureDataDescriptor(tail.subarray(0, tailRead), entry);
     }
-    
-    // Read the entire local entry (header + filename + extra field + compressed data + data descriptor)
-    const entryBuffer = Buffer.alloc(totalLocalEntrySize);
-    await this.fileHandle.read(entryBuffer, 0, totalLocalEntrySize, entry.localHdrOffset);
-    
-    return entryBuffer;
+
+    for (let done = 0; done < size; ) {
+      const chunk = Buffer.alloc(Math.min(this.getBufferSize(), size - done));
+      await this.readFully(chunk, start + done);
+      done += chunk.length;
+      yield chunk;
+    }
+  }
+
+  /** Fill `buffer` from the loaded file, or throw when the file ends first. */
+  private async readFully(buffer: Buffer, position: number): Promise<void> {
+    const handle = this.getFileHandle();
+    for (let done = 0; done < buffer.length; ) {
+      const read = await handle.read(buffer, done, buffer.length - done, position + done);
+      if (read === 0) throw new Error(`Unexpected end of file at offset ${position + done}`);
+      done += read;
+    }
   }
 
   // ============================================================================
