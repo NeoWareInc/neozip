@@ -1,6 +1,6 @@
 {
   "name": "neozip-prune",
-  "version": "1.0.1",
+  "version": "2.0.0",
   "description": "NeoZip archives that store parts shared across Office documents and PDFs once and rebuild the originals byte-for-byte (zlib-exact + preflate solid pack)",
   "author": "NeoWare Inc.",
   "license": "MIT",
@@ -106,8 +106,8 @@
     "pako": "2.2.0"
   },
   "peerDependencies": {
-    "neozipkit": "^1.6.4",
-    "neozip-blockchain": "^1.6.4"
+    "neozipkit": "^1.7.0",
+    "neozip-blockchain": "^2.0.0"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.5",

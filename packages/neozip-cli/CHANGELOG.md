@@ -1,5 +1,35 @@
 # Changelog
 
+## 2.0.1
+
+### Patch Changes
+
+- 4587ea8: Match NeoZip Application Note 1.0.
+
+  - `neozip -b` writes `META-INF/TOKEN.NZIP` instead of the old name `NZIP.TOKEN`, with an ISO 8601 `mintedAt`, the owner, the block number and the creation time.
+  - `neounzip` can verify the token or timestamp of a pruned archive.
+  - Upgraded timestamps record `confirmedAt`.
+  - `neounzip` and `neolist` name the encryption of an entry: `NeoEncrypt AES-256`, `WinZip AES-256` or `PKZIP`. NeoEncrypt entries were shown as `PKZIP`.
+
+- 6298f40: Fix data loss when changing archives.
+
+  - `neozip -0` stores files larger than 512 KB instead of writing them empty (fixed in neozipkit).
+  - `neozip -d` leaves a valid archive. It copies the remaining entries as they are, encrypted ones included, and keeps the archive comment. Before, no remaining file could be extracted.
+  - `neozip -u` and `-f` keep the entries they do not update, skip files that are not newer, and `-f` no longer adds files.
+  - `neozip -m` deletes only files that were written to the archive, not files that `-x`, `-u` or `-f` skipped.
+  - `-u`, `-f` and `-d` stop with an error when the archive cannot be read or is pruned, instead of replacing it.
+  - Timestamps and tokens are removed when the content changes, because they no longer match it.
+
+- Updated dependencies [4587ea8]
+- Updated dependencies [433e709]
+- Updated dependencies [dfb21a3]
+- Updated dependencies [6bc4921]
+  - neozip-blockchain@2.0.0
+  - neozip-prune@2.0.0
+  - neozip-wiki@1.0.0
+  - neozipkit@1.7.0
+  - neozip-connect-core@0.1.1
+
 ## 2.0.0
 
 ### Major Changes
