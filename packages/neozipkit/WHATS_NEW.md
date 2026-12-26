@@ -2,6 +2,12 @@
 
 Release notes for people who install and use **`neozipkit`** from npm. For blockchain timestamping and NFTs, see the sibling package [`neozip-blockchain`](https://www.npmjs.com/package/neozip-blockchain).
 
+## 1.7.0 (unreleased)
+
+- **Data loss fix: stored files larger than 512 KB.** `level: 0` wrote an empty payload for any file larger than `bufferSize`, without an error. If you made archives with `level: 0` (`neozip -0`), test them and create them again from the original files.
+- **NeoZip Application Note 1.0.** Headers, names, `META-INF` rules, encryption, Merkle roots, time stamps and links now follow the specification. The changelog lists the behaviour changes to check when you upgrade.
+- **Safer extraction.** Entry names that are absolute or contain `..` are refused.
+
 ## 1.6.4 (2026-12-23)
 
 **Release train:** locked with sibling **`neozip-blockchain@1.6.4`**.
@@ -275,7 +281,7 @@ Zstd (ZIP method **93**) now uses **Node.js built-in `zlib` streaming**. The pre
 - Use Zstd only on **Node.js ≥ 22.15** or **≥ 23.8**.
 - Archives are compatible with other tools that support ZIP method 93 / libzstd.
 - Large files stay memory-efficient (chunked streaming, default buffer ~512 KiB).
-- **Browsers do not support Zstd.** Use Deflate (or Stored) in the browser, or create/extract Zstd archives in Node.
+- **Browsers do not support Zstd** in this release (later releases read it, see [ZSTD_USAGE.md](docs/ZSTD_USAGE.md)). Use Deflate (or Stored) in the browser, or create/extract Zstd archives in Node.
 
 ```ts
 import { ZipkitNode } from 'neozipkit/node';

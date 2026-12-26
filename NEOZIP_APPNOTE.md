@@ -1755,10 +1755,10 @@ writers **SHOULD** default to Zstandard (93) for content entries; libraries
 **MAY** default to Deflate for interop. Compression level is not recorded on
 the wire.
 
-*Informative:* `neozip-cli`, `neozip-prune`, and the `neozipkit` buffer/file
-writers default to Zstandard; the CLI maps its levels 1–9 onto Zstandard levels
-(default 6 → Zstandard 12). The older `neozipkit` streaming compressor defaults
-to Deflate and switches Zstandard entries smaller than 100 bytes to Store.
+*Informative:* `neozip-cli`, `neozip-prune`, and `buildZipBuffer` in `neozipkit`
+default to Zstandard; the CLI maps its levels 1–9 onto Zstandard levels
+(default 6 → Zstandard 12). The `neozipkit` streaming writers default to Deflate
+and store entries smaller than 100 bytes when Zstandard is requested.
 
 **Other PKWARE methods** (1–7, 9, 10, 12, 14, 18, 19, …) are not written by
 NeoZip writers. NeoZip readers that do not implement one **MUST** report an
