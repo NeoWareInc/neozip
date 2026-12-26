@@ -7,7 +7,7 @@
 
 ## Release notice
 
-**Current version: v1.99.0.** See [CHANGELOG.md](CHANGELOG.md) for details.
+**Current version: v2.0.0.** See [CHANGELOG.md](CHANGELOG.md) for details.
 
 - **Dual-era MCP:** Hosts that still send `initialize` (Claude Code, Cursor) keep working. Hosts that speak MCP 2026-07-28 get the stateless path automatically. One stdio process serves both.
 - **Token Service:** Default remains hosted **testnet** (Base Sepolia). Production (Base Mainnet + Stripe membership) and local (`localhost:14789`) are first-class `neozip-connect` wizard choices.
@@ -252,7 +252,7 @@ which neozip-mcp
 
 **`No matching version found`:**
 
-- Install with `@latest` or `@1.99.0` (1.99.0 is published as `latest`).
+- Install with `@latest` or `@2.0.0` (2.0.0 is published as `latest`).
 
 ## Documentation
 

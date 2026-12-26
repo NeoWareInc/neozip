@@ -1,6 +1,6 @@
 # NeoZip CLI Documentation
 
-> NeoZip CLI **1.99.0** (2.0 command surface): prefer `neozip extract` / `neozip list`. Deprecated wrappers: `neounzip` / `neolist`. OpenTimestamps create removed — use `-ts`. Commands include `neozip prune` (neozip-prune 1.0), `neozip wiki`.
+> NeoZip CLI **2.0.0** (2.0 command surface): prefer `neozip extract` / `neozip list`. Deprecated wrappers: `neounzip` / `neolist`. OpenTimestamps create removed — use `-ts`. Commands include `neozip prune` (neozip-prune 1.0), `neozip wiki`.
 
 ## 📚 Documentation Index
 
@@ -223,6 +223,6 @@ For issues or questions:
 
 ---
 
-**Version**: 1.99.0  
+**Version**: 2.0.0  
 **Status**: Release (2.0 command surface; includes `prune`, `benchmark`, and `wiki`)  
-**Last Updated**: 2026-11-22
+**Last Updated**: 2026-12-26

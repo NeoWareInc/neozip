@@ -2,7 +2,7 @@
 name: neozip-connect
 description: "Set up the NeoZip Token Service account and wallet via neozip connect, required before blockchain tokenization/timestamping operations."
 metadata:
-  version: 1.99.0
+  version: 2.0.0
   openclaw:
     category: "productivity"
     requires:

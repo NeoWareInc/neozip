@@ -11,7 +11,7 @@ import { registerResources } from "./register/resources.js";
 export function createServer(config: NeoZipMcpConfig): FastMCP {
   const server = new FastMCP({
     name: "NeoZip MCP Server",
-    version: "1.99.0",
+    version: "2.0.0",
   });
 
   const sandbox = new PathSandbox(config.sandboxPaths);

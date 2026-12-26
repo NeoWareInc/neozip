@@ -1,6 +1,6 @@
 {
   "name": "neozip-connect-core",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Shared NeoZip Connect account, connection store, and Token Service onboarding for neozip-cli and neozip-mcp",
   "license": "MIT",
   "author": "NeoWare",

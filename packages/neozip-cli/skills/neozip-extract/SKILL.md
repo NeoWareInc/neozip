@@ -2,7 +2,7 @@
 name: neozip-extract
 description: "Extract, test, and verify ZIP archives with neozip extract: target directory, overwrite policy, entry filters, password, and zip-slip-safe extraction."
 metadata:
-  version: 1.99.0
+  version: 2.0.0
   openclaw:
     category: "productivity"
     requires:

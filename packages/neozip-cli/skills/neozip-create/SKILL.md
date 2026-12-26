@@ -2,7 +2,7 @@
 name: neozip-create
 description: "Create or update ZIP archives with NeoZip: compression levels, AES/PKZIP encryption, include/exclude, and optional blockchain / Token Service tokenization."
 metadata:
-  version: 1.99.0
+  version: 2.0.0
   openclaw:
     category: "productivity"
     requires:
