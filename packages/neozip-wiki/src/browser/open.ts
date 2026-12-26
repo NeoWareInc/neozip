@@ -2,7 +2,8 @@
 import { ZipReaderBrowser } from "neozipkit/browser";
 import { BUNDLE_PATHS, zipMethodDisplayName } from "../core/constants.js";
 import { decodeUtf8, entryHasOrigin, type OriginApiFields } from "../core/entry.js";
-import { pickOriginApiFields } from "../query/origin.js";
+import { findManifestEntry, isConceptPath, isMetaPath, layoutFromManifest } from "../core/layout.js";
+import { pickOriginApiFields, primaryPathFromParsed } from "../query/origin.js";
 import { browserZipSource, type BrowserEntry, type BrowserZipSource } from "./source.js";
 
 export type PackagePrimary = {
@@ -12,7 +13,8 @@ export type PackagePrimary = {
 };
 
 export type PackageOrigin = {
-  parsedPath: string;
+  /** Parse member of the document. Absent when the package stores no parse for it. */
+  parsedPath?: string;
   primaryPath: string | null;
 } & OriginApiFields;
 
@@ -124,7 +126,7 @@ export async function openPackage(
   const source = browserZipSource(reader);
   const files = source.entries().filter((e) => !e.name.endsWith("/"));
 
-  const man = files.find((e) => e.name === BUNDLE_PATHS.manifest);
+  const man = findManifestEntry(files);
   if (!man) throw new Error(`Missing ${BUNDLE_PATHS.manifest} — not a ZipWiki package`);
   let manifest: Record<string, unknown>;
   try {
@@ -141,35 +143,24 @@ export async function openPackage(
     (p): p is PackagePrimary => Boolean(p) && typeof p === "object",
   );
 
+  const layout = layoutFromManifest(manifest);
+  const { aiRoot, parsedDir, rootPrefix } = layout;
   const okfConcepts = files
-    .filter(
-      (e) =>
-        e.name.startsWith(BUNDLE_PATHS.okfRoot) &&
-        e.name.endsWith(".md") &&
-        e.name !== BUNDLE_PATHS.okfIndex &&
-        !e.name.endsWith("/index.md") &&
-        !e.name.endsWith("/log.md"),
-    )
+    .filter((e) => isConceptPath(e.name, layout))
     .map((e) => e.name)
     .sort();
   const parsed = files
-    .filter((e) => e.name.startsWith(BUNDLE_PATHS.parsed))
+    .filter((e) => e.name.startsWith(layout.parsed))
     .map((e) => e.name)
     .sort();
 
-  const aiRoot = typeof ai?.root === "string" ? ai.root : BUNDLE_PATHS.aiRoot;
-  const parsePrefix = `${aiRoot.replace(/\/+$/, "")}/parsed/`;
-  const rootPrefix = `${aiRoot.replace(/\/+$/, "")}/`;
   const origins: PackageOrigin[] = files.filter(entryHasOrigin).map((e) => {
-    const fromParse =
-      e.name.startsWith(parsePrefix) && e.name.endsWith(".md")
-        ? e.name.slice(parsePrefix.length, -".md".length)
-        : null;
+    const fromParse = primaryPathFromParsed(e.name, aiRoot, parsedDir);
     // A primary with no parse (e.g. a text primary) carries 0x014F itself.
     const onPrimary =
-      !fromParse && !e.name.startsWith(rootPrefix) && !e.name.startsWith(BUNDLE_PATHS.metaInf);
+      !fromParse && !e.name.startsWith(rootPrefix) && !isMetaPath(e.name);
     return {
-      parsedPath: e.name,
+      ...(fromParse ? { parsedPath: e.name } : {}),
       primaryPath: fromParse ?? (onPrimary ? e.name : null),
       ...pickOriginApiFields(e),
     };
@@ -198,8 +189,8 @@ export async function openPackage(
     primaries: primariesEnriched,
     okf: {
       present: Boolean(okfMeta?.present) || okfConcepts.length > 0,
-      root: typeof okfMeta?.root === "string" ? okfMeta.root : BUNDLE_PATHS.okfRoot,
-      index: typeof okfMeta?.index === "string" ? okfMeta.index : BUNDLE_PATHS.okfIndex,
+      root: layout.okfRoot,
+      index: layout.okfIndex,
       version: okfMeta?.version ?? null,
       concepts: okfConcepts,
     },

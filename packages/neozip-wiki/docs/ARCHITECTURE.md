@@ -57,7 +57,7 @@ The library stores known text files as-is, classifies documents and writes OKF c
 
 1. Walk the inputs; skip dot files, the notice file and origin list files.
 2. Store files of a known text type as text primaries, with no parse. Send other files to `plugins.parser` when the caller supplies one. The CLI passes `liteParseAdapter()` for PDFs when LiteParse is installed. Files no parser accepts, and files whose parse fails, are plain primaries: stored, with no extract and no OKF card.
-3. Build one OKF card per document from the rules profile (`auto`, `book`, `legislation`, `invoice`, `generic`), or from the OKF plug-in.
+3. Build one OKF card per document from the rules profile (`auto`, `book`, `legislation`, `invoice`, `earnings`; `generic` is the default card), or from the OKF plug-in.
 4. Sync `wiki/okf/index.md` and topic pages; fail on any card source that points outside the package.
 5. Build the digest; resolve origins (`--origins`, templates, `file:` URIs) into Extra Field `0x014F`.
 6. Write the ZIP with NeoZipKit (`writeNzipCollectionBundle`), manifest first.

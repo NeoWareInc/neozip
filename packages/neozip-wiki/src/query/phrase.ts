@@ -1,7 +1,8 @@
 /** Exact phrase scan and paged follow reads over stored text. */
-import { BUNDLE_PATHS } from "../core/constants.js";
 import type { WikiEntry } from "../core/entry.js";
+import type { PackageLayout } from "../core/layout.js";
 import type { ReadStep } from "./drive.js";
+import { layoutSteps } from "./layout.js";
 import { NO_EXTRACT_REASON, TEXT_PRIMARY_SCAN_BYTES, queryReadKind } from "./read-kind.js";
 import {
   PHRASE_HITS,
@@ -19,9 +20,9 @@ export type PhraseHit = {
   offset: number;
 };
 
-function phraseKind(path: string): PhraseHit["kind"] {
-  if (path.startsWith("wiki/okf/")) return "okf";
-  if (path.startsWith(BUNDLE_PATHS.parsed)) return "parsed";
+function phraseKind(path: string, layout: PackageLayout): PhraseHit["kind"] {
+  if (path.startsWith(layout.okfRoot)) return "okf";
+  if (path.startsWith(layout.parsed)) return "parsed";
   return "original";
 }
 
@@ -32,11 +33,12 @@ function phraseKind(path: string): PhraseHit["kind"] {
 export function* phraseSteps(entries: readonly WikiEntry[], phrase: string): ReadStep<PhraseHit[]> {
   const needle = phrase.trim().replace(/\s+/g, " ");
   if (needle.length < 2) return [];
+  const layout = yield* layoutSteps(entries);
   const hits: PhraseHit[] = [];
   for (const entry of entries) {
     if (hits.length >= PHRASE_HITS) break;
     const name = entry.name.replace(/\\/g, "/");
-    if (queryReadKind(name) !== "text") continue;
+    if (queryReadKind(name, layout) !== "text") continue;
     if (entry.uncompressedSize > TEXT_PRIMARY_SCAN_BYTES) continue;
     const text = yield { path: entry.name };
     if (!text) continue;
@@ -44,7 +46,7 @@ export function* phraseSteps(entries: readonly WikiEntry[], phrase: string): Rea
     if (at < 0) continue;
     hits.push({
       path: name,
-      kind: phraseKind(name),
+      kind: phraseKind(name, layout),
       offset: at,
       text: phraseWindow(text, at, needle.length),
     });
@@ -72,7 +74,7 @@ export function* followSteps(
   maxChars?: number,
 ): ReadStep<FollowWindow | { error: string }> {
   const name = requestPath.trim().replace(/\\/g, "/").replace(/^\/+/, "");
-  const kind = queryReadKind(name);
+  const kind = queryReadKind(name, yield* layoutSteps(entries));
   if (kind === "binary") return { error: NO_EXTRACT_REASON };
   if (kind !== "text") return { error: "That path cannot be read from this package." };
   if (!entries.some((entry) => entry.name === name)) return { error: `Not in this package: ${name}` };

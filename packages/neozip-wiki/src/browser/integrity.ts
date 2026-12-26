@@ -1,7 +1,7 @@
 /** Archive test in the browser: inflate every file and check its digests. */
 import { crc32 } from "neozipkit/browser";
-import { BUNDLE_PATHS } from "../core/constants.js";
 import { decodeUtf8 } from "../core/entry.js";
+import { findManifestEntry } from "../core/layout.js";
 import { browserZipSource, type PackageLike } from "./source.js";
 
 export type IntegrityLine = {
@@ -28,9 +28,10 @@ async function sha256Hex(data: Uint8Array): Promise<string> {
 async function manifestSha256ByPath(pkg: PackageLike): Promise<Map<string, string>> {
   const source = browserZipSource(pkg);
   const found = new Map<string, string>();
-  if (!source.entries().some((e) => e.name === BUNDLE_PATHS.manifest)) return found;
+  const manifest = findManifestEntry(source.entries());
+  if (!manifest) return found;
   try {
-    const parsed = JSON.parse(decodeUtf8(await source.readBytes(BUNDLE_PATHS.manifest))) as {
+    const parsed = JSON.parse(decodeUtf8(await source.readBytes(manifest.name))) as {
       content?: Array<{ path?: string; sha256?: string }>;
     };
     for (const item of parsed.content ?? []) {

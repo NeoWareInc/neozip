@@ -7,7 +7,7 @@ import {
 } from "./rules/load.js";
 
 /** Built-in data types. Additional types are files in `rules/types/`. */
-export const OKF_PROFILES = ["book", "legislation", "invoice", "generic"] as const;
+export const OKF_PROFILES = ["book", "legislation", "invoice", "earnings", "generic"] as const;
 
 export type OkfProfile = string;
 

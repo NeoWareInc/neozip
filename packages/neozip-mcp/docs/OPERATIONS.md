@@ -617,7 +617,7 @@ With `fetch: true`, downloads the original (HTTP(S) or `file:`) and verifies CRC
 
 ### `wiki_verify`
 
-Check every entry (SHA-256 when present, otherwise CRC-32) and flag paths that do not belong in a ZipWiki package. Returns `ok`, `checked`, `failed`, per-entry results, and `forbidden` paths.
+Check every entry (SHA-256 when present, otherwise CRC-32) and flag paths that do not belong in a ZipWiki package. Returns `ok`, `checked`, `failed`, per-entry results, `forbidden` paths, and two structural errors that also make `ok` false: `orphans` (a parse or asset whose document is missing) and `mixedRoots` (a second AI root).
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|

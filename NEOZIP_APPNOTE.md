@@ -1283,7 +1283,8 @@ Rules:
    verify the fetched payload against every recorded `crc32`, `sha256`, and
    `size` before treating the payload as verified or writing it to a caller
    destination; if neither `crc32`, `sha256`, nor `size` was recorded, the
-   fetched bytes **MUST** be reported as unverified (`verified: false`).
+   fetched bytes **MUST** be reported as unverified (`verified: false`). A tool
+   **MAY** still write unverified bytes to a destination the caller named.
    `mtime` is advisory.
 6. **Distinct from `0x4f4c`:** Extra Field `0x014F` is distinct from
    PKWARE/Xceed `0x4f4c` (“original location”); readers **MUST** ignore unknown

@@ -3,11 +3,12 @@
  * bodies, cited passages, gaps, and deep windows around rare query terms.
  * Portals send this to a model; the CLI can print it.
  */
-import { BUNDLE_PATHS } from "../core/constants.js";
 import type { WikiEntry } from "../core/entry.js";
+import type { PackageLayout } from "../core/layout.js";
 import type { QuerySkipped, ReadStep } from "./drive.js";
 import { evidenceSteps } from "./evidence.js";
 import type { CatalogReadHints } from "./hints.js";
+import { layoutSteps } from "./layout.js";
 import { TEXT_PRIMARY_SCAN_BYTES, queryReadKind } from "./read-kind.js";
 import {
   documentTextEntries,
@@ -86,10 +87,11 @@ export function* contextSteps(
     return { query: "", hits: [], excerpts: [], passages: [], gaps: [], skipped };
   }
   const tokens = tokenizeSearchQuery(trimmed);
+  const layout = yield* layoutSteps(files);
 
   let ranked: SearchHit[];
   try {
-    ranked = yield* searchSteps(files, trimmed, { limit: HIT_LIMIT, withDocuments: true });
+    ranked = yield* searchSteps(files, trimmed, { limit: HIT_LIMIT, withDocuments: true, layout });
   } catch {
     ranked = [];
   }
@@ -111,7 +113,7 @@ export function* contextSteps(
     });
   }
 
-  const evidence = yield* evidenceSteps(files, ranked, trimmed);
+  const evidence = yield* evidenceSteps(files, ranked, trimmed, layout);
   const passages: QueryPassage[] = evidence.hits.flatMap((hit) => hit.passages ?? []);
   const gaps: QueryGap[] = evidence.hits.flatMap((hit) => hit.gaps ?? []);
   let passageBudget = 3 - passages.length;
@@ -123,7 +125,7 @@ export function* contextSteps(
     const targets =
       evidence.citedParsePaths.length > 0
         ? evidence.citedParsePaths
-        : documentTextEntries(files)
+        : documentTextEntries(files, layout)
             .slice(0, 8)
             .map((entry) => entry.name);
     for (const path of targets) {
@@ -144,7 +146,7 @@ export function* contextSteps(
     }
   }
 
-  const seeded = yield* seedDeepPassages(files, tokens, passages);
+  const seeded = yield* seedDeepPassages(files, tokens, passages, layout);
   if (seeded.length > 0) passages.unshift(...seeded);
 
   return {
@@ -174,6 +176,7 @@ function* seedDeepPassages(
   entries: readonly WikiEntry[],
   tokens: string[],
   already: QueryPassage[],
+  layout: PackageLayout,
 ): ReadStep<QueryPassage[]> {
   const focus = [
     ...tokens.filter((token) => SECTION_HINT.test(token)),
@@ -185,7 +188,7 @@ function* seedDeepPassages(
   const seeded: QueryPassage[] = [];
   const covered = new Set(already.map((passage) => `${passage.path}:${passage.text.slice(0, 48)}`));
   const rank = (name: string) =>
-    name.startsWith(BUNDLE_PATHS.parsed) ? 0 : name.startsWith(BUNDLE_PATHS.okfRoot) ? 2 : 1;
+    name.startsWith(layout.parsed) ? 0 : name.startsWith(layout.okfRoot) ? 2 : 1;
   const ordered = [...entries].sort((a, b) => rank(a.name) - rank(b.name));
 
   for (const token of uniqueFocus) {
@@ -193,7 +196,7 @@ function* seedDeepPassages(
     for (const entry of ordered) {
       if (seeded.length >= 3) break;
       const name = entry.name.replace(/\\/g, "/");
-      if (queryReadKind(name) !== "text") continue;
+      if (queryReadKind(name, layout) !== "text") continue;
       if (entry.uncompressedSize > TEXT_PRIMARY_SCAN_BYTES) continue;
       const markdown = yield { path: entry.name };
       if (!markdown) continue;

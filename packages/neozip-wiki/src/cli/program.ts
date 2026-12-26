@@ -66,7 +66,7 @@ export function buildProgram(options: BuildProgramOptions = {}): Command {
     .option("--title <title>", "Package title")
     .option("--no-parser", "Do not parse PDFs even when LiteParse is installed")
     .option("--no-okf", "Skip OKF concept cards")
-    .option("--okf-profile <profile>", "auto, book, legislation, invoice, or generic")
+    .option("--okf-profile <profile>", "auto, book, legislation, invoice, or earnings")
     .option("--keep-originals", "Store PDF / Office / image originals even when parsed")
     .option("--junk-paths", "Store files under their basenames")
     .option("--compression <alg>", "zstd, deflate, or store")

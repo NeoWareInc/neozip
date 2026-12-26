@@ -8,6 +8,7 @@ import {
   crc32 as kitCrc32,
   getExtraField,
 } from "neozipkit/node";
+import { findManifestEntry } from "../core/layout.js";
 import {
   findZipEntry,
   listZipEntriesFromBuffer,
@@ -171,7 +172,7 @@ export function manifestSha256FromEntries(
   entryName: string,
   readManifest: () => Buffer,
 ): string | null {
-  const man = entries.find((e) => e.name === "META-INF/manifest.json");
+  const man = findManifestEntry(entries);
   if (!man) return null;
   try {
     const raw = readManifest().toString("utf8");
@@ -193,7 +194,7 @@ export function manifestSha256ForPath(
   entryName: string,
 ): string | null {
   return manifestSha256FromEntries(entries, entryName, () => {
-    const man = entries.find((e) => e.name === "META-INF/manifest.json");
+    const man = findManifestEntry(entries);
     if (!man) return Buffer.alloc(0);
     return readZipEntryPayload(zipBuf, man);
   });
@@ -238,7 +239,7 @@ export function readZipEntryVerifiedFromHandle(
   const expectedSha256Hex = parseSha256FromExtra(extra)
     ? null
     : manifestSha256FromEntries(handle.entries, entryName, () => {
-        const man = handle.entries.find((e) => e.name === "META-INF/manifest.json");
+        const man = findManifestEntry(handle.entries);
         if (!man) return Buffer.alloc(0);
         return readInflatedWithExtraFromHandle(handle, man).data;
       });

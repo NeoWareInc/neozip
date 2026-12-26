@@ -32,6 +32,7 @@ import {
   isForbiddenPackagePath,
   isOmittableDocumentSource,
 } from "../core/constants.js";
+import { AI_ROOTS } from "../core/layout.js";
 import { type ZipCompressionAlg } from "./compress.js";
 import { buildZipWithKit, type WriteZipOptions } from "./neozipkit-writer.js";
 import {
@@ -50,7 +51,8 @@ export const DEFAULT_OKF_VERSION = "0.2" as const;
 
 const MANIFEST_ENTRY = "META-INF/manifest.json";
 
-export type AiRootName = "wiki" | "codex" | "ai" | "context";
+/** AI roots a writer may use. `wiki` is required for the `"zipwiki"` profile (§1.2). */
+export type AiRootName = (typeof AI_ROOTS)[number];
 
 export type EntryClass = "meta" | "ai" | "primary";
 
@@ -211,7 +213,7 @@ export type BundleWriteInput = {
   structuredMarkdown?: string;
   /** Optional one-line digest for `ai.digest`. */
   digest?: string;
-  /** AI root directory name (default `codex`). */
+  /** AI root directory name (default `wiki`). */
   aiRoot?: AiRootName | string;
   parserEngine?: string;
   /** Optional OKF bundle files under `{ai.root}/okf/`. */
@@ -492,8 +494,8 @@ function okfManifestBlock(
 export { isOmittableDocumentSource };
 
 /**
- * Verify parse pairing (APPNOTE §3.2). Returns orphan parse paths that lack a
- * primary. Pass `allowedMissingPrimaries` when originals were intentionally
+ * Verify pairing (APPNOTE §3.2). Returns parse entries (`{P}.md`) and asset
+ * entries (`{P}.assets/…`) whose primary `P` is missing. Pass `allowedMissingPrimaries` when originals were intentionally
  * omitted (parse-only document packages).
  */
 export function findOrphanParses(
@@ -508,11 +510,15 @@ export function findOrphanParses(
   const orphans: string[] = [];
 
   for (const name of names) {
-    if (!name.startsWith(prefix) || !name.endsWith(".md")) continue;
-    if (name.includes(".assets/")) continue;
-    const primary = name.slice(prefix.length, -".md".length);
-    if (names.has(primary)) continue;
-    if (allowedMissingPrimaries?.has(primary)) continue;
+    if (!name.startsWith(prefix) || name.endsWith("/")) continue;
+    const rest = name.slice(prefix.length);
+    // A document path may itself contain `.assets/`, so try every owner.
+    const owners = rest.endsWith(".md") ? [rest.slice(0, -".md".length)] : [];
+    for (let at = rest.indexOf(".assets/"); at >= 0; at = rest.indexOf(".assets/", at + 1)) {
+      if (at > 0) owners.push(rest.slice(0, at));
+    }
+    if (owners.length === 0) continue;
+    if (owners.some((p) => names.has(p) || allowedMissingPrimaries?.has(p))) continue;
     orphans.push(name);
   }
   return orphans;
@@ -574,7 +580,7 @@ function buildAiParser(
 export type BuildNeoZipManifestInput = {
   createdAt?: string;
   profiles?: string[];
-  /** AI root directory name (default `codex`). */
+  /** AI root directory name (default `wiki`). */
   aiRoot?: AiRootName | string;
   /** Package-level one-line summary. */
   digest?: string;
@@ -635,10 +641,12 @@ export function buildNeoZipManifest(
     delete parserRecord.credential;
   }
 
+  const claimed = input.profiles ?? ["zipwiki"];
+  assertWritableAiRoot(aiRoot, claimed);
   const envelope = createManifest({
     specVersion: PACKAGE_SPEC_VERSION,
     createdAt: input.createdAt ?? new Date().toISOString(),
-    profiles: input.profiles ?? ["zipwiki"],
+    profiles: claimed,
   });
   return {
     format: "neozip",
@@ -680,6 +688,19 @@ function okfProfilesUsed(primaries: NeoZipAiPrimary[]): string[] | undefined {
   return found.size > 0 ? [...found] : undefined;
 }
 
+/**
+ * AI root for a new package. This writer claims the `"zipwiki"` profile, which
+ * requires `wiki/` (§1.2).
+ */
+function assertWritableAiRoot(aiRoot: string, profiles: readonly string[]): void {
+  const allowed: readonly string[] = profiles.includes("zipwiki") ? ["wiki"] : AI_ROOTS;
+  if (!allowed.includes(aiRoot)) {
+    throw new Error(
+      `AI root "${aiRoot}" is not allowed here: use ${allowed.map((r) => `"${r}"`).join(", ")}`,
+    );
+  }
+}
+
 /** Lift a uniform parser onto `ai.parser`. Mixed engines stay on each primary. */
 export function normalizeParserRecords(
   primaries: NeoZipAiPrimary[],
@@ -690,7 +711,8 @@ export function normalizeParserRecords(
   if (engines.size > 1) {
     return { engine: "mixed" };
   }
-  if (uses.length < primaries.length) return undefined;
+  const parsedCount = primaries.filter((primary) => primary.hasParsed).length;
+  if (uses.length < parsedCount) return undefined;
   const engine = uses[0]!.parser!.engine;
   const tiers = new Set(
     uses.map((primary) => primary.parser?.tier).filter((tier) => tier),
@@ -1008,17 +1030,23 @@ export function writeZipBuffer(
 }
 
 /**
- * Register the ZipWiki `ai` manifest block with the kit validator registry.
- * Soft validation: `ai` must be an object; `ai.root` a string when present.
+ * Register the ZipWiki `ai` manifest block with the kit validator registry:
+ * `ai` must be an object, and `ai.root` one of the registered roots (§4.3).
+ * The retired pre-0.2 root `codex` is reported here; readers still open it.
  */
 registerManifestBlock("ai", {
   validate(value) {
     if (typeof value !== "object" || value === null || Array.isArray(value)) {
       return ["ai must be an object"];
     }
-    const root = (value as { root?: unknown }).root;
-    if (root !== undefined && typeof root !== "string") {
-      return ["ai.root must be a string"];
+    const { root, parsedDir } = value as { root?: unknown; parsedDir?: unknown };
+    const errors: string[] = [];
+    if (root !== undefined && !(AI_ROOTS as readonly unknown[]).includes(root)) {
+      errors.push(`ai.root must be one of ${AI_ROOTS.map((r) => `"${r}"`).join(", ")}`);
     }
+    if (parsedDir !== undefined && typeof parsedDir !== "string") {
+      errors.push("ai.parsedDir must be a string");
+    }
+    return errors;
   },
 });
