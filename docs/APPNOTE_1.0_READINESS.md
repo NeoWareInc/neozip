@@ -8,10 +8,11 @@ relative to `packages/<package>/` unless stated otherwise.
 
 Delete this file when 1.0.0 is released.
 
-## Open items
+## Core container, manifest and integrity
 
-None. Every item found in the review was fixed in code, or settled by a change to
-the Application Note. The changesets in `.changeset/` describe the fixes.
+No open items here or in the other areas (ZipWiki, part pruning, blockchain and
+encryption). Every item found in the review was fixed in code, or settled by a
+change to the Application Note. The changesets in `.changeset/` describe the fixes.
 
 ## Settled without a code fix
 
