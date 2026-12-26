@@ -2,7 +2,7 @@
 name: neozip-list
 description: "List ZIP archive contents as JSON with neozip list: file metadata, sizes, compression method, encryption flags, and tokenization status."
 metadata:
-  version: 1.99.0
+  version: 2.0.0
   openclaw:
     category: "productivity"
     requires:

@@ -2,7 +2,7 @@
 name: neozip-legacy
 description: "Produce InfoZip/PKZIP-compatible archives with neozip --legacy so stock unzip and other standard tools can read them."
 metadata:
-  version: 1.99.0
+  version: 2.0.0
   openclaw:
     category: "productivity"
     requires:

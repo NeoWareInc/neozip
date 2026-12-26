@@ -2,7 +2,7 @@
 name: neozip-prune
 description: "Build NeoZip archives that store parts shared across Office documents, PDFs, and ZIP containers once with neozip prune, and restore every original byte-for-byte (neozip-prune 1.0 solid pack)."
 metadata:
-  version: 1.99.0
+  version: 2.0.0
   openclaw:
     category: "productivity"
     requires:

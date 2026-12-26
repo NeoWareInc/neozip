@@ -13,13 +13,13 @@ This repository is a pnpm monorepo. Each package versions and publishes independ
 
 | Package | Version | What it is |
 | --- | --- | --- |
-| [`neozipkit`](packages/neozipkit) | 1.6.3 | ZIP creation, compression (Deflate, Zstandard, Store), Zip64, encryption (ZIP legacy, NeoEncrypt AES-256, WinZip AES) and Merkle hashing for Node.js and the browser. The foundation for everything else. |
-| [`neozip-blockchain`](packages/neozip-blockchain) | 1.6.3 | Companion to `neozipkit`: Token Service timestamping, NFT minting and verification, wallet management and recipient-based encryption. |
-| [`neozip-prune`](packages/neozip-prune) | 1.0.0 | Archives that store parts shared across Office documents and PDFs once, and rebuild every original byte for byte. |
-| [`neozip-wiki`](packages/neozip-wiki) | 0.1.0 | Create, search, read and verify `.zipwiki` knowledge packages (a ZIP holding documents, parsed markdown and Open Knowledge Format cards). |
+| [`neozipkit`](packages/neozipkit) | 1.6.4 | ZIP creation, compression (Deflate, Zstandard, Store), Zip64, encryption (ZIP legacy, NeoEncrypt AES-256, WinZip AES) and Merkle hashing for Node.js and the browser. The foundation for everything else. |
+| [`neozip-blockchain`](packages/neozip-blockchain) | 1.6.4 | Companion to `neozipkit`: Token Service timestamping, NFT minting and verification, wallet management and recipient-based encryption. |
+| [`neozip-prune`](packages/neozip-prune) | 1.0.1 | Archives that store parts shared across Office documents and PDFs once, and rebuild every original byte for byte. |
+| [`neozip-wiki`](packages/neozip-wiki) | 0.1.1 | Create, search, read and verify `.zipwiki` knowledge packages (a ZIP holding documents, parsed markdown and Open Knowledge Format cards). |
 | [`neozip-connect-core`](packages/neozip-connect-core) | 0.1.0 | Shared NeoZip Connect account, connection store and Token Service onboarding used by the CLI and the MCP server. |
-| [`neozip-cli`](packages/neozip-cli) | 1.99.0 | The `neozip` command (plus the deprecated `neounzip` and `neolist` wrappers): create, extract, list, test, prune, benchmark, wiki and blockchain operations. |
-| [`neozip-mcp`](packages/neozip-mcp) | 1.99.0 | MCP server and `neozip-connect` setup wizard that give AI agents ZIP, notarization, pruning and wiki tools over stdio. |
+| [`neozip-cli`](packages/neozip-cli) | 2.0.0 | The `neozip` command (plus the deprecated `neounzip` and `neolist` wrappers): create, extract, list, test, prune, benchmark, wiki and blockchain operations. |
+| [`neozip-mcp`](packages/neozip-mcp) | 2.0.0 | MCP server and `neozip-connect` setup wizard that give AI agents ZIP, notarization, pruning and wiki tools over stdio. |
 | [`neozip-test-kit`](packages/neozip-test-kit) | private | Shared Vitest preset, fixtures, temp-dir and environment isolation, Token Service stub, and CLI runner used by every package's tests. Never published. |
 
 How they fit together:

@@ -8,9 +8,9 @@
 
 ## Release Notice
 
-**Current version: v1.99.0** — NeoZip CLI 2.0 command surface: unified multi-command `neozip` CLI. See [CHANGELOG.md](CHANGELOG.md) for migration notes.
+**Current version: v2.0.0** — NeoZip CLI 2.0 command surface: unified multi-command `neozip` CLI. See [CHANGELOG.md](CHANGELOG.md) for migration notes.
 
-Create remains the default; use `neozip extract` / `neozip list` instead of the deprecated `neounzip` / `neolist` wrappers. OpenTimestamps create (`-ots`) is removed — use Token Service (`-ts`). Libraries: neozipkit / neozip-blockchain **1.6.3**, neozip-prune **1.0.0**, Application Note **0.6.0**, neozip-wiki **0.1.0**.
+Create remains the default; use `neozip extract` / `neozip list` instead of the deprecated `neounzip` / `neolist` wrappers. OpenTimestamps create (`-ots`) is removed — use Token Service (`-ts`). Libraries: neozipkit / neozip-blockchain **1.6.4**, neozip-prune **1.0.1**, Application Note **0.6.0**, neozip-wiki **0.1.1**.
 
 - **Features**: `neozip prune` (shared-part Office/PDF/ZIP-container archives; methods `0xD0`/`0xD1`; default solid pack `matchMode` `0x04`; plain `neozip extract` rebuilds pruned entries), `neozip benchmark` (deflate, zstd, and a pruning benchmark), and `neozip wiki` (`.zipwiki` queries).
 - **API Stability**: 1.95 carries the 2.0 breaking changes from 1.x (OTS create removed; unified subcommands). Wrappers keep argv/exit compatibility.
