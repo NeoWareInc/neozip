@@ -92,7 +92,7 @@ The catalog keeps only `(partType, crc32)` per distinct part. Before a repeated 
 
 ### 4. Streaming everywhere
 
-Inputs are read through file descriptors in 64 KiB pieces, shared parts and large skeletons are copied fd to fd, and extraction writes as it reads. Only skeletons up to 4 MiB are compressed in memory.
+Inputs are read through file descriptors in 64 KiB pieces, shared parts and large skeletons are copied fd to fd, and extraction writes as it reads. Skeletons are compressed in independent 1 MiB frames (`src/archive/skeleton.ts`), so there is no size limit and only one frame is held at a time.
 
 ### 5. Standard ZIP container
 

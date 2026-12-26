@@ -577,6 +577,10 @@ function manifestRestoration(row: RestorationTableEntry): RestorationTableEntry 
   if (!row.pieces) return row;
   const copy: RestorationTableEntry = { ...row, flatePieces: row.pieces.length };
   delete copy.pieces;
+  if (row.reconBlob) {
+    copy.reconBytes = row.reconBlob.length;
+    delete copy.reconBlob;
+  }
   return copy;
 }
 

@@ -1,7 +1,8 @@
 /**
- * Pruned-archive detection (neozip-prune). An archive is pruned only when it
- * carries a META-INF/PRUNE.NZIP manifest that neozip-prune accepts; every other
- * ZIP / NZIP keeps the regular neozipkit path.
+ * Pruned-archive detection (neozip-prune). An archive is pruned when it carries a
+ * META-INF/PRUNE.NZIP manifest that neozip-prune accepts. Method 0xD0 / 0xD1 entries
+ * without such a manifest are an error; every other ZIP / NZIP keeps the regular
+ * neozipkit path.
  */
 
 import {
@@ -9,6 +10,7 @@ import {
   PRUNE_METHOD as LIB_PRUNE_METHOD,
   PRUNE_ITEM_METHOD as LIB_PRUNE_ITEM_METHOD,
   openPrunedArchive,
+  scanZipCentralDirectoryFromFile,
   type PruneManifest,
 } from "neozip-prune";
 import type { PruneSummary } from "../types/index.js";
@@ -34,7 +36,20 @@ export function findPruneManifest(entries: any[]): any | undefined {
   return entries.find((e) => entryName(e).toUpperCase() === wanted);
 }
 
-/** Confirm the manifest parses (neozip-prune validates format and version). */
+function hasPruneEntries(archivePath: string): boolean {
+  try {
+    return scanZipCentralDirectoryFromFile(archivePath).members.some(
+      (m) => m.method === PRUNE_METHOD || m.method === PRUNE_ITEM_METHOD
+    );
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * The validated prune manifest, or `null` for an archive that is not pruned. Throws when an
+ * archive has method 0xD0 / 0xD1 entries but its manifest is missing or invalid.
+ */
 export function readPruneManifest(archivePath: string): PruneManifest | null {
   try {
     const opened = openPrunedArchive(archivePath);
@@ -43,7 +58,8 @@ export function readPruneManifest(archivePath: string): PruneManifest | null {
     } finally {
       opened.close();
     }
-  } catch {
+  } catch (err) {
+    if (hasPruneEntries(archivePath)) throw err;
     return null;
   }
 }
@@ -54,7 +70,10 @@ export function registerPruneContext(
   archivePath: string,
   entries: any[]
 ): PruneContext | null {
-  if (!findPruneManifest(entries)) return null;
+  const pruned = entries.some(
+    (e) => e?.cmpMethod === PRUNE_METHOD || e?.cmpMethod === PRUNE_ITEM_METHOD
+  );
+  if (!pruned && !findPruneManifest(entries)) return null;
   const manifest = readPruneManifest(archivePath);
   if (!manifest) return null;
   const ctx = { archivePath, manifest };

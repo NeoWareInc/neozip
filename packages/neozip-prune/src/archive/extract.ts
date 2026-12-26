@@ -1,6 +1,5 @@
 import {
   closeSync,
-  fstatSync,
   mkdirSync,
   openSync,
   renameSync,
@@ -9,16 +8,11 @@ import {
   writeSync,
 } from 'fs';
 import { dirname } from 'path';
-import { scanZipLayoutFromFd } from '../zip/scan-cd';
-import { readPruneMethodExtra, readSha256Extra, PRUNE_ITEM_METHOD, PRUNE_METHOD } from './manifest';
+import { readSha256Extra, PRUNE_ITEM_METHOD, PRUNE_METHOD } from './manifest';
+import { loadMemberIndex } from './members';
 import { isMetaEntry, openPrunedArchive } from './open';
 import { safeOutputPath } from './paths';
-import {
-  restoreNzp1Entry,
-  restorePlainEntry,
-  type FlatePackCache,
-  type MemberLocation,
-} from './restore';
+import { restoreNzp1Entry, restorePlainEntry, type FlatePackCache } from './restore';
 
 export interface EntryOutcome {
   name: string;
@@ -83,21 +77,7 @@ export async function processEntries(
   const archive = openPrunedArchive(path);
   const fd = openSync(path, 'r');
   try {
-    const realMethodByName = new Map(
-      archive.reader
-        .entries()
-        .map((e) => [e.name.toUpperCase(), readPruneMethodExtra(e.centralExtra)] as const)
-    );
-    const members = new Map<string, MemberLocation>();
-    for (const m of scanZipLayoutFromFd(fd, fstatSync(fd).size).members) {
-      members.set(m.name.toUpperCase(), {
-        name: m.name,
-        dataStart: m.dataStart,
-        compressedSize: m.compressedSize,
-        method: m.method,
-        realMethod: realMethodByName.get(m.name.toUpperCase()) ?? null,
-      });
-    }
+    const members = loadMemberIndex(fd, archive.reader);
     const sha256ByName = new Map(
       (archive.manifest?.entries ?? []).flatMap((e) =>
         e.sha256 ? [[e.name, Buffer.from(e.sha256, 'hex')] as const] : []
@@ -115,7 +95,7 @@ export async function processEntries(
       const tmpTarget = target ? `${target}.tmp.${process.pid}` : null;
       let sink: FileSink | null = null;
       try {
-        const loc = members.get(e.name.toUpperCase());
+        const loc = members.get(e.name);
         if (!loc) throw new Error('entry data not found');
         if (tmpTarget) {
           mkdirSync(dirname(tmpTarget), { recursive: true });
@@ -137,7 +117,7 @@ export async function processEntries(
               entry: loc,
               uncompressedSize: e.uncompressedSize,
               crc32: e.crc32,
-              sha256: sha256ByName.get(e.name) ?? null,
+              sha256: sha256ByName.get(e.name) ?? readSha256Extra(e.centralExtra),
               onChunk: sink?.write,
             });
         if (sink && target && tmpTarget) {

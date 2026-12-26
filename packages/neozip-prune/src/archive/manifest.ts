@@ -114,10 +114,10 @@ export interface RestorationTableEntry {
   kind?: number;
   /** Zlib-exact preset index (NZP1 v3 kind 1). */
   presetId?: number;
-  /** Inline preflate reconstruction blob (NZP1 v3 kind 2). */
+  /** Preflate reconstruction blob (NZP1 v3 kind 2). The manifest copy omits it. */
   reconBlob?: Buffer;
-  /** SHA-256 of a reconstruction blob stored in the solid pack. */
-  reconBlobId?: Buffer;
+  /** Manifest copy of a preflate rebuild: byte length of `reconBlob`. */
+  reconBytes?: number;
   /**
    * Inflated pieces that rebuild a Flate body. Present on an NZP1 entry;
    * the manifest copy omits the bytes and records `flatePieces` instead.

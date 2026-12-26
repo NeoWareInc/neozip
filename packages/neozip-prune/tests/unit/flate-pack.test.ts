@@ -12,7 +12,9 @@ import {
   ZLIB_EXACT_PRESETS,
 } from '../../src/flate/zlib-exact';
 import { preflateAvailable, preflateDecode } from '../../src/flate/preflate';
-import { deflateRawSync } from 'zlib';
+import { ByteWriter } from '../../src/core/varint';
+import { createHash, randomBytes } from 'crypto';
+import { deflateRawSync, zstdCompressSync } from 'zlib';
 
 describe('PDF Flate preset', () => {
   test('the pinned preset reproduces a stream it wrote, and rejects other bytes', () => {
@@ -48,6 +50,41 @@ describe('PDF Flate preset', () => {
     expect(decoded.version).toBe(FLATE_PACK_VERSION_V2);
     expect(decoded.get(a.id)!.equals(Buffer.from('xml-'.repeat(100)))).toBe(true);
     expect(decoded.get(b.id)!.equals(Buffer.from('font-'.repeat(100)))).toBe(true);
+  });
+
+  test('NZFP v2 stores a block raw when zstd does not make it shorter', () => {
+    const noise = randomBytes(300);
+    const text = Buffer.from('xml-'.repeat(200));
+    const raw = new FlateChunkStore();
+    const only = raw.add(noise);
+    const rawPack = encodeSolidPack(raw.chunks);
+    expect(rawPack[5]).toBe(0);
+    expect(rawPack.includes(noise)).toBe(true);
+    expect(new DecodedFlatePack(rawPack).get(only.id)!.equals(noise)).toBe(true);
+
+    const mixed = new FlateChunkStore();
+    const a = mixed.add(text, { className: 'xml' });
+    const b = mixed.add(noise, { className: 'media' });
+    const mixedPack = encodeSolidPack(mixed.chunks, { blockSize: 256 });
+    expect(mixedPack[5]).toBe(1);
+    const decoded = new DecodedFlatePack(mixedPack);
+    expect(decoded.get(a.id)!.equals(text)).toBe(true);
+    expect(decoded.get(b.id)!.equals(noise)).toBe(true);
+
+    // Without the zstd flag a block must hold its raw bytes.
+    mixedPack[5] = 0;
+    expect(() => new DecodedFlatePack(mixedPack).get(a.id)).toThrow(/invalid stored length/);
+  });
+
+  test('NZFP v2 reads an older block whose zstd frame is longer than its data', () => {
+    const noise = randomBytes(300);
+    const id = createHash('sha256').update(noise).digest();
+    const frame = zstdCompressSync(noise);
+    expect(frame.length).toBeGreaterThan(noise.length);
+    const w = new ByteWriter();
+    w.bytes(Buffer.from('NZFP')).u8(2).u8(1).varint(1).varint(noise.length).varint(frame.length);
+    w.varint(1).bytes(id).varint(noise.length).varint(0).varint(0).bytes(frame);
+    expect(new DecodedFlatePack(w.finish()).get(id)!.equals(noise)).toBe(true);
   });
 
   test('zlib-exact finds a reproducing preset for every preset output', () => {

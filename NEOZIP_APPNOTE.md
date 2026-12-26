@@ -1899,6 +1899,8 @@ offsets, or entry counts require them) containing up to five member kinds:
 5. **Prune manifest** (`META-INF/PRUNE.NZIP`):
    - **REQUIRED** in every archive that uses part pruning; UTF-8 JSON compressed
      with Store (`0`), Deflate (`8`), or Zstd (`93`) per §9.1.1 (§9.1.2.9).
+   - Readers **MUST** reject an archive that has a method 208 or 209 entry but
+     no prune manifest as malformed.
    - Writers **MUST** emit the canonical uppercase paths `META-INF/PRUNE.NZIP`,
      `META-INF/PRUNE/FLATE.NZFP`, and `META-INF/PRUNE/ITEMS/<TYPE>-<CRC32>.PRN`;
      readers **MUST** apply the §1.3 ASCII case-insensitive discovery and
@@ -2250,9 +2252,9 @@ compatibility.
   - `restoredParts` (array, OPTIONAL, `"parts"` entries): inspection summary of
     `restorationEntry` rows (`name`, `type`, `crc32`, `skeletonOffset`,
     `compressedSize`, `uncompressedSize`, `method`, plus for v3 entries `kind`,
-    optional `presetId`, and `flatePieces` count; writers **SHOULD** omit raw
-    `reconBlob` bytes or encode them compactly rather than expanding byte
-    arrays).
+    optional `presetId`, `flatePieces` count and `reconBytes`, the byte length of
+    the `reconBlob`; writers **SHOULD** omit the raw `reconBlob` bytes, because
+    the `NZP1` entry already holds them).
 
 ##### 9.1.2.10 Extraction and verification procedure
 

@@ -62,6 +62,12 @@ export function readFdSlice(fd: number, offset: number, length: number): Buffer 
   return out;
 }
 
+/** ZIP "version needed to extract": 6.3 for Zstandard, 4.5 for Zip64, otherwise 2.0. */
+function versionNeeded(method: number, zip64: boolean): number {
+  if (method === 93) return 63;
+  return zip64 ? 45 : 20;
+}
+
 /**
  * Low-memory ZIP writer: writes each Local File Header, streams the entry body
  * from a buffer or another file descriptor, and writes the Central Directory,
@@ -126,7 +132,7 @@ export class StreamingZipWriter {
     }
     const lh = Buffer.allocUnsafe(30);
     lh.writeUInt32LE(0x04034b50, 0);
-    lh.writeUInt16LE(need64 ? 45 : 20, 4);
+    lh.writeUInt16LE(versionNeeded(rec.method, need64), 4);
     lh.writeUInt16LE(rec.utf8Flag ? 0x0800 : 0, 6);
     lh.writeUInt16LE(rec.method, 8);
     lh.writeUInt16LE(rec.dosTime, 10);
@@ -210,8 +216,9 @@ export class StreamingZipWriter {
       }
       const cd = Buffer.allocUnsafe(46);
       cd.writeUInt32LE(0x02014b50, 0);
-      cd.writeUInt16LE(need64 ? 45 : 20, 4);
-      cd.writeUInt16LE(need64 ? 45 : 20, 6);
+      const version = versionNeeded(rec.method, need64);
+      cd.writeUInt16LE(version, 4);
+      cd.writeUInt16LE(version, 6);
       cd.writeUInt16LE(rec.utf8Flag ? 0x0800 : 0, 8);
       cd.writeUInt16LE(rec.method, 10);
       cd.writeUInt16LE(rec.dosTime, 12);
