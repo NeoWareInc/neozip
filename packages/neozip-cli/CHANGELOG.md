@@ -1,5 +1,26 @@
 # Changelog
 
+## 2.0.0
+
+### Major Changes
+
+- 2a40529: Open-source launch from NeoWareInc/neozip. The 1.95 CLI already carried the command-surface breaks; 2.0.0 marks the move of the source to this repository. neozip-mcp is MIT. Both apps depend on the published neozip-connect-core package. This is not a new command break.
+
+### Patch Changes
+
+- 2a40529: Integrity checks are now enforced. `ZipReaderNode`, `ZipReaderBrowser` and neozip-wiki check an entry's SHA-256 when it has one, and its CRC-32 only when it does not, matching extraction. In neozip-wiki, `VerifyPayloadResult.crcOk` is absent when CRC-32 was not checked. `neozip extract` and `neozip test` exit with status 87 when an archive no longer matches its timestamp or token, and extract refuses before writing (`--skip-blockchain` overrides). Extract exits with status 1 when any entry fails, instead of 0. Directory entries are no longer Merkle leaves; proofs that included them still verify. Creating, stamping and overwriting files now works when the temp directory is on another disk.
+- c1aff39: Large results piped from `neozip prune`, `neozip wiki`, `neozip benchmark`, `neozip --dry-run`, `neounzip`, and `neolist` are no longer cut off at 8 KiB. The commands now flush stdout before they exit.
+- Updated dependencies [2a40529]
+- Updated dependencies [2a40529]
+- Updated dependencies [2a40529]
+- Updated dependencies [2a40529]
+- Updated dependencies [2a40529]
+  - neozip-connect-core@0.1.0
+  - neozipkit@1.6.4
+  - neozip-blockchain@1.6.4
+  - neozip-wiki@0.1.1
+  - neozip-prune@1.0.1
+
 All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
@@ -28,7 +49,6 @@ NeoZip CLI **1.99.0** (2.0 command surface). **neozip-prune 1.0 GA**: default cr
 - Agent create/info JSON drops per-part rebuild tables (`restoredParts` → `restoredPartCount`) and binary `reconBlob` / flate digests so stdout stays within spawn buffers.
 - Prune samples and tests use Florida Laws fixtures and assert v3 / `matchMode` 4; `--no-unpack` yields manifest v1.
 - Docs/skills: prune is GA (no beta label); `neozip extract` / `neozip test` auto-rebuild pruned archives.
-
 
 ## [1.98.0] - 2026-11-29
 
@@ -168,8 +188,6 @@ First **stable** (non-beta) release. Install with `npm install -g neozip-cli` (t
 
 - **[README.md](README.md)** — v0.95.1 release: expanded AI agent integration guide (CLI + JSON, Skills, neozip-mcp), NeoZip Token Service (`connect refresh`, `connect fund`), advanced-feature matrix, and agent workflow documentation.
 
-
-
 ## [0.95.0] - 2026-07-03
 
 ### Added
@@ -188,22 +206,16 @@ First **stable** (non-beta) release. Install with `npm install -g neozip-cli` (t
 - **Automatic token renewal for** `-ts` — before a Token Service timestamp, an expired access token is silently renewed via wallet signature when possible, so timestamping "just works" without a manual refresh.
 - `neozip connect fund` — request native gas for the local Data Wallet from the Token Service funding API. Subactions: `request` (default; sends the policy-defined grant to your primary linked wallet), `status` (eligibility + recent grants), and `policy` (grant size/cooldown, no auth). Accepts `--network NAME` / `--chain ID` and `--json`; an expired access token is silently renewed via wallet signature first. The recipient is server-authoritative — the client cannot redirect funds. Wallet/insufficient-balance error messages across `-b`, `-ts`, `-ots`, and `--upgrade` now point to `neozip connect fund` (with the public faucet kept as a fallback).
 
-
-
 ### Changed
 
 - **Token Service HTTP clients moved to** `neozip-blockchain` — the account-auth (email/code, magic link, silent wallet-login, phone OTP), funding, and wallet/identity-key HTTP clients now live in `neozip-blockchain/token-service` (v0.8.0) and are shared with NeoZip Desktop and MCP. The CLI keeps only the local orchestration that needs the wallet private key (`runWalletEnsureAndAttach` in `src/account/wallet-setup.ts`) and product-specific UX (token-expiry guidance in `src/connection/token-auth.ts`). No user-facing command behavior changes; the library emits generic auth errors and the CLI maps them to `neozip connect refresh` guidance.
 - **Production dependencies** — `neozipkit` and `neozip-blockchain` updated to `^0.8.0` (npm).
 - **Development workflow** — pnpm-only from source (`engines.pnpm` `>=10.0.0`); Yarn config removed. Use `pnpm install`, `pnpm build`, and `pnpm test`.
 
-
-
 ### Fixed
 
 - **Blockchain tokenization (**`-b`**) blocked by an expired Token Service token** — `-b` and on-chain `mint` sign locally with the wallet key and never use the Token Service access token, but the readiness gate required a non-expired token for them. The gate now distinguishes on-chain abilities (wallet only) from Token Service abilities (`-ts`, which still require a current token), and expired-token errors now point to `neozip connect refresh`.
 - `pack:dry-run` **script** — use `npm pack --dry-run` (pnpm has no `--dry-run` flag).
-
-
 
 ### Documentation
 
@@ -211,26 +223,18 @@ First **stable** (non-beta) release. Install with `npm install -g neozip-cli` (t
 - **[AGENTS.md](AGENTS.md)** — engagement rules for machine-readable I/O, schema introspection, dry-run, exit codes, and safety rails.
 - **[skills/](skills/)** — six bundled Agent Skills (`neozip-shared`, `neozip-create`, `neozip-extract`, `neozip-list`, `neozip-connect`, `neozip-legacy`) with per-command guidance for autonomous agents.
 
-
-
 ## [0.90.0] - 2026-03-18
-
-
 
 ### Added
 
 - `neozip connect` — Token Service account setup subcommand (status, register, verify, wallet, finish, migrate). Shares `~/.neozip/connection/` with NeoZip Desktop and MCP (`neozip-connect` from neozip-mcp).
 - **Connection store bootstrap** — non-blocking startup read of active connection; gated operations (`-ts`, mint) require connect readiness with actionable guidance.
 
-
-
 ### Changed
 
 - **Unified wallet** — all blockchain operations (`-b`, `-ts`, mint) use the connection store wallet (`secrets.enc`); `wallet.json` retired. `neozip init` is an alias for `neozip connect`. On-chain prefs (`defaultNetwork`, RPC, gas) live on `public.json`.
 - **Token Service configuration** — URL, verified email, and access token are read **only** from the connection store (`~/.neozip/connection/`), not from `wallet.json`, env vars, or CLI flags.
 - **Package manager** — development workflow uses pnpm (`packageManager: pnpm@10.12.1`); use `pnpm install` and `pnpm build` from source.
-
-
 
 ### Removed
 
@@ -240,13 +244,9 @@ First **stable** (non-beta) release. Install with `npm install -g neozip-cli` (t
 - `--timestamp-email` flag and `wallet.json` `tokenService.timestampEmail` — configure via `neozip connect`.
 - `TOKEN_SERVICE_URL`, `NEOZIP_TIMESTAMP_EMAIL` runtime env vars for Token Service operations.
 
-
-
 ### Added (encryption)
 
 - **Full AES-256 encryption support** — create, list, and extract password-protected archives with WinZip-compatible AES-256 (default) or legacy PKZIP encryption.
-
-
 
 #### Creating encrypted archives
 
@@ -261,13 +261,9 @@ First **stable** (non-beta) release. Install with `npm install -g neozip-cli` (t
   neozip --pkzip -P "mypassword" legacy.nzip file.txt
   ```
 
-
-
 #### Listing encrypted archives
 
 - **neolist** lists contents; filenames are visible without a password. Encryption method (AES-256 or PKZIP) is shown where applicable. Extraction requires the password.
-
-
 
 #### Extracting encrypted archives
 
@@ -278,17 +274,12 @@ First **stable** (non-beta) release. Install with `npm install -g neozip-cli` (t
   ```
 - Wrong password yields a clear error (e.g. bad password / decryption failed).
 
-
-
 #### Compatibility
 
 - **AES-256**: WinZip, 7-Zip, and other tools supporting ZIP AES extension (AE-2).
 - **PKZIP** (ZipCrypto): create/extract legacy archives only.
 
-
-
 #### Encryption options summary
-
 
 | Command  | Option             | Effect                                            |
 | -------- | ------------------ | ------------------------------------------------- |
@@ -298,7 +289,6 @@ First **stable** (non-beta) release. Install with `npm install -g neozip-cli` (t
 | neozip   | `-P`, `--password` | Encryption password                               |
 | neounzip | `-P`, `--password` | Decryption password (AES-256/PKZIP auto-detected) |
 | neounzip | `--pkzip-decrypt`  | Force legacy PKZip 2.0 decryption                 |
-
 
 See [README.md](README.md) and [DOCUMENTATION.md](DOCUMENTATION.md) for more examples.
 
@@ -310,11 +300,7 @@ See [README.md](README.md) and [DOCUMENTATION.md](DOCUMENTATION.md) for more exa
 
 ---
 
-
-
 ## [0.80.0] - 2026-03-04
-
-
 
 ### Added
 
@@ -325,27 +311,19 @@ See [README.md](README.md) and [DOCUMENTATION.md](DOCUMENTATION.md) for more exa
 - **Configuration**
   - `neozip config` and `neozip init` work when run via ts-node (fixed dynamic import resolution for `.ts` vs `.js`)
 
-
-
 ### Fixed
 
 - `neozip config` / `neozip init` no longer fail with "Cannot find module './config/ConfigSetup.js'" when run via `pnpm neozip-config` or ts-node
 
 ---
 
-
-
 ## [0.70.0-alpha] - 2025-11-21
-
-
 
 ### ⚠️ Alpha Release Notice
 
 This is the first alpha release of NeoZip CLI. This software is in early development and may contain bugs, incomplete features, or breaking changes. Use at your own risk.
 
 ### Added
-
-
 
 #### Core Commands
 
@@ -365,8 +343,6 @@ This is the first alpha release of NeoZip CLI. This software is in early develop
   - Multiple output formats (verbose, short, JSON, Unix-style)
   - Detailed metadata display
 
-
-
 #### Compression & Encryption
 
 - Zstd compression (default) with streaming support
@@ -374,16 +350,12 @@ This is the first alpha release of NeoZip CLI. This software is in early develop
 - Store method for already-compressed files
 - PKZIP legacy encryption support
 
-
-
 #### Blockchain Features
 
 - Archive tokenization (NFT creation) on Ethereum, Base and Arbitrum networks
 - OpenTimestamp integration for Bitcoin blockchain timestamping
 - Interactive wallet setup (`neozip init`)
 - Configuration management (`neozip config`)
-
-
 
 #### Advanced Features
 
@@ -393,16 +365,12 @@ This is the first alpha release of NeoZip CLI. This software is in early develop
 - Progress reporting
 - ZIP64 support for large files
 
-
-
 ### Known Limitations
 
 - **API Stability**: Command-line interface may change in future releases
 - **Missing Features**: Archive repair, auto-convert, self-extracting archives, and pager support not yet implemented
 - **Platform Testing**: Limited testing on Windows and some Linux distributions
 - **Blockchain**: Requires wallet configuration; some RPC endpoints may timeout
-
-
 
 ### Documentation
 
@@ -417,4 +385,3 @@ This is the first alpha release of NeoZip CLI. This software is in early develop
 - [README.md](README.md) - Usage guide and examples
 - [WHY_NEOZIP.md](WHY_NEOZIP.md) - Project vision and use cases
 - [Documentation Index](DOCUMENTATION.md) - Full documentation
-

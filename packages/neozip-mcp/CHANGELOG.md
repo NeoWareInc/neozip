@@ -1,5 +1,25 @@
 # Changelog
 
+## 2.0.0
+
+### Major Changes
+
+- 2a40529: Open-source launch from NeoWareInc/neozip. The 1.95 CLI already carried the command-surface breaks; 2.0.0 marks the move of the source to this repository. neozip-mcp is MIT. Both apps depend on the published neozip-connect-core package. This is not a new command break.
+
+### Patch Changes
+
+- 2a40529: Integrity checks are now enforced. `ZipReaderNode`, `ZipReaderBrowser` and neozip-wiki check an entry's SHA-256 when it has one, and its CRC-32 only when it does not, matching extraction. In neozip-wiki, `VerifyPayloadResult.crcOk` is absent when CRC-32 was not checked. `neozip extract` and `neozip test` exit with status 87 when an archive no longer matches its timestamp or token, and extract refuses before writing (`--skip-blockchain` overrides). Extract exits with status 1 when any entry fails, instead of 0. Directory entries are no longer Merkle leaves; proofs that included them still verify. Creating, stamping and overwriting files now works when the temp directory is on another disk.
+- Updated dependencies [2a40529]
+- Updated dependencies [2a40529]
+- Updated dependencies [2a40529]
+- Updated dependencies [2a40529]
+- Updated dependencies [2a40529]
+  - neozip-connect-core@0.1.0
+  - neozipkit@1.6.4
+  - neozip-blockchain@1.6.4
+  - neozip-wiki@0.1.1
+  - neozip-prune@1.0.1
+
 Release notes for [neozip-mcp](https://www.npmjs.com/package/neozip-mcp).
 
 ## Unreleased

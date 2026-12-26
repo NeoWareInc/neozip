@@ -1,5 +1,15 @@
 # neozip-wiki
 
+## 0.1.1
+
+### Patch Changes
+
+- 2a40529: Integrity checks are now enforced. `ZipReaderNode`, `ZipReaderBrowser` and neozip-wiki check an entry's SHA-256 when it has one, and its CRC-32 only when it does not, matching extraction. In neozip-wiki, `VerifyPayloadResult.crcOk` is absent when CRC-32 was not checked. `neozip extract` and `neozip test` exit with status 87 when an archive no longer matches its timestamp or token, and extract refuses before writing (`--skip-blockchain` overrides). Extract exits with status 1 when any entry fails, instead of 0. Directory entries are no longer Merkle leaves; proofs that included them still verify. Creating, stamping and overwriting files now works when the temp directory is on another disk.
+- 2a40529: Republish from the NeoZip monorepo under the MIT license, with a LICENSE file in the tarball. npm cannot replace the earlier UNLICENSED 1.0.0 and 0.1.0 releases.
+- Updated dependencies [2a40529]
+- Updated dependencies [2a40529]
+  - neozipkit@1.6.4
+
 ## 0.1.0
 
 ### Initial release

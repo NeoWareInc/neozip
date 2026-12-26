@@ -1,5 +1,16 @@
 # neozip-prune
 
+## 1.0.1
+
+### Patch Changes
+
+- 2a40529: Ship the full Apache License 2.0 text and upstream notice for the bundled preflate WebAssembly build.
+- 2a40529: Republish from the NeoZip monorepo under the MIT license, with a LICENSE file in the tarball. npm cannot replace the earlier UNLICENSED 1.0.0 and 0.1.0 releases.
+- Updated dependencies [2a40529]
+- Updated dependencies [2a40529]
+  - neozipkit@1.6.4
+  - neozip-blockchain@1.6.4
+
 ## Unreleased
 
 ## 1.0.0 - 2026-12-13
