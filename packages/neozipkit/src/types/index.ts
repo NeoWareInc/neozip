@@ -1,3 +1,5 @@
+import { VERSION } from '../core/version';
+
 // ============================================================================
 // NeoZipKit Version Info
 // ============================================================================
@@ -8,8 +10,8 @@ export interface NeoZipKitInfo {
 }
 
 export const NEOZIPKIT_INFO: NeoZipKitInfo = {
-  version: '1.6.0',
-  releaseDate: '2026-10-27'
+  version: VERSION.number,
+  releaseDate: '2026-12-26'
 };
 
 // ============================================================================

@@ -11,10 +11,11 @@
  */
 
 import { ZstdNode } from './ZstdNode';
+import { LEGACY_ZSTD_PADDING } from '../core/legacyZstdPadding';
 import { HashCalculator } from '../core/components/HashCalculator';
 
 /** Fixed extra bytes declared/emitted by the broken WASM codec. */
-export const LEGACY_WASM_ZSTD_PADDING = 18;
+export const LEGACY_WASM_ZSTD_PADDING = LEGACY_ZSTD_PADDING;
 
 const ZSTD_MAGIC = Buffer.from([0x28, 0xb5, 0x2f, 0xfd]);
 

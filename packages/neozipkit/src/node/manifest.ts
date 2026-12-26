@@ -11,6 +11,7 @@ import {
   createManifest,
   parseManifestJson,
   serializeManifest,
+  toRfc3339Utc,
   validateManifest,
   type NeoZipManifest,
 } from '../core/manifest';
@@ -53,7 +54,8 @@ export async function readManifest<E extends { name: string }>(
 
 /**
  * Apply `patch` to the manifest of the ZIP at `path` and rewrite only that entry
- * (everything else stays byte-identical; the file is replaced atomically). When
+ * (every other member stays byte-identical; the file is replaced atomically). The
+ * manifest becomes the first entry. When
  * the archive has no manifest, `patch` receives a fresh one
  * (`specVersion` {@link DEFAULT_MANIFEST_SPEC_VERSION}) and the entry is added.
  * The patched manifest is validated before anything is written, and stored uncompressed.
@@ -79,12 +81,18 @@ export async function updateManifest(
   const base =
     current ?? createManifest({ specVersion: DEFAULT_MANIFEST_SPEC_VERSION });
   const next = await patch(base);
-  const checked = validateManifest(next);
+  const checked = validateManifest(
+    typeof next?.createdAt === 'string' ? { ...next, createdAt: toRfc3339Utc(next.createdAt) } : next
+  );
   if (!checked.ok) {
     throw new Error(`updateManifest: invalid manifest: ${checked.errors.join('; ')}`);
   }
   const data = Buffer.from(serializeManifest(checked.value), 'utf8');
   const member = { name: META_MANIFEST_JSON, data, method: 0 as const };
-  await rewriteZip(path, path, current ? { replace: [member] } : { add: [member] });
+  // The manifest leads the archive, so readers find it first (APPNOTE §2.2)
+  await rewriteZip(path, path, {
+    ...(current ? { replace: [member] } : { add: [member] }),
+    order: [META_MANIFEST_JSON],
+  });
   return checked.value;
 }

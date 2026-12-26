@@ -15,6 +15,7 @@
 
 import { CompressOptions } from '../core/ZipCompress';
 import ZipEntry from '../core/ZipEntry';
+import { optionsForEntry, selectCompressionMethod } from '../core/writerPolicy';
 import ZipkitNode from './ZipkitNode';
 import { Logger } from '../core/components/Logger';
 import { CMP_METHOD, GP_FLAG, ENCRYPT_HDR_SIZE } from '../core/constants/Headers';
@@ -85,6 +86,7 @@ export class ZipCompressNode {
    * @returns Buffer containing compressed data
    */
   async compressData(entry: ZipEntry, data: Buffer, options?: CompressOptions, onOutputBuffer?: (data: Buffer) => Promise<void>): Promise<Buffer> {
+    options = optionsForEntry(entry, options);
     // Set uncompressed size if not already set
     if (!entry.uncompressedSize || entry.uncompressedSize === 0) {
       entry.uncompressedSize = data.length;
@@ -93,21 +95,7 @@ export class ZipCompressNode {
     const bufferSize = options?.bufferSize || this.zipkitNode.getBufferSize();
     
     // Determine compression method
-    let compressionMethod: number;
-    
-    if (options?.level === 0) {
-      compressionMethod = CMP_METHOD.STORED;
-    } else if (options?.useZstd) {
-      // ZSTD fallback to STORED if file too small
-      if (totalSize < 100) {
-        compressionMethod = CMP_METHOD.STORED;
-      } else {
-        compressionMethod = CMP_METHOD.ZSTD;
-      }
-    } else {
-      compressionMethod = CMP_METHOD.DEFLATED;
-    }
-    
+    const compressionMethod = selectCompressionMethod(options, totalSize);
     entry.cmpMethod = compressionMethod;
     
     // Initialize hash calculator
@@ -141,8 +129,9 @@ export class ZipCompressNode {
       entry.compressedSize = buffer.length;
     }
 
-    // Apply encryption if password is provided
-    if (options?.password && buffer.length > 0) {
+    // Apply encryption if password is provided. Empty entries are encrypted as well:
+    // they still carry the salt/header and authentication code.
+    if (options?.password) {
       const enc = options.encryptionMethod;
       if (enc === 'zipcrypto') {
         buffer = this.encryptCompressedData(buffer, entry, options.password);
@@ -222,6 +211,9 @@ export class ZipCompressNode {
           });
         }
         
+        if (entry) {
+          entry.compressedSize = totalProcessed;
+        }
         return Buffer.alloc(0);
       }
     }
@@ -554,6 +546,9 @@ export class ZipCompressNode {
     // Set entry metadata from file stats
     entry.uncompressedSize = stats.size;
     entry.timeDateDOS = entry.setDateTime(stats.mtime);
+    if (entry.universalTime !== null) {
+      entry.universalTime = Math.floor(stats.mtimeMs / 1000);
+    }
 
     // Read file data
     const fileData = fs.readFileSync(filePath);
@@ -594,6 +589,9 @@ export class ZipCompressNode {
     // Set entry metadata from file stats
     entry.uncompressedSize = stats.size;
     entry.timeDateDOS = entry.setDateTime(stats.mtime);
+    if (entry.universalTime !== null) {
+      entry.universalTime = Math.floor(stats.mtimeMs / 1000);
+    }
 
     // Determine buffer size for chunked reading
     const bufferSize = options?.bufferSize || this.zipkitNode.getBufferSize();
@@ -617,30 +615,20 @@ export class ZipCompressNode {
       }
     };
 
-    // Determine compression method and call appropriate method
-    const compressionMethod = options?.level === 0 ? 'STORED' :
-                              options?.useZstd ? 'ZSTD' : 'DEFLATED';
-    
-    // Set entry compression method before compression
-    if (compressionMethod === 'STORED') {
-      entry.cmpMethod = CMP_METHOD.STORED;
-    } else if (compressionMethod === 'ZSTD') {
-      entry.cmpMethod = CMP_METHOD.ZSTD;
-    } else {
-      entry.cmpMethod = CMP_METHOD.DEFLATED;
-    }
-    
-    if (compressionMethod === 'STORED') {
-      // For STORED, read file and pass as buffer
-      const fileData = fs.readFileSync(filePath);
-      return await this.compressData(entry, fileData, options, onOutputBuffer);
-    } else if (compressionMethod === 'ZSTD') {
+    entry.cmpMethod = selectCompressionMethod(options, stats.size);
+
+    if (entry.cmpMethod === CMP_METHOD.ZSTD) {
       // Native Node zstd chunked streaming
       return await this.zstdCompress(chunkedReader, options, bufferSize, entry, onOutputBuffer);
-    } else {
-      // DEFLATED: Use deflateCompress with chunked reader
-      return await this.deflateCompress(chunkedReader, options, bufferSize, entry, onOutputBuffer);
     }
+    if (entry.cmpMethod === CMP_METHOD.STORED) {
+      if (!onOutputBuffer) {
+        return await this.compressData(entry, fs.readFileSync(filePath), options);
+      }
+      // Level 0 makes deflateCompress pass the chunks through unchanged
+      return await this.deflateCompress(chunkedReader, { ...options, level: 0 }, bufferSize, entry, onOutputBuffer);
+    }
+    return await this.deflateCompress(chunkedReader, options, bufferSize, entry, onOutputBuffer);
   }
 
   /**

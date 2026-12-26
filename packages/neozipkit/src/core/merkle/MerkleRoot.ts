@@ -186,7 +186,12 @@ function resolveLeaf(
  * `includeDirectoryEntries` reproduces roots written before directory entries were
  * excluded. Use it only to verify existing proofs, never to bind a new one.
  *
- * @returns lowercase hex root, or null if no usable leaves
+ * Under v1 every content entry must yield a leaf and normalized paths must be unique;
+ * otherwise no root is defined and the result is null (§7.4), so an entry that could not
+ * be read is never left out silently. Under v0 entries without a digest or content are
+ * skipped, which is the subset early writers used (§7.3 interoperability note).
+ *
+ * @returns lowercase hex root, or null if there is none
  */
 export function computeArchiveMerkleRoot(
   entries: MerkleContentEntry[],
@@ -204,6 +209,7 @@ export function computeArchiveMerkleRoot(
     }
     const leaf = resolveLeaf(entry, algorithm);
     if (!leaf) {
+      if (algorithm === 'v1') return null;
       continue;
     }
     prepared.push({
@@ -217,6 +223,9 @@ export function computeArchiveMerkleRoot(
   }
 
   prepared.sort((a, b) => Buffer.compare(a.key, b.key));
+  if (algorithm === 'v1' && prepared.some((p, i) => i > 0 && p.key.equals(prepared[i - 1].key))) {
+    return null;
+  }
   return merkleRootFromLeaves(
     prepared.map((p) => p.leaf),
     algorithm

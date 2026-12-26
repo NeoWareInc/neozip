@@ -5,14 +5,13 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import { crc32, ZipEntry, sha256, contentDigest } from 'neozipkit';
-import Zipkit from 'neozipkit';
 import ZipkitNode, { ZipFileWriter } from 'neozipkit/node';
 import { ZipkitMinter, TOKENIZED_METADATA, TokenMetadata, CONTRACT_CONFIGS, getNetworkByName, getContractConfig, getChainIdByName, getSupportedNetworkNames } from 'neozip-blockchain';
 import { createTimestamp as createTokenServiceTimestamp, createTimestampMetadataEntry, SUBMIT_METADATA, TIMESTAMP_METADATA, MembershipRequiredError } from 'neozip-blockchain/token-service';
 import { CommentManager, type CommentOptions } from './CommentManager';
 import { ZipOptions } from './types';
 import { log, logError, logDebug, formatBytes, convertLineEndings, isTextFile, getTempDir, moveFileSync } from './utils';
-import { collectFilesRecursively, filterFiles, shouldUpdateFile, loadExistingArchive, findOldestEntryTime } from './file-operations';
+import { collectFilesRecursively, filterFiles, shouldUpdateFile, openArchiveForChange, isProofEntry, findOldestEntryTime } from './file-operations';
 import { getConnectionWalletKey, addTokenMetaToZip, handleTokenMinting, isSupportedNetwork } from './blockchain';
 import { requireConnectionReady } from '../connection/cli-guidance';
 import { ensureFreshTokenServiceToken } from '../connection/core';
@@ -30,9 +29,9 @@ import { entryFilenameEquals, isMetaInfPath, TOKEN_NZIP_LEGACY, TS_SUBMIT_OTS, T
 import { merkleRootFromContentEntries } from '../archive/merkle';
 
 
-export async function createZip(archiveName: string, files: string[], options: ZipOptions = { verbose: false, quiet: false }): Promise<void> {
+export async function createZip(archiveName: string, files: string[], options: ZipOptions = { verbose: false, quiet: false }): Promise<string[]> {
   const zipCreator = new ZipCreator(archiveName, files, options);
-  await zipCreator.create();
+  return zipCreator.create();
 }
 
 /**
@@ -107,6 +106,10 @@ class ZipCreator {
     contentSha256?: string;
     merkleLeafV1?: string;
   }> = [];
+  /** Comment given for this run, as opposed to one kept from the existing archive. */
+  private newArchiveComment: string | undefined;
+  /** The archive that `-u` or `-f` changes. */
+  private existing: ZipkitNode | null = null;
   private zipWriter: ZipFileWriter | null = null; // ZIP file writer (replaces outputStream/outputFd)
   private currentPosition = 0;
   private totalIn = 0;
@@ -123,6 +126,7 @@ class ZipCreator {
   ) {
     this.zip = new ZipkitNode(); // Use ZipkitNode for ZIP operations
     this.merkleContentEntries = [];
+    this.newArchiveComment = options.archiveComment;
   }
 
   /**
@@ -172,6 +176,11 @@ class ZipCreator {
     } else {
       this.merkleContentEntries.push(item);
     }
+  }
+
+  /** True when this run stamps or mints the archive's Merkle root. */
+  private bindsBlockchain(): boolean {
+    return !!(this.options.blockchain || this.options.blockchainTokenService);
   }
 
   /** Compute APPNOTE §6.3 v1 root from recorded leaves / content. */
@@ -250,14 +259,18 @@ class ZipCreator {
     }
   }
 
-  async create(): Promise<void> {
+  /** Create or update the archive. Returns the files that were written to it. */
+  async create(): Promise<string[]> {
     try {
       await this.initialize();
-      
+      await this.processFiles();
+      if (this.existing && this.inputFiles.length === 0 && !this.bindsBlockchain() && !this.setsComments()) {
+        log('Nothing to do: no files need updating', this.options);
+        return [];
+      }
+
       // Always use file/chunked streaming output (aligned with Rust NeoZip; --in-memory is a no-op).
       await this.initializeOutput();
-      
-      await this.processFiles();
       await this.setupCompression();
       await this.handleComments();
       await this.handleCompression();
@@ -279,6 +292,7 @@ class ZipCreator {
       
       // Display final statistics
       this.displayStatistics();
+      return this.inputFiles.map((f) => f.absPath);
     } catch (error) {
       // On error, ensure temp file is cleaned up
       if (this.tempArchiveName && fs.existsSync(this.tempArchiveName)) {
@@ -296,9 +310,16 @@ class ZipCreator {
       }
       // Re-throw error after cleanup
       throw error;
+    } finally {
+      await this.existing?.closeFile();
     }
   }
   
+  private setsComments(): boolean {
+    const o = this.options;
+    return !!(this.newArchiveComment || o.commentFile || o.interactiveComments || o.fileCommentsOnly);
+  }
+
   private displayStatistics(): void {
     log(`\n✅ ZIP archive created: ${this.archiveName}`, this.options);
     log(`   Files: ${this.filesCount}`, this.options);
@@ -429,21 +450,20 @@ class ZipCreator {
 
   private async processFiles(): Promise<void> {
   // Load existing archive if update or freshen mode is enabled
-  let existingArchive: Zipkit | null = null;
+    const existingEntries: ZipEntry[] = [];
     if (this.options.update || this.options.freshen) {
-      try {
-        existingArchive = loadExistingArchive(this.archiveName, this.options);
-        if (existingArchive) {
-          const mode = this.options.freshen ? 'Freshen' : 'Update';
-          const existingDir = existingArchive.getDirectory();
-          log(`📦 ${mode} mode: Found existing archive with ${existingDir?.length || 0} files`, this.options);
-        } else {
-          const mode = this.options.freshen ? 'Freshen' : 'Update';
-          log(`📦 ${mode} mode: No existing archive found, creating new one`, this.options);
+      const mode = this.options.freshen ? 'Freshen' : 'Update';
+      if (fs.existsSync(this.archiveName)) {
+        try {
+          this.existing = await openArchiveForChange(this.archiveName);
+        } catch (error) {
+          logError(`❌ Failed to load existing archive: ${error instanceof Error ? error.message : String(error)}`);
+          exitZip(ZIP_EXIT_CODES.CANT_OPEN_ARCHIVE);
         }
-      } catch (error) {
-        logError(`❌ Failed to load existing archive: ${error instanceof Error ? error.message : String(error)}`);
-        exitZip(ZIP_EXIT_CODES.CANT_OPEN_ARCHIVE);
+        existingEntries.push(...this.existing.getDirectory());
+        log(`📦 ${mode} mode: Found existing archive with ${existingEntries.length} files`, this.options);
+      } else {
+        log(`📦 ${mode} mode: No existing archive found, creating new one`, this.options);
       }
     }
 
@@ -469,17 +489,18 @@ class ZipCreator {
     this.inputFiles = filteredFiles;
 
   // Filter files for update or freshen mode
-    if ((this.options.update || this.options.freshen) && existingArchive) {
+    if (this.existing) {
       const originalCount = this.inputFiles.length;
+      const byName = new Map(existingEntries.map((e) => [e.filename, e] as const));
       this.inputFiles = this.inputFiles.filter(file => {
-        const shouldUpdate = shouldUpdateFile(file.entryName, file.stat, existingArchive, this.options.freshen);
+        const existingEntry = byName.get(file.entryName);
+        const shouldUpdate = shouldUpdateFile(file.stat, existingEntry, this.options.freshen);
         if (!shouldUpdate && this.options.verbose) {
-          const reason = this.options.freshen ? 'not in archive' : 'up to date';
-          log(`skipping: ${file.displayPath} (${reason})`, this.options);
-      }
-      return shouldUpdate;
-    });
-    
+          log(`skipping: ${file.displayPath} (${existingEntry ? 'up to date' : 'not in archive'})`, this.options);
+        }
+        return shouldUpdate;
+      });
+
       const mode = this.options.freshen ? 'Freshen' : 'Update';
       if (this.options.verbose) {
         log(`${mode} filtering: ${originalCount} files checked, ${this.inputFiles.length} files need updating`, this.options);
@@ -493,50 +514,6 @@ class ZipCreator {
         log(`  - ${it.displayPath} (${formatBytes(it.stat.size)})`, this.options);
       }
     }
-
-  // Handle existing archive entries for update mode
-    if (this.options.update && existingArchive) {
-    const existingEntries = await existingArchive.getDirectory() || [];
-      const updatedEntryNames = new Set(this.inputFiles.map(f => f.entryName));
-    
-    // Copy existing entries that aren't being updated
-    const entriesToPreserve = existingEntries.filter(entry => !updatedEntryNames.has(entry.filename));
-    
-    for (const existingEntry of entriesToPreserve) {
-      // Copy the existing entry to the new archive
-        const newEntry = this.zip.createZipEntry(existingEntry.filename);
-      newEntry.timeDateDOS = existingEntry.timeDateDOS;
-      newEntry.uncompressedSize = existingEntry.uncompressedSize;
-      newEntry.compressedSize = existingEntry.compressedSize;
-      newEntry.cmpMethod = existingEntry.cmpMethod;
-      newEntry.crc = existingEntry.crc;
-      
-      // Copy the file data from the existing archive
-      try {
-        const existingData = await (async () => {
-          try {
-            const buf = fs.readFileSync(this.archiveName);
-            const { default: Zipkit } = require('neozipkit');
-            const kit = new Zipkit();
-            kit.loadZip(buf);
-            return await kit.extract(existingEntry);
-          } catch {
-            return null;
-          }
-        })();
-        if (existingData) {
-          newEntry.fileBuffer = existingData;
-          newEntry.isUpdated = true;
-        }
-      } catch (error) {
-          if (this.options.verbose) {
-            log(`warning: Could not copy existing entry ${existingEntry.filename}`, this.options);
-        }
-      }
-      
-        if (this.options.verbose) log(`preserved: ${existingEntry.filename} (existing)`, this.options);
-    }
-  }
 
   // Create entries for input files
   let processedFiles = 0;
@@ -683,6 +660,25 @@ class ZipCreator {
     
     processedFiles++;
     }
+
+    // Entries that are not updated stay in the archive, and updated ones keep their place
+    if (this.existing) {
+      const entries = this.zip.getDirectory();
+      const written = new Map(entries.map((e) => [e.filename, e] as const));
+      const merged: ZipEntry[] = [];
+      for (const existingEntry of existingEntries) {
+        const update = written.get(existingEntry.filename);
+        if (update) {
+          if (!merged.includes(update)) merged.push(update);
+          written.delete(existingEntry.filename);
+        } else if (!merged.some((e) => e.isUpdated && e.filename === existingEntry.filename)) {
+          merged.push(existingEntry);
+          if (this.options.verbose) log(`preserved: ${existingEntry.filename} (existing)`, this.options);
+        }
+      }
+      entries.splice(0, entries.length, ...merged, ...written.values());
+      this.options.archiveComment ??= this.existing.getZipComment() ?? undefined;
+    }
   }
 
   private async setupCompression(): Promise<void> {
@@ -820,14 +816,16 @@ class ZipCreator {
     }
     
     try {
+      // Timestamps and tokens stay valid when only comments change
+      const dropProofs = this.inputFiles.length > 0 || this.bindsBlockchain();
+
       // Loop through entries and process each one
       let entryCnt = zipEntries.length;
       for (let index = 0; index < entryCnt; index++) {
         const entry = zipEntries[index];
         
         // Filter out metadata entries (handled separately in handleTokenization)
-        if (entryFilenameEquals(entry.filename, TOKENIZED_METADATA, TOKEN_NZIP_LEGACY) || 
-            entryFilenameEquals(entry.filename, TIMESTAMP_OTS, TS_SUBMIT_OTS, SUBMIT_METADATA, TIMESTAMP_METADATA)) {
+        if (dropProofs && isProofEntry(entry.filename)) {
           zipEntries.splice(index, 1);
           entryCnt--;
           index--;
@@ -842,12 +840,17 @@ class ZipCreator {
           if (this.options.verbose) {
             log(`Copying Entry: ${entry.filename}`, this.options);
           }
-          entry.localHdrOffset = this.zipWriter.currentPosition;
-          const inData = await this.zip.copyEntry(entry);
-          await this.writeChunk(inData);
-          
-          // Update entry position tracking
-          this.zipWriter.entryPositions.set(entry.filename || '', entry.localHdrOffset);
+          if (this.bindsBlockchain() && !entry.isDirectory && !isMetaInfPath(entry.filename)) {
+            // The new Merkle root covers copied entries too; testEntry() sets their leaf
+            (this.existing as any).password = this.options.password ?? null;
+            await this.existing!.testEntry(entry);
+            this.recordMerkleContentEntry(entry);
+          }
+          const newOffset = this.zipWriter.currentPosition;
+          for await (const chunk of this.existing!.copyEntryChunks(entry)) {
+            await this.writeChunk(chunk);
+          }
+          entry.localHdrOffset = newOffset;
           
           // Update statistics
           this.totalIn += entry.uncompressedSize || 0;

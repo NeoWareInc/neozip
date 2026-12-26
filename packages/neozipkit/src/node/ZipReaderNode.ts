@@ -16,13 +16,16 @@ import {
   HDR_ID,
   LOCAL_HDR,
   ZIP64_CENTRAL_END,
+  GP_FLAG,
 } from '../core/constants/Headers';
 import {
   asciiPathEqualsIgnoreCase,
   isReservedMetaPath,
 } from '../core/constants/MetaPaths';
+import { LEGACY_ZSTD_PADDING } from '../core/legacyZstdPadding';
 import { crc32 } from '../core/encryption/ZipCrypto';
 import { getExtraField } from '../core/extra';
+import { decodeZipText } from '../core/zipText';
 import {
   ZIP64_EOCD_RECORD_SIZE,
   ZIP64_LOCATOR_SIZE,
@@ -190,8 +193,6 @@ export class ZipReaderNode {
    * variant present throws (malformed archive).
    */
   getEntry(name: string, opts?: { caseInsensitiveMeta?: boolean }): ZipReaderEntry | null {
-    const exact = this.byName.get(name);
-    if (exact) return exact;
     if (opts?.caseInsensitiveMeta && isReservedMetaPath(name)) {
       const matches = this.list.filter((e) => asciiPathEqualsIgnoreCase(e.name, name));
       if (matches.length > 1) {
@@ -203,7 +204,7 @@ export class ZipReaderNode {
       }
       return matches[0] ?? null;
     }
-    return null;
+    return this.byName.get(name) ?? null;
   }
 
   /** Inflate and verify an entry (size, then the 0x014E SHA-256 when present, otherwise CRC-32). */
@@ -215,7 +216,7 @@ export class ZipReaderNode {
     const raw = this.readRaw(e);
     let out: Buffer;
     try {
-      out = inflateZipPayloadSync(raw.method, raw.compressed);
+      out = inflateZipPayloadSync(raw.method, raw.compressed, e.uncompressedSize);
     } catch (err) {
       throw new ZipIntegrityError(
         'structure',
@@ -288,19 +289,38 @@ export class ZipReaderNode {
     let crc = 0;
     let size = 0;
     const hash = expectedSha.length > 0 ? createHash('sha256') : null;
+    // Bytes past the declared size of a Zstandard member: legacy padding, or an error
+    let excess = Buffer.alloc(0);
     const verifier = new Transform({
-      transform(chunk: Buffer, _enc, cb) {
+      transform(input: Buffer, _enc, cb) {
+        let chunk = input;
+        if (e.method === 93 && size + input.length > e.uncompressedSize) {
+          const room = e.uncompressedSize - size;
+          chunk = input.subarray(0, room);
+          excess = Buffer.concat([excess, input.subarray(room)]);
+          if (excess.length > LEGACY_ZSTD_PADDING || excess.some((b) => b !== 0)) {
+            return cb(
+              new ZipIntegrityError(
+                'size',
+                `${e.name}: more than the expected ${e.uncompressedSize} bytes`,
+                e.name
+              )
+            );
+          }
+          if (chunk.length === 0) return cb();
+        }
         size += chunk.length;
         if (hash) hash.update(chunk);
         else crc = zlibCrc32(chunk, crc);
         cb(null, chunk);
       },
       flush(cb) {
-        if (size !== e.uncompressedSize) {
+        const padded = excess.length > 0 && excess.length !== LEGACY_ZSTD_PADDING;
+        if (size !== e.uncompressedSize || padded) {
           return cb(
             new ZipIntegrityError(
               'size',
-              `${e.name}: expected ${e.uncompressedSize} bytes, got ${size}`,
+              `${e.name}: expected ${e.uncompressedSize} bytes, got ${size + excess.length}`,
               e.name
             )
           );
@@ -471,10 +491,10 @@ export class ZipReaderNode {
       }
       const nameBytes = cd.subarray(nameStart, extraStart);
       const centralExtra = Buffer.from(cd.subarray(extraStart, commentStart));
-      let name = nameBytes.toString('utf8');
+      let name = decodeZipText(nameBytes, (flags & GP_FLAG.EFS) !== 0);
 
       const up = getExtraField(centralExtra, UNICODE_PATH_ID);
-      if (up && up.length >= 5 && up.readUInt32LE(1) === (crc32(nameBytes) >>> 0)) {
+      if (up && up.length >= 5 && up[0] === 1 && up.readUInt32LE(1) === (crc32(nameBytes) >>> 0)) {
         name = up.subarray(5).toString('utf8');
       }
 

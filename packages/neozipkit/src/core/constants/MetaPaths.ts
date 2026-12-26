@@ -13,6 +13,8 @@ export const META_MANIFEST_JSON = 'META-INF/manifest.json';
 export const META_ACCESS_NZIP = 'META-INF/ACCESS.NZIP';
 /** Part-pruned archive descriptor (APPNOTE §9.1.2). */
 export const META_PRUNE_NZIP = 'META-INF/PRUNE.NZIP';
+/** Solid pack of inflated Deflate/Flate members in a part-pruned archive (APPNOTE §9.1.2). */
+export const META_PRUNE_FLATE_NZFP = 'META-INF/PRUNE/FLATE.NZFP';
 /** Obsolete OpenTimestamps sidecars — writers MUST NOT emit; readers may only show a migration notice (APPNOTE §1.1). */
 export const META_TS_SUBMIT_OTS_OBSOLETE = 'META-INF/TS-SUBMIT.OTS';
 export const META_TIMESTAMP_OTS_OBSOLETE = 'META-INF/TIMESTAMP.OTS';
@@ -28,30 +30,35 @@ const RESERVED_CANONICAL = [
   META_MANIFEST_JSON,
   META_ACCESS_NZIP,
   META_PRUNE_NZIP,
+  META_PRUNE_FLATE_NZFP,
 ] as const;
+
+/**
+ * Fold a name for reserved-path comparison (APPNOTE §1.3): only `A`–`Z` become
+ * `a`–`z` (no Unicode folding), and `\` counts as `/`.
+ */
+function foldMetaPath(name: string): string {
+  return name.replace(/[A-Z]/g, (c) => c.toLowerCase()).replace(/\\/g, '/');
+}
 
 /** True for obsolete `*.OTS` timestamp sidecars (any casing). */
 export function isObsoleteOtsMetaPath(filename: string): boolean {
-  const lower = filename.toLowerCase();
   return (
-    lower === META_TS_SUBMIT_OTS_OBSOLETE.toLowerCase() ||
-    lower === META_TIMESTAMP_OTS_OBSOLETE.toLowerCase()
+    asciiPathEqualsIgnoreCase(filename, META_TS_SUBMIT_OTS_OBSOLETE) ||
+    asciiPathEqualsIgnoreCase(filename, META_TIMESTAMP_OTS_OBSOLETE)
   );
 }
 
 export type ZipEntryLikeFilename = { filename?: string };
 
-/** ASCII case-insensitive path compare (APPNOTE §2.3). */
+/** Reserved-path compare: ASCII case-insensitive, with `\` equal to `/` (APPNOTE §1.3). */
 export function asciiPathEqualsIgnoreCase(a: string, b: string): boolean {
-  if (a.length !== b.length) {
-    // Still allow length mismatch only via toLowerCase for UTF-8 safety on ASCII paths
-  }
-  return a.toLowerCase() === b.toLowerCase();
+  return foldMetaPath(a) === foldMetaPath(b);
 }
 
-/** True when path is under META-INF/ (ASCII case-insensitive). */
+/** True when path is under META-INF/ (compared as in APPNOTE §1.3). */
 export function isMetaInfPath(filename: string): boolean {
-  return filename.toLowerCase().startsWith('meta-inf/');
+  return foldMetaPath(filename).startsWith('meta-inf/');
 }
 
 /**
@@ -64,8 +71,7 @@ export function isMerkleContentPath(filename: string): boolean {
 
 /** True when filename is a reserved NeoZip meta path (any casing). */
 export function isReservedMetaPath(filename: string): boolean {
-  const lower = filename.toLowerCase();
-  return RESERVED_CANONICAL.some((c) => c.toLowerCase() === lower);
+  return canonicalReservedMetaName(filename) !== null;
 }
 
 /**
@@ -77,8 +83,7 @@ export function isMetadataFile(filename: string): boolean {
 
 /** Canonical spelling for a reserved meta path (any casing), or null when not reserved. */
 export function canonicalReservedMetaName(filename: string): string | null {
-  const lower = filename.toLowerCase();
-  return RESERVED_CANONICAL.find((c) => c.toLowerCase() === lower) ?? null;
+  return RESERVED_CANONICAL.find((c) => asciiPathEqualsIgnoreCase(c, filename)) ?? null;
 }
 
 /**
@@ -112,28 +117,32 @@ export function validateReservedMeta(
 }
 
 /**
- * Find a reserved meta entry among ZIP directory entries.
- * Prefers an exact canonical match, then ASCII case-insensitive match.
+ * Find a reserved meta entry among ZIP directory entries (any ASCII casing).
  * When multiple preferred names are given, earlier names win.
+ *
+ * Throws when more than one entry matches the same name: the archive is malformed and
+ * no spelling may be picked silently (APPNOTE §1.3). `TOKEN.NZIP` next to the legacy
+ * `NZIP.TOKEN` is two different names and is not an error.
  */
 export function findReservedMetaEntry<T extends ZipEntryLikeFilename>(
   entries: T[],
   preferredCanonicalNames: string | readonly string[]
 ): T | null {
-  const preferred = Array.isArray(preferredCanonicalNames)
-    ? preferredCanonicalNames
-    : [preferredCanonicalNames];
+  const preferred =
+    typeof preferredCanonicalNames === 'string' ? [preferredCanonicalNames] : preferredCanonicalNames;
 
   for (const name of preferred) {
-    const exact = entries.find((e) => e.filename === name);
-    if (exact) return exact;
-  }
-
-  for (const name of preferred) {
-    const folded = entries.find(
+    const matches = entries.filter(
       (e) => typeof e.filename === 'string' && asciiPathEqualsIgnoreCase(e.filename, name)
     );
-    if (folded) return folded;
+    if (matches.length > 1) {
+      throw new Error(
+        `malformed archive: ${name} appears ${matches.length} times: ${matches
+          .map((e) => `"${e.filename}"`)
+          .join(', ')}`
+      );
+    }
+    if (matches.length === 1) return matches[0];
   }
 
   return null;

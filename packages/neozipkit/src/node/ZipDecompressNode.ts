@@ -24,9 +24,18 @@ import { CMP_METHOD } from '../core/constants/Headers';
 import { HashCalculator } from '../core/components/HashCalculator';
 import { DecryptionStream, ZipCrypto } from '../core/encryption/ZipCrypto';
 import { AesCrypto } from '../core/encryption/AesCrypto';
+import { entryDecryption, skipsHashCheck } from '../core/encryption/readerPolicy';
 import { EncryptionMethod } from '../core/encryption/types';
 import { StreamingFileHandle } from '../core';
 import * as fs from 'fs';
+
+/** Result of testing one entry without writing it. */
+export interface EntryTestResult {
+  /** SHA-256 that was checked against the entry's 0x014E digest; unset when it has none. */
+  verifiedHash?: string;
+  /** SHA-256 of the uncompressed data, whether or not the entry declares one. */
+  contentSha256?: string;
+}
 
 /**
  * ZipDecompressNode - Node.js file-based decompression operations
@@ -157,7 +166,7 @@ export class ZipDecompressNode {
       skipHashCheck?: boolean;
       onProgress?: (bytes: number) => void;
     }
-  ): Promise<{ verifiedHash?: string }> {
+  ): Promise<EntryTestResult> {
     // Get fileHandle from zipkitNode
     const fileHandle = (this.zipkitNode as any).getFileHandle();
     
@@ -235,12 +244,10 @@ export class ZipDecompressNode {
     this.log(`Entry isEncrypted: ${(entry as any).isEncrypted}, has password: ${!!(this.zipkitNode as any)?.password}`);
     
     try {
+      const decryption = entryDecryption(entry, (this.zipkitNode as any)?.password);
       const writeStream = fs.createWriteStream(outputPath, { flags: 'w' });
-      const isEncrypted = (entry as any).isEncrypted && (this.zipkitNode as any)?.password;
-      const isFullPayloadCrypto =
-        entry.aesVersion > 0 || entry.cmpMethod === CMP_METHOD.AES_ENCRYPT || entry.neoCryptoAlgorithm > 0;
 
-      if (isEncrypted && isFullPayloadCrypto) {
+      if (decryption === 'aes') {
         // WinZip AES / NeoEncrypt: stream decrypt (HMAC verified at end of ciphertext)
         const dataStream = this.readCompressedDataStream(fileHandle, entry);
         const decrypted = AesCrypto.decryptStream(
@@ -248,16 +255,15 @@ export class ZipDecompressNode {
           entry.compressedSize,
           dataStream
         );
-        const skipHash = entry.aesVersion === 2 ? true : options?.skipHashCheck;
         await this.unCompressToFile(decrypted, entry, writeStream, {
-          skipHashCheck: skipHash,
+          skipHashCheck: skipsHashCheck(entry, options?.skipHashCheck),
           onProgress: options?.onProgress,
           outputPath
         });
       } else {
         let dataStream = this.readCompressedDataStream(fileHandle, entry);
 
-        if (isEncrypted) {
+        if (decryption === 'zipcrypto') {
           this.log(`Starting ZipCrypto decryption for entry: ${entry.filename}`);
           await DecryptionStream.prepareEntryForDecryption(fileHandle, entry);
           const encryptionMethod = (entry as any).encryptionMethod || EncryptionMethod.ZIP_CRYPTO;
@@ -300,26 +306,23 @@ export class ZipDecompressNode {
     this.log(`Entry isEncrypted: ${(entry as any).isEncrypted}, has password: ${!!(this.zipkitNode as any)?.password}`);
     
     try {
-      const isEncrypted = (entry as any).isEncrypted && (this.zipkitNode as any)?.password;
-      const isFullPayloadCrypto =
-        entry.aesVersion > 0 || entry.cmpMethod === CMP_METHOD.AES_ENCRYPT || entry.neoCryptoAlgorithm > 0;
+      const decryption = entryDecryption(entry, (this.zipkitNode as any)?.password);
 
-      if (isEncrypted && isFullPayloadCrypto) {
+      if (decryption === 'aes') {
         const dataStream = this.readCompressedDataStream(fileHandle, entry);
         const decrypted = AesCrypto.decryptStream(
           (this.zipkitNode as any).password,
           entry.compressedSize,
           dataStream
         );
-        const skipHash = entry.aesVersion === 2 ? true : options?.skipHashCheck;
         return await this.unCompressToBuffer(decrypted, entry, {
-          skipHashCheck: skipHash,
+          skipHashCheck: skipsHashCheck(entry, options?.skipHashCheck),
           onProgress: options?.onProgress
         });
       } else {
         let dataStream = this.readCompressedDataStream(fileHandle, entry);
 
-        if (isEncrypted) {
+        if (decryption === 'zipcrypto') {
           this.log(`Starting ZipCrypto decryption for entry: ${entry.filename}`);
           await DecryptionStream.prepareEntryForDecryption(fileHandle, entry);
           const encryptionMethod = (entry as any).encryptionMethod || EncryptionMethod.ZIP_CRYPTO;
@@ -352,31 +355,28 @@ export class ZipDecompressNode {
       skipHashCheck?: boolean;
       onProgress?: (bytes: number) => void;
     }
-  ): Promise<{ verifiedHash?: string }> {
+  ): Promise<EntryTestResult> {
     this.log(`testEntryInternal called for entry: ${entry.filename}`);
     this.log(`Entry isEncrypted: ${(entry as any).isEncrypted}, has password: ${!!(this.zipkitNode as any)?.password}`);
     
     try {
-      const isEncrypted = (entry as any).isEncrypted && (this.zipkitNode as any)?.password;
-      const isFullPayloadCrypto =
-        entry.aesVersion > 0 || entry.cmpMethod === CMP_METHOD.AES_ENCRYPT || entry.neoCryptoAlgorithm > 0;
+      const decryption = entryDecryption(entry, (this.zipkitNode as any)?.password);
 
-      if (isEncrypted && isFullPayloadCrypto) {
+      if (decryption === 'aes') {
         const dataStream = this.readCompressedDataStream(fileHandle, entry);
         const decrypted = AesCrypto.decryptStream(
           (this.zipkitNode as any).password,
           entry.compressedSize,
           dataStream
         );
-        const skipHash = entry.aesVersion === 2 ? true : options?.skipHashCheck;
         return await this.unCompressToTest(decrypted, entry, {
-          skipHashCheck: skipHash,
+          skipHashCheck: skipsHashCheck(entry, options?.skipHashCheck),
           onProgress: options?.onProgress
         });
       } else {
         let dataStream = this.readCompressedDataStream(fileHandle, entry);
 
-        if (isEncrypted) {
+        if (decryption === 'zipcrypto') {
           this.log(`Starting ZipCrypto decryption for entry: ${entry.filename}`);
           await DecryptionStream.prepareEntryForDecryption(fileHandle, entry);
           const encryptionMethod = (entry as any).encryptionMethod || EncryptionMethod.ZIP_CRYPTO;
@@ -585,7 +585,7 @@ export class ZipDecompressNode {
       skipHashCheck?: boolean;
       onProgress?: (bytes: number) => void;
     }
-  ): Promise<{ verifiedHash?: string }> {
+  ): Promise<EntryTestResult> {
     this.log(`unCompressToTest() called for entry: ${entry.filename}, method: ${entry.cmpMethod}`);
     
     // Decompress stream - processes one block at a time
@@ -608,39 +608,26 @@ export class ZipDecompressNode {
         }
       }
       
-      // Verify hash and return verified hash if SHA-256
+      // One pass over the payload yields the digest, the CRC and the v1 Merkle leaf
+      const contentSha256 = hashCalc.finalizeSHA256() ?? undefined;
+      const calculatedCRC = hashCalc.finalizeCRC32();
+      const leaf = hashCalc.finalizeMerkleLeafV1();
+
       if (!options?.skipHashCheck) {
         if (entry.sha256) {
-          const calculatedHash = hashCalc.finalizeSHA256();
-          const leaf = hashCalc.finalizeMerkleLeafV1();
-          if (leaf) entry.merkleLeafV1 = leaf;
-          this.log(`SHA-256 comparison: calculated=${calculatedHash}, stored=${entry.sha256}`);
-          if (calculatedHash !== entry.sha256) {
+          this.log(`SHA-256 comparison: calculated=${contentSha256}, stored=${entry.sha256}`);
+          if (contentSha256 !== entry.sha256) {
             throw new Error(Errors.INVALID_SHA256);
           }
-          this.log(`SHA-256 comparison: calculated=${calculatedHash}, stored=${entry.sha256}`);
-          // Return the verified hash
-          return { verifiedHash: calculatedHash };
         } else {
-          const calculatedCRC = hashCalc.finalizeCRC32();
-          const leaf = hashCalc.finalizeMerkleLeafV1();
-          if (leaf) entry.merkleLeafV1 = leaf;
           this.log(`CRC-32 comparison: calculated=${calculatedCRC}, stored=${entry.crc}`);
           if (calculatedCRC !== entry.crc) {
             throw new Error(Errors.INVALID_CRC);
           }
-          this.log(`CRC-32 comparison: calculated=${calculatedCRC}, stored=${entry.crc}`);
-          return { verifiedHash: undefined };
         }
-      } else {
-        const leaf = hashCalc.finalizeMerkleLeafV1();
-        if (leaf) entry.merkleLeafV1 = leaf;
-        if (entry.sha256 && hashCalc) {
-          const calculatedHash = hashCalc.finalizeSHA256();
-          return { verifiedHash: calculatedHash || undefined };
-        }
-        return { verifiedHash: undefined };
       }
+      if (leaf) entry.merkleLeafV1 = leaf;
+      return { verifiedHash: entry.sha256 ? contentSha256 : undefined, contentSha256 };
     } catch (error) {
       throw error;
     }

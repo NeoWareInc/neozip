@@ -237,13 +237,14 @@ describe('ZipReaderNode', () => {
     const zip = buildZipBufferSync([
       { name: 'café/日本.txt', data: Buffer.from('x'), method: 0, utf8Flag: true },
       { name: 'naïve.txt', data: Buffer.from('y'), method: 0, emitUnicodePath: true },
-      { name: 'lossy-é.txt', data: Buffer.from('z'), method: 0 },
+      { name: 'default-é.txt', data: Buffer.from('z'), method: 0 },
     ]);
     const r = ZipReaderNode.fromBuffer(zip);
     const names = r.entries().map((e) => e.name);
     expect(names[0]).toBe('café/日本.txt');
     expect(r.entries()[0].flags & 0x800).toBe(0x800);
     expect(names[1]).toBe('naïve.txt');
-    expect(names[2]).toBe('lossy-?.txt'); // default stays ASCII-only
+    expect(names[2]).toBe('default-é.txt'); // UTF-8 + bit 11 unless asked otherwise
+    expect(r.entries()[2].flags & 0x800).toBe(0x800);
   });
 });

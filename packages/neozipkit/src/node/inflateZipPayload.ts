@@ -3,9 +3,15 @@
  */
 
 import { inflateRawSync } from 'zlib';
+import { stripLegacyZstdPadding } from '../core/legacyZstdPadding';
 import { decompressSync } from './ZstdNode';
 
-export function inflateZipPayloadSync(method: number, compressed: Buffer): Buffer {
+/** `expectedSize` (central-directory size) lets legacy Zstandard padding be removed. */
+export function inflateZipPayloadSync(
+  method: number,
+  compressed: Buffer,
+  expectedSize?: number
+): Buffer {
   if (method === 0) {
     return Buffer.from(compressed);
   }
@@ -13,7 +19,8 @@ export function inflateZipPayloadSync(method: number, compressed: Buffer): Buffe
     return inflateRawSync(compressed);
   }
   if (method === 93) {
-    return decompressSync(compressed);
+    const out = decompressSync(compressed);
+    return expectedSize === undefined ? out : stripLegacyZstdPadding(out, expectedSize);
   }
   throw new Error(`unsupported compression method ${method}`);
 }

@@ -7,105 +7,55 @@ import * as path from 'path';
 import { minimatch } from 'minimatch';
 import Zipkit from 'neozipkit';
 import { ZipEntry } from 'neozipkit';
-import ZipkitNode from 'neozipkit/node';
+import ZipkitNode, { ZipCopyNode, ZipReaderNode } from 'neozipkit/node';
+import { TOKENIZED_METADATA } from 'neozip-blockchain';
+import { SUBMIT_METADATA, TIMESTAMP_METADATA } from 'neozip-blockchain/token-service';
+import { isPrunedArchive } from 'neozip-prune/blockchain';
+import { entryFilenameEquals, isMetaInfPath, TOKEN_NZIP_LEGACY, TS_SUBMIT_OTS, TIMESTAMP_OTS } from '../archive/meta-paths';
 import { ZipOptions, EOCDInfo, ZIP64EOCDInfo } from './types';
-import { log, logError, logDebug } from './utils';
+import { log, logError, logDebug, getTempDir, moveFileSync } from './utils';
 import { ZIP_EXIT_CODES, exitZip } from '../exit-codes';
 
 /**
- * Check if a file should be updated based on modification time
+ * Whether `-u` or `-f` should write a file: it is newer than its entry, or `-u` found no entry.
  */
-export async function shouldUpdateFile(entryName: string, fileStat: fs.Stats, existingArchive: Zipkit | null, isFreshen: boolean = false): Promise<boolean> {
-  if (!existingArchive) {
-    return !isFreshen; // No existing archive: add all files for update, add none for freshen
-  }
-
-  try {
-    const entries = existingArchive.getDirectory() || [];
-    const existingEntry = entries.find((entry: any) => entry.filename === entryName);
-    
-    if (!existingEntry) {
-      return !isFreshen; // File doesn't exist in archive: add it for update, skip it for freshen
-    }
-
-    // Compare modification times using milliseconds since 1970
-    // Prioritize extended timestamps (NTFS) over DOS timestamps
-    let existingTime: number;
-    
-    // First try extended timestamp (NTFS/Unix) - already in milliseconds since 1970
-    if ((existingEntry as any).ntfsTime && (existingEntry as any).ntfsTime.mtime) {
-      existingTime = (existingEntry as any).ntfsTime.mtime;
-    } else if ((existingEntry as any).extendedTime && (existingEntry as any).extendedTime.mtime) {
-      existingTime = (existingEntry as any).extendedTime.mtime;
-    } else if (existingEntry.parseDateTime && existingEntry.lastModTimeDate) {
-      // Use the parseDateTime method if available (same as neolist.ts)
-      const parsedDate = existingEntry.parseDateTime(existingEntry.lastModTimeDate);
-      existingTime = parsedDate ? parsedDate.getTime() : 0;
-    } else if (existingEntry.lastModTimeDate) {
-      existingTime = new Date(existingEntry.lastModTimeDate).getTime();
-    } else if (existingEntry.timeDateDOS) {
-      // timeDateDOS is in seconds since 1970, convert to milliseconds
-      existingTime = existingEntry.timeDateDOS * 1000;
-    } else {
-      // If we can't get the time, assume we should update
-      return true;
-    }
-    
-    const fileTime = fileStat.mtimeMs;
-
-    // Debug output for date comparison (can be enabled with DEBUG_UPDATE=1)
-    if (process.env.DEBUG_UPDATE) {
-      console.log(`Date comparison for ${entryName}:`);
-      console.log(`  File time: ${new Date(fileTime).toISOString()}`);
-      console.log(`  Archive time: ${new Date(existingTime).toISOString()}`);
-      console.log(`  File newer: ${fileTime > existingTime}`);
-      console.log(`  Timestamp sources:`, {
-        ntfsTime: (existingEntry as any).ntfsTime,
-        extendedTime: (existingEntry as any).extendedTime,
-        timeDateDOS: existingEntry.timeDateDOS,
-        lastModTimeDate: existingEntry.lastModTimeDate,
-        hasParseDateTime: !!existingEntry.parseDateTime
-      });
-    }
-
-    // Compare at second precision to avoid millisecond differences
-    const fileTimeSeconds = Math.floor(fileTime / 1000);
-    const existingTimeSeconds = Math.floor(existingTime / 1000);
-    return fileTimeSeconds > existingTimeSeconds; // Update if file is newer
-  } catch (error) {
-    // If we can't check, assume we should update
-    return true;
-  }
+export function shouldUpdateFile(fileStat: fs.Stats, existingEntry: ZipEntry | undefined, isFreshen: boolean = false): boolean {
+  if (!existingEntry) return !isFreshen;
+  const entryTime = existingEntry.getModifiedTime();
+  if (!entryTime) return true;
+  // DOS times are rounded down to two seconds
+  const unit = existingEntry.universalTime != null ? 1000 : 2000;
+  return Math.floor(fileStat.mtimeMs / unit) > Math.floor(entryTime.getTime() / unit);
 }
 
 /**
- * Load existing archive if it exists
+ * Open an archive that is about to be changed. Every entry must be readable from the
+ * central directory, because whatever is missed here would be lost in the new archive.
  */
-export function loadExistingArchive(archiveName: string, options?: ZipOptions): Zipkit | null {
-  if (!fs.existsSync(archiveName)) {
-    return null;
+export async function openArchiveForChange(archiveName: string): Promise<ZipkitNode> {
+  if (isPrunedArchive(archiveName)) {
+    throw new Error('pruned archives cannot be changed in place; extract it with "neozip prune extract" and create a new archive');
   }
-
-  try {
-    // Prefer the large-archive EOCD loader (streaming-friendly); fall back to buffer load.
-    // `--in-memory` is a deprecated no-op and does not change this path.
-    try {
-      const result = loadExistingArchiveLarge(archiveName);
-      if (result) {
-        return result;
-      }
-    } catch {
-      // Fall through to standard loader
-    }
-
-    const data = fs.readFileSync(archiveName);
-    const zip = new Zipkit();
-    zip.loadZip(data);
-    return zip;
-  } catch (error) {
-    // If we can't load the existing archive, treat it as new
-    return null;
+  const reader = ZipReaderNode.open(archiveName);
+  const expected = reader.entries().length;
+  reader.close();
+  const zip = new ZipkitNode();
+  const entries = await zip.loadZipFile(archiveName);
+  if (entries.length !== expected) {
+    await zip.closeFile();
+    throw new Error(`found ${entries.length} of ${expected} entries`);
   }
+  // Entries are copied as they are, headers included
+  for (const entry of entries) entry.isUpdated = false;
+  return zip;
+}
+
+/** Timestamp and token files, which stop being valid when the content changes (APPNOTE §8.6). */
+export function isProofEntry(name: string | null | undefined): boolean {
+  return (
+    entryFilenameEquals(name, TOKENIZED_METADATA, TOKEN_NZIP_LEGACY) ||
+    entryFilenameEquals(name, TIMESTAMP_OTS, TS_SUBMIT_OTS, SUBMIT_METADATA, TIMESTAMP_METADATA)
+  );
 }
 
 /**
@@ -369,45 +319,43 @@ export async function findOldestEntryTime(zip: any): Promise<Date | null> {
 
 /**
  * Move files (delete originals after successful ZIP creation)
+ *
+ * @param archivedFiles - Files that were written to the archive; nothing else is deleted
+ * @param inputs - Paths from the command line; directories among them are removed once empty
  */
-export async function moveFiles(files: string[], options: ZipOptions): Promise<void> {
+export async function moveFiles(archivedFiles: string[], inputs: string[], options: ZipOptions): Promise<void> {
   if (options.quiet) return; // Skip if quiet mode
   
   log('🗑️  Moving files (deleting originals)...', options);
   
-  for (const file of files) {
+  for (const file of archivedFiles) {
     try {
-      const stat = fs.statSync(file);
-      if (stat.isFile()) {
-        fs.unlinkSync(file);
-        if (options.verbose) {
-          log(`   deleted: ${file}`, options);
-        }
-      } else if (stat.isDirectory()) {
-        // For directories, delete all files recursively
-        const deleteRecursively = (dirPath: string): void => {
-          const entries = fs.readdirSync(dirPath);
-          for (const entry of entries) {
-            const fullPath = path.join(dirPath, entry);
-            const entryStat = fs.statSync(fullPath);
-            if (entryStat.isDirectory()) {
-              deleteRecursively(fullPath);
-            } else {
-              fs.unlinkSync(fullPath);
-              if (options.verbose) {
-                log(`   deleted: ${fullPath}`, options);
-              }
-            }
-          }
-          fs.rmdirSync(dirPath);
-          if (options.verbose) {
-            log(`   deleted: ${dirPath}/`, options);
-          }
-        };
-        deleteRecursively(file);
+      if (fs.lstatSync(file).isDirectory()) continue;
+      fs.unlinkSync(file);
+      if (options.verbose) {
+        log(`   deleted: ${file}`, options);
       }
     } catch (error) {
       logError(`Warning: Could not delete ${file}: ${error instanceof Error ? error.message : String(error)}`);
+    }
+  }
+
+  const removeEmptyDirs = (dir: string): void => {
+    for (const child of fs.readdirSync(dir, { withFileTypes: true })) {
+      if (child.isDirectory()) removeEmptyDirs(path.join(dir, child.name));
+    }
+    if (fs.readdirSync(dir).length === 0) {
+      fs.rmdirSync(dir);
+      if (options.verbose) {
+        log(`   deleted: ${dir}/`, options);
+      }
+    }
+  };
+  for (const input of inputs) {
+    try {
+      if (fs.existsSync(input) && fs.lstatSync(input).isDirectory()) removeEmptyDirs(input);
+    } catch (error) {
+      logError(`Warning: Could not delete ${input}: ${error instanceof Error ? error.message : String(error)}`);
     }
   }
   
@@ -426,13 +374,12 @@ export async function deleteFromArchive(archiveName: string, filesToDelete: stri
   log(`🗑️  Deleting files from: ${archiveName}`, options);
   log(`📁 Files to delete: ${filesToDelete.length} file(s)`, options);
 
+  const tempName = path.join(getTempDir(options), `${path.basename(archiveName)}.tmp.${process.pid}.${Date.now()}`);
   try {
-    // Read the existing archive
-    const zipData = fs.readFileSync(archiveName);
-    const zip = new Zipkit();
-    zip.loadZip(zipData);
-    
-    const entries = zip.getDirectory() || [];
+    const zip = await openArchiveForChange(archiveName);
+    const entries = [...zip.getDirectory()];
+    const archiveComment = zip.getZipComment() ?? '';
+    await zip.closeFile();
     const originalCount = entries.length;
     
     if (options.debug) {
@@ -469,105 +416,37 @@ export async function deleteFromArchive(archiveName: string, filesToDelete: stri
       exitZip(ZIP_EXIT_CODES.NO_FILES_MATCHED);
     }
 
-    if (entriesToDelete.length === originalCount) {
+    const contentChanged = entriesToDelete.some((name) => !isMetaInfPath(name));
+    const proofs = contentChanged
+      ? entries.filter((e) => isProofEntry(e.filename) && !entriesToDelete.includes(e.filename))
+      : [];
+    const isKept = (e: ZipEntry): boolean => !entriesToDelete.includes(e.filename) && !proofs.some((p) => p.filename === e.filename);
+    const remainingCount = entries.filter(isKept).length;
+
+    if (remainingCount === 0) {
       // If we're deleting all files, just delete the archive
       fs.unlinkSync(archiveName);
       log('✅ Archive deleted (all files removed)', options);
       return;
     }
 
-    // Create new archive without the deleted files
-    const newZip = new ZipkitNode();
-    const outParts: Buffer[] = [];
-    
-    // Build entries list for new archive
-    const newEntries: ZipEntry[] = [];
-    for (const entry of entries) {
-      if (!entriesToDelete.includes(entry.filename)) {
-        // Copy entry to new archive
-        const newEntry = new ZipEntry(entry.filename);
-        Object.assign(newEntry, entry);
-        
-        // Copy the file data from the existing archive
-        try {
-          const existingData = await (async () => {
-            try {
-              const kit = new ZipkitNode();
-              kit.loadZip(zipData);
-              return await kit.extract(entry);
-            } catch {
-              return null;
-            }
-          })();
-          if (existingData) {
-            (newEntry as any).fileBuffer = existingData;
-            newEntry.isUpdated = true;
-          }
-        } catch (error) {
-          if (options.verbose) {
-            log(`warning: Could not copy entry ${entry.filename}`, options);
-          }
-        }
-        
-        newEntries.push(newEntry);
-      }
-    }
+    // Copy the other entries byte for byte, then replace the archive in one step
+    fs.mkdirSync(path.dirname(tempName), { recursive: true });
+    const copier = new ZipCopyNode();
+    const { copiedEntries } = await copier.copyZipEntriesOnly(archiveName, tempName, { entryFilter: isKept });
+    for (const entry of copiedEntries) entry.isUpdated = false;
+    copier.writeCentralDirectoryAndEOCD(tempName, copiedEntries, { zipComment: archiveComment });
+    fs.chmodSync(tempName, fs.statSync(archiveName).mode & 0o777);
+    moveFileSync(tempName, archiveName);
 
-    // Build ZIP file data using ZipCompress
-    let currentOffset = 0;
-    const zipDataChunks: Buffer[] = [];
-    
-    for (const entry of newEntries) {
-      if ((entry as any).fileBuffer) {
-        // Entry has pre-loaded buffer
-        const fileData = (entry as any).fileBuffer;
-        
-        // Compress the data using ZipCompress
-        const compressedData = await newZip.compressFileBuffer(entry, fileData, {
-          level: 6,
-          useZstd: true,
-          useSHA256: false
-        });
-        
-        // Set local header offset
-        entry.localHdrOffset = currentOffset;
-        
-        // Add to ZIP
-        zipDataChunks.push(compressedData);
-        currentOffset += compressedData.length;
-      }
+    for (const proof of proofs) {
+      log(`Removed ${proof.filename}: it does not match the changed content`, options);
     }
-    
-    // Build central directory
-    const centralDirChunks: Buffer[] = [];
-    for (const entry of newEntries) {
-      const centralDirEntry = entry.centralDirEntry();
-      centralDirChunks.push(centralDirEntry);
-    }
-    const centralDir = Buffer.concat(centralDirChunks);
-    
-    // Build end of central directory
-    const endOfCentralDir = Buffer.alloc(22);
-    endOfCentralDir.writeUInt32LE(0x06054b50, 0); // Signature
-    endOfCentralDir.writeUInt16LE(0, 4); // This disk
-    endOfCentralDir.writeUInt16LE(0, 6); // Disk with CD
-    endOfCentralDir.writeUInt16LE(newEntries.length, 8); // Entries on this disk
-    endOfCentralDir.writeUInt16LE(newEntries.length, 10); // Total entries
-    endOfCentralDir.writeUInt32LE(centralDir.length, 12); // CD size
-    endOfCentralDir.writeUInt32LE(currentOffset, 16); // CD offset
-    endOfCentralDir.writeUInt16LE(0, 20); // Comment length
-    
-    // Combine everything
-    const compressedZipData = Buffer.concat(zipDataChunks);
-    const newZipData = Buffer.concat([compressedZipData, centralDir, endOfCentralDir]);
-    
-    fs.writeFileSync(archiveName, newZipData);
-    
-    const remainingCount = originalCount - entriesToDelete.length;
     log(`✅ Deleted ${entriesToDelete.length} file(s) from archive`, options);
     log(`📁 Remaining files: ${remainingCount}`, options);
     
   } catch (error) {
+    fs.rmSync(tempName, { force: true });
     console.error(`Error: Failed to delete files from archive: ${error instanceof Error ? error.message : String(error)}`);
     exitZip(ZIP_EXIT_CODES.CANT_WRITE_ARCHIVE);
   }
