@@ -793,6 +793,8 @@ export function validateContractAddress(
   }
 
   const expectedAddress = networkConfig.address;
+  // Tokens minted on Base Mainnet before v2.51 stay at the v2.10 contract (AppNote §8.1)
+  const legacyAddress = networkConfig.chainId === 8453 ? LEGACY_BASE_MAINNET_NFT_V210 : undefined;
 
   // Normalize addresses for comparison (Ethereum addresses are case-insensitive)
   // Use ethers.js getAddress() to normalize both addresses to checksum format
@@ -820,7 +822,10 @@ export function validateContractAddress(
   }
 
   // Compare normalized addresses
-  if (normalizedProvided.toLowerCase() !== normalizedExpected.toLowerCase()) {
+  if (
+    normalizedProvided.toLowerCase() !== normalizedExpected.toLowerCase() &&
+    normalizedProvided.toLowerCase() !== legacyAddress?.toLowerCase()
+  ) {
     if (debug) {
       console.log(`[DEBUG] Contract address mismatch:`);
       console.log(`[DEBUG]   Provided: ${normalizedProvided}`);
@@ -833,7 +838,7 @@ export function validateContractAddress(
   }
 
   if (debug) {
-    console.log(`[DEBUG] Contract address validation passed: ${normalizedProvided} matches expected address for network`);
+    console.log(`[DEBUG] Contract address validation passed: ${normalizedProvided} is a known contract for network`);
   }
 
   return { success: true };

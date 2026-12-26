@@ -1,6 +1,6 @@
 import * as neoBlockchainNs from "neozip-blockchain";
 const neoBlockchain = neoBlockchainNs as any;
-const { getChainIdByName, getNetworkByName, getContractConfig } = neoBlockchain;
+const { getChainIdByName, getNetworkByName } = neoBlockchain;
 
 export interface TimestampMetadataLike {
   digest?: string;
@@ -54,7 +54,6 @@ export function enrichTimestampMetadata<T extends TimestampMetadataLike>(
   );
   const chainId = getChainIdByName(networkSlug);
   const networkConfig = getNetworkByName(networkSlug);
-  const contractConfig = chainId ? getContractConfig(chainId) : null;
 
   const enriched = { ...metadata };
 
@@ -69,12 +68,8 @@ export function enrichTimestampMetadata<T extends TimestampMetadataLike>(
     enriched.network = networkConfig.network;
   }
 
-  if (!enriched.contractAddress && contractConfig?.address) {
-    enriched.contractAddress = contractConfig.address;
-  } else if (
-    !enriched.contractAddress &&
-    networkConfig?.registryAddress
-  ) {
+  // Timestamps are anchored in the timestamp registry, not in the NFT contract (APPNOTE §8.3)
+  if (!enriched.contractAddress && networkConfig?.registryAddress) {
     enriched.contractAddress = networkConfig.registryAddress;
   }
 

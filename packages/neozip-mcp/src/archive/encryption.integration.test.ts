@@ -71,9 +71,10 @@ describe("encrypted archive round-trip", () => {
     const entry = entries.find((e: { isDirectory?: boolean }) => !e.isDirectory);
     assert.ok(entry);
     const badPath = path.join(tmpDir, "out-no-password.txt");
-    await zip.extractEntryToPath(entry, badPath, { skipHashCheck: true });
-    const text = await fs.promises.readFile(badPath, "utf8");
-    assert.ok(!text.includes("encrypted fixture content"));
+    const result = await zip.extractEntryToPath(entry, badPath, { skipHashCheck: true });
+    assert.equal(result.success, false);
+    assert.match(String(result.error), /password/);
+    assert.equal(fs.existsSync(badPath), false);
   });
 
   it("verifyEncryptedArchivePassword accepts correct password", async () => {

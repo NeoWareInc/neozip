@@ -15,6 +15,7 @@ import { SUBMIT_METADATA, TIMESTAMP_METADATA } from 'neozip-blockchain/token-ser
 import chalk from 'chalk';
 import ora from 'ora';
 
+import { encryptionLabel, readPruneRealMethod } from './archive/entry-labels';
 import { APP_VERSION, APP_RELEASE_DATE } from './version';
 import { ZIPINFO_EXIT_CODES, exitZipinfo } from './exit-codes';
 import { detectOutputFormat, setOutputFormat, isJsonOutput, emitResult } from './cli/output';
@@ -196,19 +197,6 @@ function entryExtraField(entry: {
   centralExtra?: Buffer | null;
 }): Buffer | null {
   return entry.extraField ?? entry.centralExtra ?? null;
-}
-
-function readPruneRealMethod(extraField?: Buffer | null): number | null {
-  if (!extraField || extraField.length < 4) return null;
-  for (let i = 0; i + 4 <= extraField.length;) {
-    const id = extraField.readUInt16LE(i);
-    const len = extraField.readUInt16LE(i + 2);
-    if (id === 0x034e && len >= 4 && i + 4 + len <= extraField.length) {
-      if (extraField.readUInt8(i + 4) === 1) return extraField.readUInt16LE(i + 6);
-    }
-    i += 4 + len;
-  }
-  return null;
 }
 
 /** List label: `prune/zstd`, `prune-item/stored`, or plain method name. */
@@ -730,10 +718,8 @@ function outputVerbose(entries: ZipEntry[], archivePath: string, zip: any, optio
     
     entry.showVerboseInfo();
 
-    if (entry.isEncrypted) {
-      const method = (entry as any).aesVersion > 0 ? 'AES-256' : 'PKZIP';
-      log(`  Encryption method: ${method}`, options);
-    }
+    const encryption = encryptionLabel(entry);
+    if (encryption) log(`  Encryption method: ${encryption}`, options);
 
     log('', options);
   });

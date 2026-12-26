@@ -1,9 +1,7 @@
 import * as fs from "fs";
 import * as os from "os";
 import * as path from "path";
-import { ZipCopyNode, crc32 } from "neozipkit/node";
 import {
-  createTimestampMetadataEntry,
   submitDigest,
   extractTimestampData,
   findMetadataEntry,
@@ -16,8 +14,15 @@ import {
 } from "neozip-blockchain/token-service";
 import * as neoBlockchainNs from "neozip-blockchain";
 const neoBlockchain = neoBlockchainNs as any;
-const { getChainIdByName, getContractConfig } = neoBlockchain as any;
-import { TOKENIZED_METADATA } from "neozip-blockchain";
+const { getChainIdByName } = neoBlockchain as any;
+import { readSidecarsFromPath } from "neozip-blockchain/archive";
+import {
+  buildSubmitSidecar,
+  buildTimestampSidecar,
+  buildTokenSidecar,
+  writeSidecars,
+  type Sidecar,
+} from "neozip-blockchain/sidecars";
 import { ZipkitNode } from "../neozipkit-node.js";
 import { computeMerkleRoot } from "./merkle.js";
 import { mintArchiveToken } from "./mint-archive.js";
@@ -31,92 +36,37 @@ export interface ArchiveBlockchainOptions {
   network?: string;
 }
 
-function createTokenMetadataZipEntry(
-  zipkit: InstanceType<typeof ZipkitNode>,
-  tokenMetadata: Record<string, unknown>
-): any | null {
-  try {
-    const buffer = Buffer.from(JSON.stringify(tokenMetadata, null, 2), "utf-8");
-    const entry = zipkit.createZipEntry?.(TOKENIZED_METADATA);
-    if (!entry) return null;
-
-    entry.crc = crc32(buffer);
-    entry.uncompressedSize = buffer.length;
-    entry.compressedSize = buffer.length;
-    entry.cmpMethod = 0;
-    entry.realCmpMethod = 0;
-    entry.fileBuffer = buffer;
-    entry.isMetaData = true;
-    return entry;
-  } catch {
-    return null;
-  }
-}
-
-function normalizeStoredMetadataEntry(entry: any): void {
-  entry.cmpMethod = entry.cmpMethod ?? 0;
-  entry.realCmpMethod = 0;
-  if (entry.fileBuffer && Buffer.isBuffer(entry.fileBuffer)) {
-    entry.compressedSize = entry.fileBuffer.length;
-    entry.uncompressedSize = entry.fileBuffer.length;
-  }
-}
-
-export async function appendStoredEntries(
+/**
+ * Write a sidecar into a copy of `sourcePath`, then move the copy to `outputPath`. Sidecars that
+ * the new one supersedes are removed and manifest profiles are kept in step (APPNOTE §8.4).
+ */
+async function writeSidecarTo(
   sourcePath: string,
   outputPath: string,
-  storedEntries: any[]
+  sidecar: Sidecar
 ): Promise<void> {
-  if (storedEntries.length === 0) {
-    throw new Error("No metadata entries to append");
-  }
-
-  const replaceNames = new Set(
-    storedEntries.map((entry) => entry.filename || entry.fileName)
-  );
-
-  const copyNode = new ZipCopyNode();
   // Beside the output, so the final rename never crosses filesystems (EXDEV)
   const tempPath = path.join(
     path.dirname(outputPath),
     `.neozip-mcp-meta-${process.pid}-${Date.now()}-${path.basename(outputPath)}`
   );
-
   try {
-    const { copiedEntries } = await copyNode.copyZipEntriesOnly(
-      sourcePath,
-      tempPath,
-      {
-        entryFilter: (entry: { filename?: string; fileName?: string }) => {
-          const name = entry.filename || entry.fileName || "";
-          return !replaceNames.has(name);
-        },
-      }
-    );
-
-    const destFd = fs.openSync(tempPath, "r+");
-    let offset = fs.fstatSync(destFd).size;
-    const allEntries = [...copiedEntries];
-
-    for (const entry of storedEntries) {
-      normalizeStoredMetadataEntry(entry);
-      entry.localHdrOffset = offset;
-      const localHeader = entry.createLocalHdr();
-      fs.writeSync(destFd, localHeader, 0, localHeader.length, offset);
-      offset += localHeader.length;
-      fs.writeSync(destFd, entry.fileBuffer, 0, entry.fileBuffer.length, offset);
-      offset += entry.fileBuffer.length;
-      entry.compressedSize = entry.fileBuffer.length;
-      allEntries.push(entry);
-    }
-
-    fs.closeSync(destFd);
-    copyNode.writeCentralDirectoryAndEOCD(tempPath, allEntries, {});
-
+    fs.copyFileSync(sourcePath, tempPath);
+    await writeSidecars(tempPath, { add: [sidecar] });
     fs.renameSync(tempPath, outputPath);
-  } catch (err) {
-    if (fs.existsSync(tempPath)) fs.unlinkSync(tempPath);
-    throw err;
+  } finally {
+    fs.rmSync(tempPath, { force: true });
+  }
+}
+
+/** Refuse to replace a confirmed timestamp or token that still matches the content (APPNOTE §8.4). */
+function assertNotAlreadyProven(archivePath: string, merkleRoot: string): void {
+  const { timestamp, token } = readSidecarsFromPath(archivePath);
+  const normalize = (root: unknown) => String(root ?? "").toLowerCase().replace(/^0x/, "");
+  if ([timestamp?.digest, token?.merkleRoot].some((r) => normalize(r) === normalize(merkleRoot))) {
+    throw new Error(
+      "Archive already has a timestamp or token bound to this Merkle root; stamping again would replace it."
+    );
   }
 }
 
@@ -183,10 +133,6 @@ async function submitArchiveTimestamp(
     response.chainId ||
     (response.network ? getChainIdByName(response.network) : chainId) ||
     0;
-  const contractConfig = resolvedChainId
-    ? getContractConfig(resolvedChainId)
-    : null;
-
   const timestampMetadata = enrichTimestampMetadata(
     {
       digest: response.digest,
@@ -194,7 +140,6 @@ async function submitArchiveTimestamp(
         response.status === "confirmed"
           ? ("confirmed" as const)
           : ("pending" as const),
-      contractAddress: contractConfig?.address || "",
       network: response.network || network,
       chainId: resolvedChainId,
       batchId: response.batchId ?? undefined,
@@ -223,6 +168,8 @@ export async function embedTimestampMetadata(
     );
   }
 
+  assertNotAlreadyProven(archivePath, merkleRoot);
+
   const timestampMetadata = await submitArchiveTimestamp(
     merkleRoot,
     config,
@@ -233,17 +180,11 @@ export async function embedTimestampMetadata(
     throw new Error("Token Service failed to create timestamp metadata.");
   }
 
-  const zip = new ZipkitNode();
-  const metadataEntry = createTimestampMetadataEntry(
-    zip,
-    timestampMetadata as Parameters<typeof createTimestampMetadataEntry>[1]
-  );
-  if (!metadataEntry) {
-    throw new Error("Failed to build timestamp metadata entry.");
-  }
-  normalizeStoredMetadataEntry(metadataEntry);
-
-  await appendStoredEntries(archivePath, archivePath, [metadataEntry]);
+  const sidecar =
+    timestampMetadata.status === "confirmed"
+      ? buildTimestampSidecar(timestampMetadata)
+      : buildSubmitSidecar(timestampMetadata);
+  await writeSidecarTo(archivePath, archivePath, sidecar);
 
   return {
     merkleRoot,
@@ -279,16 +220,7 @@ export async function embedTokenMetadata(
     throw new Error("Mint succeeded but token metadata was not produced.");
   }
 
-  const zip = new ZipkitNode();
-  const metadataEntry = createTokenMetadataZipEntry(
-    zip,
-    result.tokenMetadata as unknown as Record<string, unknown>
-  );
-  if (!metadataEntry) {
-    throw new Error("Failed to build TOKEN.NZIP metadata entry.");
-  }
-
-  await appendStoredEntries(archivePath, archivePath, [metadataEntry]);
+  await writeSidecarTo(archivePath, archivePath, buildTokenSidecar(result.tokenMetadata));
 
   return {
     merkleRoot,
@@ -445,17 +377,7 @@ export async function upgradeTimestampArchive(
     config.network
   );
 
-  const zipkit = new ZipkitNode();
-  const metadataEntry = createTimestampMetadataEntry(
-    zipkit,
-    confirmedMetadata as unknown as Parameters<typeof createTimestampMetadataEntry>[1]
-  );
-  if (!metadataEntry) {
-    throw new Error("Failed to build confirmed timestamp metadata entry.");
-  }
-  normalizeStoredMetadataEntry(metadataEntry);
-
-  await appendStoredEntries(inputPath, outputPath, [metadataEntry]);
+  await writeSidecarTo(inputPath, outputPath, buildTimestampSidecar(confirmedMetadata));
 
   const merkleRoot = await loadArchiveMerkleRoot(outputPath);
 

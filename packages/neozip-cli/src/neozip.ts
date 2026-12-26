@@ -1038,11 +1038,11 @@ async function main(): Promise<void> {
     }
 
     // Create ZIP archive
-    await createZip(archive, files, options);
+    const archivedFiles = await createZip(archive, files, options);
 
     // Move files if requested (delete originals after successful compression)
     if (options.move) {
-      await moveFiles(files, options);
+      await moveFiles(archivedFiles, files, options);
     }
 
     log('✓ NeoZip completed successfully', options);

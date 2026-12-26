@@ -3,25 +3,23 @@
 | | |
 | :---- | :---- |
 | **Format** | `.nzip` (ZIP profile) |
-| **Specification version** | **0.99.0** |
-| **Status** | Pre-release (open-source review draft for 1.0.0) — extends PKWARE APPNOTE 6.3.10 |
-| **Document date** | 2026-12-21 |
+| **Specification version** | **1.0.0** |
+| **Status** | Release — extends PKWARE APPNOTE 6.3.10 |
+| **Document date** | 2026-12-26 |
 | **Source** | `NEOZIP_APPNOTE.md` at the root of the NeoZip monorepo |
 | **Canonical publication** | [https://neozip.io/spec/appnote](https://neozip.io/spec/appnote) |
 | **Version history (web)** | [https://neozip.io/spec/appnote/history](https://neozip.io/spec/appnote/history) |
 | **Base specification** | [APPNOTE.TXT](https://pkware.cachefly.net/webdocs/casestudies/APPNOTE.TXT) (PKWARE `.ZIP` File Format Specification, Version 6.3.10) |
 | **Related** | [ZIPWIKI_APPNOTE.md](https://github.com/NeoWareInc/format-specs/blob/main/ZIPWIKI_APPNOTE.md) (ZipWiki AI / `wiki/` extensions) · [OKF_SPEC.md](https://github.com/NeoWareInc/format-specs/blob/main/OKF_SPEC.md) · [OKF_ZIPWIKI_VS_SPEC.md](https://github.com/NeoWareInc/format-specs/blob/main/OKF_ZIPWIKI_VS_SPEC.md) |
 
-This copy is NeoZip Application Note **0.99.0**, a **pre-release** revision.
-It re-audits every section against the NeoZip open-source reference
-implementations (`neozipkit`, `neozip-cli`, `neozip-wiki`, `neozip-prune`,
-`neozip-blockchain`, `neozip-mcp`) and documents the full ZipWiki and part
-pruning wire formats. Revision **1.0.0** will be the first Application Note
-published with the open-source NeoZip code; until then, normative text in this
-revision may still change in response to review. Where a reference
-implementation currently deviates from this text, the deviation is tracked as
-an implementation bug to fix before 1.0.0, and the relevant section says how
-readers tolerate archives already written that way.
+This copy is NeoZip Application Note **1.0.0**, the first Application Note
+published with the open-source NeoZip code. It re-audits every section against
+the NeoZip open-source reference implementations (`neozipkit`, `neozip-cli`,
+`neozip-wiki`, `neozip-prune`, `neozip-blockchain`, `neozip-mcp`) and documents
+the full ZipWiki and part pruning wire formats. Where a reference
+implementation currently deviates from this text, the deviation is an
+implementation bug, and the relevant section says how readers tolerate
+archives already written that way.
 
 The latest revision is always published at **https://neozip.io/spec/appnote**;
 earlier revisions and the full change log are linked from
@@ -83,8 +81,7 @@ live in
 *Informative:* the reference implementations are the `neozipkit` library, the
 `neozip` command-line tools (`neozip-cli`), `neozip-blockchain`, `neozip-prune`,
 and `neozip-wiki`. Where they do not yet follow a normative rule of this
-revision, the rule stands and the implementation is expected to change before
-1.0.0.
+revision, the rule stands and the implementation is expected to change.
 
 ---
 
@@ -642,7 +639,7 @@ manifests from other tools still load.
 | Field | Type | Description |
 | :---- | :---- | :---- |
 | `format` | string | **MUST** be exactly `"neozip"` |
-| `specVersion` | string | Non-empty string naming the **minimum** revision of this Application Note needed to interpret the manifest, in `MAJOR.MINOR.PATCH` form. ZipWiki AI-root packages **MUST** use at least `"0.2.0"`. Writers targeting this revision **MAY** emit `"0.99.0"` |
+| `specVersion` | string | Non-empty string naming the **minimum** revision of this Application Note needed to interpret the manifest, in `MAJOR.MINOR.PATCH` form. ZipWiki AI-root packages **MUST** use at least `"0.2.0"`. Writers targeting this revision **MAY** emit `"1.0.0"` |
 | `createdAt` | string | Creation time as an RFC 3339 `date-time` in UTC (`Z` suffix), e.g. `"2026-12-21T19:55:00.000Z"` |
 
 Rules:
@@ -1283,7 +1280,8 @@ Rules:
    verify the fetched payload against every recorded `crc32`, `sha256`, and
    `size` before treating the payload as verified or writing it to a caller
    destination; if neither `crc32`, `sha256`, nor `size` was recorded, the
-   fetched bytes **MUST** be reported as unverified (`verified: false`).
+   fetched bytes **MUST** be reported as unverified (`verified: false`). A tool
+   **MAY** still write unverified bytes to a destination the caller named.
    `mtime` is advisory.
 6. **Distinct from `0x4f4c`:** Extra Field `0x014F` is distinct from
    PKWARE/Xceed `0x4f4c` (“original location”); readers **MUST** ignore unknown
@@ -1755,10 +1753,10 @@ writers **SHOULD** default to Zstandard (93) for content entries; libraries
 **MAY** default to Deflate for interop. Compression level is not recorded on
 the wire.
 
-*Informative:* `neozip-cli`, `neozip-prune`, and the `neozipkit` buffer/file
-writers default to Zstandard; the CLI maps its levels 1–9 onto Zstandard levels
-(default 6 → Zstandard 12). The older `neozipkit` streaming compressor defaults
-to Deflate and switches Zstandard entries smaller than 100 bytes to Store.
+*Informative:* `neozip-cli`, `neozip-prune`, and `buildZipBuffer` in `neozipkit`
+default to Zstandard; the CLI maps its levels 1–9 onto Zstandard levels
+(default 6 → Zstandard 12). The `neozipkit` streaming writers default to Deflate
+and store entries smaller than 100 bytes when Zstandard is requested.
 
 **Other PKWARE methods** (1–7, 9, 10, 12, 14, 18, 19, …) are not written by
 NeoZip writers. NeoZip readers that do not implement one **MUST** report an
@@ -1898,6 +1896,8 @@ offsets, or entry counts require them) containing up to five member kinds:
 5. **Prune manifest** (`META-INF/PRUNE.NZIP`):
    - **REQUIRED** in every archive that uses part pruning; UTF-8 JSON compressed
      with Store (`0`), Deflate (`8`), or Zstd (`93`) per §9.1.1 (§9.1.2.9).
+   - Readers **MUST** reject an archive that has a method 208 or 209 entry but
+     no prune manifest as malformed.
    - Writers **MUST** emit the canonical uppercase paths `META-INF/PRUNE.NZIP`,
      `META-INF/PRUNE/FLATE.NZFP`, and `META-INF/PRUNE/ITEMS/<TYPE>-<CRC32>.PRN`;
      readers **MUST** apply the §1.3 ASCII case-insensitive discovery and
@@ -2249,9 +2249,9 @@ compatibility.
   - `restoredParts` (array, OPTIONAL, `"parts"` entries): inspection summary of
     `restorationEntry` rows (`name`, `type`, `crc32`, `skeletonOffset`,
     `compressedSize`, `uncompressedSize`, `method`, plus for v3 entries `kind`,
-    optional `presetId`, and `flatePieces` count; writers **SHOULD** omit raw
-    `reconBlob` bytes or encode them compactly rather than expanding byte
-    arrays).
+    optional `presetId`, `flatePieces` count and `reconBytes`, the byte length of
+    the `reconBlob`; writers **SHOULD** omit the raw `reconBlob` bytes, because
+    the `NZP1` entry already holds them).
 
 ##### 9.1.2.10 Extraction and verification procedure
 
@@ -2941,18 +2941,17 @@ When present, archives declare `specVersion` in `META-INF/manifest.json`.
 Readers **SHOULD** best-effort older versions rather than refuse. Absence of
 `manifest.json` does not affect L1–L3 validity.
 
-**Road to 1.0.0.** Revision **0.99.x** is the pre-release line for the first
-open-source Application Note. 0.99.x revisions describe the wire format as
-written by the reference implementations, correct earlier text that did not
-match it, and fill in layouts that were previously informal (ZipWiki text
-primaries, the OKF topic pages, the complete part-pruning `NZP1` / `NZFP` /
-`PRUNE.NZIP` formats, Token Service sidecar schemas, and X25519 recipients).
-They add no new wire features. Archives written to 0.3.0–0.6.0 remain valid
-under 0.99.0 except where a section explicitly calls an older behavior a
-deviation, and readers **SHOULD** accept those archives as each section
-describes. Revision **1.0.0** will freeze this text as the first open-source
-Application Note once the reference implementations conform; after 1.0.0 the
-change rules in the table above apply with semantic versioning.
+**1.0.0.** Revision **1.0.0** is the first open-source Application Note,
+published with the first open-source NeoZip release. It freezes the 0.99.0
+audit text: it describes the wire format as written by the reference
+implementations, corrects earlier text that did not match it, and fills in
+layouts that were previously informal (ZipWiki text primaries, the OKF topic
+pages, the complete part-pruning `NZP1` / `NZFP` / `PRUNE.NZIP` formats, Token
+Service sidecar schemas, and X25519 recipients). Archives written to 0.3.0–0.6.0
+remain valid under 1.0.0 except where a section explicitly calls an older
+behavior a deviation, and readers **SHOULD** accept those archives as each
+section describes. After 1.0.0 the change rules in the table above apply with
+semantic versioning.
 
 Core crypto (L1–L3) and recipient access (**+Access**) remain compatible with
 NeoZipKit Application Note **0.1.1** for Merkle algorithms, Extra Fields,
@@ -2980,6 +2979,7 @@ One row per released revision. The 0.3.0 row summarizes changes since
 
 | Date | Version | Change |
 | :---- | :---- | :---- |
+| 2026-12-26 | **1.0.0** | **First open-source Application Note.** Freezes the 0.99.0 audit text as the specification published with the first open-source NeoZip release (§13). Clarifies that a tool **MAY** write unverified origin bytes when no checksum or size was recorded (§7.1.1.2), that readers **MUST** reject method 208 or 209 entries without `META-INF/PRUNE.NZIP` (§9.1.2), and that prune-manifest `restoredParts` record `reconBytes` rather than raw `reconBlob` (§9.1.2.9). |
 | 2026-12-21 | **0.99.0** (pre-release) | **Open-source pre-release audit.** Every section re-checked against the open-source reference implementations; 1.0.0 will be the first open-source Application Note (§13). **ZipWiki:** restored text and unindexed primaries (§3.2.2) with the exact extension and basename lists and the write-time sniff and read-time scan cap; `0x014F` placed on the primary itself when it has no parse and **MUST** be in the central directory (§7.1.1); `ai.root` / `ai.parsedDir` honored by readers; `wiki/okf/topics/{tag}.md` pages, `ai.originalBytes`, `ai.okf.profiles`, `ai.primaries[].okfProfile` / `.parser`, `documentType` values, parser `tier` / `credential` / `"mixed"`, `.epub` as omittable, the `.zipwiki` extension (§2.3, §3–§6); OKF `sources[].resource` **MUST NOT** contain host filesystem paths (§6.3); parser telemetry (§4.5.1–§4.5.3) marked optional. **Part pruning:** §9.1.2 rewritten as a complete wire spec — corrected `restorationEntry` field order, full v2/v3 kind trailers and piece layout, chunked skeletons, `partType` and zlib-exact preset tables, NZFP v1/v2 layouts, `PRUNE.NZIP` schema, `matchMode` fallback, `reconBlobId` reserved; `FLATE.NZFP` **MUST** be Stored; `+Prune` conformance row (§11). **Core:** directory entries excluded from Merkle leaves; no root for zero content entries; v1-then-v0 verification (§7.2–§7.5); `0x014E` / `0x034E` **MUST** be in the central directory; full Extra Field registry (§7.1); `0x024E` byte layout (§9.2.1); WinZip AES-256 only (§9.2.2); new §9.4 Zip64, §9.5 name encoding (bit 11 / `0x7075`), §9.6 platform extras, §9.7 timestamps, §9.8 data descriptors, §9.9 legacy Zstandard frames; `META-INF/**` **MUST NOT** be encrypted; reserved-name table lists `ACCESS.NZIP`, `PRUNE.NZIP`, legacy `NZIP.TOKEN` and obsolete `*.OTS` (§1.1, §1.3). **Blockchain:** Token Service timestamping (§8.4) remains active and normative; `TS-SUBMIT.NZIP` / `TIMESTAMP.NZIP` carry the archive root in `digest` and `TIMESTAMP.NZIP.merkleRoot` is the batch root, verified by sorted-pair Keccak-256 (§8.3.1, §8.3.2, §8.4.2); full `TOKEN.NZIP` schema including `timestampProof`; five-network table (§8.1). **Recipients:** X25519 and `zipstamp` recipients with exact HKDF parameters for both curves; `ACCESS.NZIP` **MUST** be Stored and unencrypted (§9.3). **Per-entry verification:** a verified `0x014E` SHA-256 takes the place of the CRC-32 check (§7.1, §7.5). |
 | 2026-12-13 | **0.6.0** | **UNPACKED_SOLID.** Normative `matchMode` `0x04` / NZP1 version **3** (zlib-exact + preflate solid pack in `META-INF/PRUNE/FLATE.NZFP` NZFP v2); `FLAG_SKELETON_CHUNKED` (flags bit 3); `0x03` `FLATE_PACK` marked legacy read-only; containers include ODF/EPUB/JAR/APK/CRX (§9.1.2). |
 | 2026-11-22 | **0.5.0** | **Part pruning.** Methods **208 (`0xD0`) PRUNE** and **209 (`0xD1`) PRUNE-ITEM** (§9.1.2); Extra Field **`0x034E`** required on both (§7.1.2); `META-INF/PRUNE.NZIP` and `META-INF/PRUNE/ITEMS/*.PRN` sidecars (§1.1); method 208 payload is the `NZP1` extract recipe (Restoration Table + skeleton); `0x014E` on method 208 is SHA-256 of the rebuilt file; Merkle v1 rebuilds method 208 before hashing (§7.4); compatibility matrix updated (§12). Normative `matchMode` `0x01` (`PART_CRC32`); `0x03` (`FLATE_PACK`) experimental. |

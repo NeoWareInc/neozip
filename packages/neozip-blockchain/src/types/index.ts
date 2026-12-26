@@ -1,3 +1,4 @@
+import { VERSION } from '../version';
 import type { Wallet, JsonRpcProvider } from 'ethers';
 
 // ============================================================================
@@ -85,6 +86,10 @@ export interface TokenMetadata {
 // Network Configuration
 // ============================================================================
 
+/**
+ * Common networks for wallet connections. `CONTRACT_CONFIGS` lists every network
+ * that has a NeoZip contract.
+ */
 export const NETWORKS: Record<string, NetworkConfig> = {
   'base': {
     name: 'Base Mainnet',
@@ -97,12 +102,6 @@ export const NETWORKS: Record<string, NetworkConfig> = {
     rpcUrl: 'https://sepolia.base.org',
     chainId: 84532,
     explorerUrl: 'https://sepolia.basescan.org'
-  },
-  'base-goerli': {
-    name: 'Base Goerli',
-    rpcUrl: 'https://goerli.base.org',
-    chainId: 84531,
-    explorerUrl: 'https://goerli.basescan.org'
   },
   'localhost': {
     name: 'Localhost',
@@ -118,12 +117,10 @@ export const NETWORKS: Record<string, NetworkConfig> = {
 
 export interface NeoZipBlockchainInfo {
   version: string;
-  releaseDate: string;
 }
 
 export const NEOZIP_BLOCKCHAIN_INFO: NeoZipBlockchainInfo = {
-  version: '0.7.0',
-  releaseDate: '2026-04-06'
+  version: VERSION
 };
 
 // ============================================================================

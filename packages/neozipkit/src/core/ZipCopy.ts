@@ -14,7 +14,8 @@ import { LOCAL_HDR, GP_FLAG } from './constants/Headers';
 import {
   assertBufferAllowsEntryZip64,
   buildEndRecords,
-  dataDescriptorByteLength,
+  MAX_DATA_DESCRIPTOR_SIZE,
+  measureDataDescriptor,
   needsZip64SizeOrOffset,
   ZIP64_BUFFER_SIZE_OFFSET_ERROR,
 } from './zip64/Zip64';
@@ -164,7 +165,7 @@ export class ZipCopy {
    * Handles various entry types:
    * - Normal entries: [local header][filename][extra][compressed data]
    * - Encrypted entries: compressedSize includes 12-byte encryption header
-   * - Data descriptor entries: [local header][filename][extra][data][data descriptor (16 bytes)]
+   * - Data descriptor entries: [local header][filename][extra][data][data descriptor]
    * 
    * For data descriptor entries, the local header has compressed size = 0,
    * but the actual size is in the central directory (entry.compressedSize).
@@ -181,10 +182,13 @@ export class ZipCopy {
     const localHeaderSize = this.calculateLocalHeaderSize(sourceBuffer, entry);
     
     // Determine total entry size
-    // For data descriptor entries, add Zip64 (24) or classic (16) descriptor bytes
     const hasDataDescriptor = (entry.bitFlags & GP_FLAG.DATA_DESC) !== 0;
+    const dataEnd = entry.localHdrOffset + localHeaderSize + entry.compressedSize;
     const descLen = hasDataDescriptor
-      ? dataDescriptorByteLength(entry.usesZip64Extra)
+      ? measureDataDescriptor(
+          sourceBuffer.subarray(dataEnd, dataEnd + MAX_DATA_DESCRIPTOR_SIZE),
+          entry
+        )
       : 0;
     const totalEntrySize = localHeaderSize + entry.compressedSize + descLen;
 
@@ -205,18 +209,6 @@ export class ZipCopy {
 
     // Extract the entire entry (local header + compressed data + data descriptor if present) from source
     const entryBuffer = sourceBuffer.subarray(entry.localHdrOffset, entry.localHdrOffset + totalEntrySize);
-
-    // Verify data descriptor signature if present
-    if (hasDataDescriptor) {
-      const dataDescOffset = localHeaderSize + entry.compressedSize;
-      const dataDescSig = entryBuffer.readUInt32LE(dataDescOffset);
-      if (dataDescSig !== 0x08074b50) { // DATA_DESCRIPTOR signature
-        throw new Error(
-          `Invalid data descriptor signature for entry ${entry.filename} ` +
-          `(expected 0x08074b50, got 0x${dataDescSig.toString(16)})`
-        );
-      }
-    }
 
     // Return a copy of the buffer slice (so modifications don't affect source)
     return Buffer.from(entryBuffer);
@@ -271,6 +263,7 @@ export class ZipCopy {
     cloned.uid = entry.uid;
     cloned.gid = entry.gid;
     cloned.sha256 = entry.sha256;
+    cloned.copyNameEncoding(entry);
 
     // Copy symlink data
     cloned.isSymlink = entry.isSymlink;

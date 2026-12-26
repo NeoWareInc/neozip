@@ -16,8 +16,9 @@ import { x25519 } from '@noble/curves/ed25519';
 import { hkdf } from '@noble/hashes/hkdf';
 import { sha256 } from '@noble/hashes/sha256';
 import { VERSION } from '../version';
-import { isIdentityType, type ResolvedIdentity } from '../identity/types';
+import { encryptionSchemeFor, type ResolvedIdentity } from '../identity/types';
 import type { AccessControlMetadata, WrappedKeyResult, WrappedRecipient } from './types';
+import { validateAccessMetadata } from './validateAccess';
 
 export const ACCESS_NZIP_PATH = 'META-INF/ACCESS.NZIP';
 export const KEY_ALGORITHM_X25519 = 'ecies-x25519-aes256gcm';
@@ -181,7 +182,7 @@ export async function buildRecipientAccess(
 
   const metadata: AccessControlMetadata = {
     version: '1.0',
-    scheme: `${t}-hybrid` as AccessControlMetadata['scheme'],
+    scheme: encryptionSchemeFor(t),
     recipients: wrapped,
     encryption:
       encryptionMethod === 'aes256'
@@ -204,19 +205,7 @@ export async function buildRecipientAccess(
 /** Parse ACCESS.NZIP bytes (same validation as `parseAccessMetadata`). */
 export function parseAccessMetadataBrowser(raw: Uint8Array | string): AccessControlMetadata {
   const text = typeof raw === 'string' ? raw : new TextDecoder().decode(raw);
-  const parsed = JSON.parse(text) as AccessControlMetadata;
-  if (!parsed.version || !parsed.scheme || !Array.isArray(parsed.recipients)) {
-    throw new Error('Invalid ACCESS.NZIP: missing version, scheme, or recipients');
-  }
-  for (const r of parsed.recipients) {
-    if (!r.identityType || !isIdentityType(r.identityType)) {
-      throw new Error(`Invalid ACCESS.NZIP recipient "${r.identity ?? '?'}": unknown or missing identityType`);
-    }
-    if (!r.wrappedKey || !r.ephemeralPublicKey || !r.keyAlgorithm) {
-      throw new Error(`Invalid ACCESS.NZIP recipient "${r.identity}": missing wrapped key fields`);
-    }
-  }
-  return parsed;
+  return validateAccessMetadata(JSON.parse(text));
 }
 
 /**

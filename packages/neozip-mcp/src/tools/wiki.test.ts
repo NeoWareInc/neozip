@@ -237,6 +237,22 @@ describe("wiki_* tools", () => {
     assert.match(listed, /notes\.txt/);
   });
 
+  it("reports a package with two manifests as malformed (APPNOTE §1.3)", async () => {
+    const twice = path.join(root, "twice.zipwiki");
+    const data = Buffer.from(JSON.stringify({ format: "neozip", profiles: ["zipwiki"] }));
+    fs.writeFileSync(
+      twice,
+      wiki.archive.writeZipBuffer(
+        [
+          { name: "META-INF/manifest.json", data },
+          { name: "META-INF/MANIFEST.JSON", data },
+        ],
+        { compression: "store" }
+      )
+    );
+    assertError(await executeWikiOpen({ package: twice }, deps), /malformed archive/);
+  });
+
   it("regular ZIP tools still process plain ZIPs and .zipwiki files", async () => {
     const plain = path.join(root, "plain-for-list.zip");
     await new ZipkitNode().createZipFromFiles([path.join(root, "src", "wind.md")], plain, {});

@@ -17,6 +17,7 @@ import {
   getContractAdapter,
   getContractAdapterByVersion,
   LEGACY_BASE_MAINNET_NFT_V210,
+  validateContractAddress,
 } from '../../src/core/contracts';
 
 describe('Contract Configuration', () => {
@@ -200,5 +201,18 @@ describe('Contract Configuration', () => {
       expect(() => getContractAdapterByVersion('1.0')).toThrow();
     });
   });
-});
 
+  describe('validateContractAddress', () => {
+    it('accepts the current and the v2.10 NFT contract on Base Mainnet', () => {
+      for (const address of [CONTRACT_CONFIGS[8453].address, LEGACY_BASE_MAINNET_NFT_V210]) {
+        expect(validateContractAddress(address, 8453).success).toBe(true);
+        expect(validateContractAddress(address.toLowerCase(), 8453).success).toBe(true);
+      }
+    });
+
+    it('rejects the v2.10 contract on another network, and unknown contracts', () => {
+      expect(validateContractAddress(LEGACY_BASE_MAINNET_NFT_V210, 84532).success).toBe(false);
+      expect(validateContractAddress(`0x${'12'.repeat(20)}`, 8453).success).toBe(false);
+    });
+  });
+});

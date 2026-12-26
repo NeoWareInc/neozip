@@ -24,6 +24,7 @@ import {
 import { ZipFileEntry, FileData } from '../types';
 import { Logger } from './components/Logger';
 import { crc32 } from './encryption/ZipCrypto';
+import { decodeZipText } from './zipText';
 import {
   ZIP64_U16,
   ZIP64_U32,
@@ -37,8 +38,28 @@ import {
 } from './zip64/Zip64';
 
 const VER_ENCODING = 30;
-const VER_EXTRACT = 10;                             // Version needed to extract (1.0)
-const VER_AES_EXTRACT = 51;                         // Version needed for AES extraction (5.1)
+/** Version needed to extract for each method NeoZip writes (NEOZIP_APPNOTE §9.1). */
+const VER_EXTRACT_BY_METHOD: Record<number, number> = {
+  [CMP_METHOD.STORED]: 10,
+  [CMP_METHOD.DEFLATED]: 20,
+  [CMP_METHOD.ZSTD]: 63,
+  [CMP_METHOD.AES_ENCRYPT]: 51,
+};
+const VER_ZIPCRYPTO_EXTRACT = 20;                   // Traditional PKWARE encryption (2.0)
+
+/** DOS date/time limits: 1980-01-01 00:00:00 and 2107-12-31 23:59:58. */
+const DOS_DATETIME_MIN = 0x00210000;
+const DOS_DATETIME_MAX = 0xff9fbf7d;
+
+const NON_ASCII = /[^\x00-\x7F]/;
+
+/**
+ * Central-header 0x7855 is a NeoZip symlink only when version, target length and data
+ * size agree; anything else under that ID is Info-ZIP "Ux" (NEOZIP_APPNOTE §9.6).
+ */
+function isNeoZipSymlink(data: Buffer): boolean {
+  return data.length > 3 && data.readUInt8(0) === 1 && data.readUInt16LE(1) === data.length - 3;
+}
 
 /**
  * Class representing a single entry (file or directory) within a ZIP archive
@@ -67,8 +88,18 @@ export default class ZipEntry implements ZipFileEntry {
    * so a later header rebuild does not drop them.
    */
   additionalExtra: Buffer | null = null;
-  /** When false, local/central headers omit the Info-ZIP Unicode Path extra. */
-  emitUnicodePath = true;
+  /**
+   * Store a non-ASCII name as an ASCII name plus the Info-ZIP Unicode Path extra
+   * (0x7075) instead of UTF-8 bytes with general-purpose bit 11. Default false
+   * (bit 11, recommended by NEOZIP_APPNOTE §9.5).
+   */
+  emitUnicodePath = false;
+  /**
+   * Name bytes as stored in the central directory this entry was read from. They are
+   * written back unchanged, with their original flags, until `filename` changes, so a
+   * copied entry keeps matching its local header.
+   */
+  private storedName: { filename: string; bytes: Buffer } | null = null;
   comment: string | null = null;    // Entry comment
 
   // File Data
@@ -128,8 +159,8 @@ export default class ZipEntry implements ZipFileEntry {
    */
   forceZip64: boolean = false;
   /**
-   * When true, local/central headers carry the filename as raw UTF-8 bytes
-   * (instead of ASCII with '?' substitution). Used by the buffer writer's `utf8Flag`.
+   * Always set general-purpose bit 11, also for ASCII names. Non-ASCII names use
+   * UTF-8 and bit 11 without it. Used by the buffer writer's `utf8Flag`.
    */
   utf8Filename: boolean = false;
 
@@ -145,9 +176,6 @@ export default class ZipEntry implements ZipFileEntry {
     this.filename = fname || '';
     this.comment = comment || null;
     this.debug = debug || false;
-    
-    // Set the UTF-8 Language Encoding Flag (EFS) to indicate UTF-8 encoding for filenames
-    this.bitFlags |= GP_FLAG.EFS;
   } 
 
   isMSDOS = this.platform === null;
@@ -221,8 +249,10 @@ export default class ZipEntry implements ZipFileEntry {
 
     // Filename Length - 2 bytes
     let fnameLen = data.readUInt16LE(CENTRAL_DIR.FNAME_LEN);
-    const filename = data.toString('utf8', CENTRAL_DIR.SIZE, CENTRAL_DIR.SIZE + fnameLen);
-    this.filename = filename;
+    const nameBytes = Buffer.from(data.subarray(CENTRAL_DIR.SIZE, CENTRAL_DIR.SIZE + fnameLen));
+    const utf8Flag = (this.bitFlags & GP_FLAG.EFS) !== 0;
+    this.filename = decodeZipText(nameBytes, utf8Flag);
+    this.emitUnicodePath = false;
     if (this.filename.endsWith('/'))
       this.isDirectory = true;
 
@@ -242,14 +272,12 @@ export default class ZipEntry implements ZipFileEntry {
           const version = _data.readUInt8(0);
           const nameCrc32 = _data.readUInt32LE(1);
           
-          // Calculate CRC32 of the current filename
-          const fnameBuf = Buffer.from(this.filename);
-          const calculatedCrc = crc32(fnameBuf);
-          
-          // If CRCs match, use the UTF-8 filename from the extra field
-          if (calculatedCrc === nameCrc32) {
+          // The CRC covers the header name bytes as stored. If it matches, use the
+          // UTF-8 filename from the extra field
+          if (version === 1 && (crc32(nameBytes) >>> 0) === nameCrc32) {
             const unicodeName = _data.subarray(5).toString('utf8');
             this.filename = unicodeName;
+            this.emitUnicodePath = true;
             if (this.debug) {
               Logger.log(`Using Unicode Path: ${this.filename}`);
             }
@@ -264,19 +292,21 @@ export default class ZipEntry implements ZipFileEntry {
         let _len = this.extraField.readUInt16LE(i + 2);
         let _data = this.extraField.subarray(i + 4, i + 4 + _len);
         
-        if (_id === HDR_ID.SHA256) {          
-          if (_len === 64)
-            // Early versions of NeoZip used a UTF-8 encoded string
-            this.sha256 = _data.toString('utf8');
-          else
+        if (_id === HDR_ID.SHA256) {
+          // Any other length or content is ignored (NEOZIP_APPNOTE §7.1)
+          if (_len === 32) {
             this.sha256 = _data.toString('hex');
+          } else if (_len === 64 && /^[0-9a-f]{64}$/i.test(_data.toString('latin1'))) {
+            // Early versions of NeoZip stored the digest as ASCII hex
+            this.sha256 = _data.toString('latin1').toLowerCase();
+          }
         } else if (_id === HDR_ID.UNV_TIME) {
           // Universal Time field has a flag byte followed by a 4-byte timestamp
           if (_len >= 5) {
             const flags = _data.readUInt8(0);
             // Check if modification time is present (bit 0)
             if (flags & 0x01) {
-              this.universalTime = _data.readUInt32LE(1);
+              this.universalTime = _data.readInt32LE(1);
             }
           }
         } else if (_id === HDR_ID.UID_GID) {
@@ -297,23 +327,15 @@ export default class ZipEntry implements ZipFileEntry {
               }
             }
           }
-        } else if (_id === HDR_ID.SYMLINK) {
-          // Extract symbolic link information
-          if (_len >= 3) {  // Version + Target Length + Target
-            const version = _data.readUInt8(0);
-            const targetLength = _data.readUInt16LE(1);
-            if (targetLength > 0 && _len >= 3 + targetLength) {
-              this.isSymlink = true;
-              this.linkTarget = _data.subarray(3, 3 + targetLength).toString('utf8');
-            }
-          }
+        } else if (_id === HDR_ID.SYMLINK && isNeoZipSymlink(_data)) {
+          this.isSymlink = true;
+          this.linkTarget = _data.subarray(3).toString('utf8');
         } else if (_id === HDR_ID.HARDLINK) {
-          // Extract hard link information
-          if (_len >= 11) {  // Version + Inode + Original Length + Original
-            const version = _data.readUInt8(0);
-            this.inode = _data.readUInt32LE(1);
+          // version (1) + inode (4) + original length (2) + original name
+          if (_len >= 8 && _data.readUInt8(0) === 1) {
             const originalLength = _data.readUInt16LE(5);
             if (originalLength > 0 && _len >= 7 + originalLength) {
+              this.inode = _data.readUInt32LE(1);
               this.isHardLink = true;
               this.originalEntry = _data.subarray(7, 7 + originalLength).toString('utf8');
             }
@@ -370,13 +392,17 @@ export default class ZipEntry implements ZipFileEntry {
       }
     }
 
+    this.storedName = { filename: this.filename, bytes: nameBytes };
+
     // File Comment Length - 2 bytes
     let comLen = data.readUInt16LE(CENTRAL_DIR.COMMENT_LEN);
     if (comLen > 0)
-      this.comment = data.toString(
-        'utf8',
-        CENTRAL_DIR.SIZE + fnameLen + extraLen,
-        CENTRAL_DIR.SIZE + fnameLen + extraLen + comLen
+      this.comment = decodeZipText(
+        data.subarray(
+          CENTRAL_DIR.SIZE + fnameLen + extraLen,
+          CENTRAL_DIR.SIZE + fnameLen + extraLen + comLen
+        ),
+        utf8Flag
       );
 
     if (this.debug)
@@ -387,33 +413,74 @@ export default class ZipEntry implements ZipFileEntry {
     return data.subarray(rawSize);
   }
 
-  /**
-   * Filename bytes for local / central headers. Default: ASCII with non-ASCII
-   * characters replaced by '?' (pair with 0x7075). With `utf8Filename`: raw UTF-8
-   * (callers should also set GP_FLAG.EFS in `bitFlags`).
-   */
+  /** Copy how `source` stores its name, for a clone that keeps the source's local header. */
+  copyNameEncoding(source: ZipEntry): void {
+    this.utf8Filename = source.utf8Filename;
+    this.emitUnicodePath = source.emitUnicodePath;
+    this.storedName = source.storedName;
+  }
+
+  /** Digest for Extra Field 0x014E, which is always 32 bytes on write (NEOZIP_APPNOTE §7.1). */
+  private sha256Bytes(): Buffer | null {
+    if (!this.sha256) return null;
+    const digest = Buffer.from(this.sha256, 'hex');
+    if (digest.length !== 32) {
+      throw new Error(`Invalid SHA-256 for entry ${this.filename}: expected 32 bytes, got ${digest.length}`);
+    }
+    return digest;
+  }
+
+  /** True when the name bytes read from an archive still describe `filename`. */
+  private keepsStoredName(): boolean {
+    return this.storedName !== null && this.storedName.filename === this.filename;
+  }
+
+  /** Name bytes for the local and central headers (NEOZIP_APPNOTE §9.5). */
   private headerNameBuffer(): Buffer {
-    if (this.utf8Filename) return Buffer.from(this.filename, 'utf8');
-    return Buffer.from(this.filename.replace(/[^\x00-\x7E]/g, '?'));
+    if (this.keepsStoredName()) return this.storedName!.bytes;
+    if (this.needsUnicodeHandling()) {
+      return Buffer.from(this.filename.replace(/[^\x00-\x7F]/g, '?'), 'latin1');
+    }
+    return Buffer.from(this.filename, 'utf8');
   }
 
   /**
-   * Checks if the filename contains characters that require Unicode handling
-   * @returns true if the filename contains non-ASCII characters or special characters
+   * Make bit 11 describe the header bytes: set for UTF-8 names and comments, clear
+   * when the name is an ASCII stand-in for 0x7075.
+   */
+  private syncNameFlag(): void {
+    if (this.keepsStoredName()) return;
+    if (this.needsUnicodeHandling()) {
+      this.bitFlags &= ~GP_FLAG.EFS;
+    } else if (this.utf8Filename || NON_ASCII.test(this.filename) || NON_ASCII.test(this.comment ?? '')) {
+      this.bitFlags |= GP_FLAG.EFS;
+    }
+  }
+
+  /**
+   * True when the headers carry the Unicode Path extra (0x7075) for this name.
+   * A non-ASCII comment needs bit 11, which then covers the name as well.
    */
   needsUnicodeHandling(): boolean {
-    if (!this.emitUnicodePath) return false;
-    // UTF-8 names are written verbatim; 0x7075 would be redundant.
-    if (this.utf8Filename) return false;
-    // Check if filename contains non-ASCII characters or special characters like apostrophes
-    return /[^\x00-\x7E]|['"]/.test(this.filename);
+    if (!this.emitUnicodePath || this.utf8Filename) return false;
+    if (this.keepsStoredName()) return true;
+    return NON_ASCII.test(this.filename) && !NON_ASCII.test(this.comment ?? '');
   }
 
-  /** Version needed to extract. Method 93 (zstd) is 6.3; Zip64 is 4.5. */
-  private versionNeededToExtract(): number {
-    let ver = VER_EXTRACT;
-    if (this.cmpMethod === CMP_METHOD.AES_ENCRYPT) ver = VER_AES_EXTRACT;
-    else if (this.cmpMethod === CMP_METHOD.ZSTD) ver = 63;
+  /**
+   * Version needed to extract: the largest value the method, encryption and Zip64
+   * require (NEOZIP_APPNOTE §9.1). Methods the kit does not write keep the value read
+   * from the source archive.
+   */
+  versionNeededToExtract(): number {
+    const forMethod = (method: number): number =>
+      VER_EXTRACT_BY_METHOD[method] ?? Math.max(20, this.verExtract & 0xff);
+    let ver = forMethod(this.cmpMethod);
+    if (this.cmpMethod === CMP_METHOD.AES_ENCRYPT) {
+      if (this.realCmpMethod >= 0) ver = Math.max(ver, forMethod(this.realCmpMethod));
+    } else if ((this.bitFlags & GP_FLAG.ENCRYPTED) !== 0 && this.neoCryptoAlgorithm === 0) {
+      ver = Math.max(ver, VER_ZIPCRYPTO_EXTRACT);
+    }
     if (
       this.forceZip64 ||
       needsZip64Entry(
@@ -438,11 +505,8 @@ export default class ZipEntry implements ZipFileEntry {
     // Create a UTF-8 buffer of the filename
     const unicodePathBuf = Buffer.from(this.filename, 'utf8');
     
-    // Calculate CRC32 of the ASCII version of the filename
-    // Create an ASCII version by replacing non-ASCII chars with '?'
-    const asciiName = this.filename.replace(/[^\x00-\x7E]/g, '?');
-    const asciiNameBuf = Buffer.from(asciiName, 'ascii');
-    const nameCrc32 = crc32(asciiNameBuf);
+    // CRC-32 of the header name bytes exactly as stored
+    const nameCrc32 = crc32(this.headerNameBuffer()) >>> 0;
     
     // 1 byte version + 4 bytes CRC + filename
     const unicodePathLen = 5 + unicodePathBuf.length;
@@ -462,6 +526,10 @@ export default class ZipEntry implements ZipFileEntry {
    * @returns Buffer containing the local header data
    */
   createLocalHdr(): Buffer {
+    // A new local header does not have to match the source archive's name bytes, so
+    // encode the name again unless it could not be decoded.
+    if (!this.filename.includes('\uFFFD')) this.storedName = null;
+    this.syncNameFlag();
     let extraFieldLen = 0;
     
     // Only create Unicode Path field if needed
@@ -484,8 +552,8 @@ export default class ZipEntry implements ZipFileEntry {
       extraFieldLen += NEO_CRYPTO_EXTRA_FIELD_SIZE;
     }
 
-    const sha256Local = this.sha256 ? Buffer.from(this.sha256, 'hex') : null;
-    const sha256LocalLen = sha256Local && sha256Local.length > 0 ? 4 + sha256Local.length : 0;
+    const sha256Local = this.sha256Bytes();
+    const sha256LocalLen = sha256Local ? 4 + sha256Local.length : 0;
     const callerExtra = stripZip64FromExtra(this.additionalExtra);
     const callerExtraLen = callerExtra?.length ?? 0;
 
@@ -539,7 +607,6 @@ export default class ZipEntry implements ZipFileEntry {
     // extra field length
     data.writeUInt16LE(extraFieldLen, LOCAL_HDR.EXTRA_LEN);
 
-    // Write filename - ASCII (non-ASCII → '?') unless utf8Filename is set
     fnameBuf.copy(data, LOCAL_HDR.SIZE);
 
     let extraOffset = LOCAL_HDR.SIZE + fnameBuf.length;
@@ -599,11 +666,12 @@ export default class ZipEntry implements ZipFileEntry {
    * @returns Buffer containing the central directory entry data
    */
   centralDirEntry(): Buffer {
+    this.syncNameFlag();
     // Calculate the length of the extra fields
     const commentLen = this.comment ? Buffer.from(this.comment, 'utf8').length : 0;
-    const utfLen = this.universalTime ? 9 : 0;  // 4 bytes header + 5 bytes data
-    const uidgidLen = this.uid && this.gid ? 11 + 4 : 0;  // 1 byte version + 1 byte size + 4 bytes data + 1 byte size + 4 bytes data
-    const sha256Buf = this.sha256 ? Buffer.from(this.sha256, 'hex') : null;
+    const utfLen = this.universalTime !== null ? 9 : 0;  // 4 bytes header + 5 bytes data
+    const uidgidLen = this.uid != null && this.gid != null ? 11 + 4 : 0;  // 1 byte version + 1 byte size + 4 bytes data + 1 byte size + 4 bytes data
+    const sha256Buf = this.sha256Bytes();
     const sha256Len = sha256Buf ? (sha256Buf.length + 4) : 0;
     
     // Calculate symbolic link extra field length
@@ -671,7 +739,6 @@ export default class ZipEntry implements ZipFileEntry {
       callerExtraLen +
       zip64CentralLen;
 
-    // Calculate actual filename length (ASCII conversion may change length)
     const fnameBuf = this.headerNameBuffer();
     const fnameLen = fnameBuf.length;
     
@@ -684,9 +751,9 @@ export default class ZipEntry implements ZipFileEntry {
     data.writeUInt16LE(this.isUpdated ? this.VER_MADE_BY : this.verMadeBy, CENTRAL_DIR.VER_MADE);
     // Version needed to extract
     const centralVerExtract = this.versionNeededToExtract();
-    data.writeInt16LE(this.isUpdated ? centralVerExtract : this.verMadeBy, CENTRAL_DIR.VER_EXT);
+    data.writeUInt16LE(this.isUpdated ? centralVerExtract : this.verExtract, CENTRAL_DIR.VER_EXT);
     // Encrypt, Decrypt Flags
-    data.writeInt16LE(this.bitFlags >>> 0, CENTRAL_DIR.FLAGS);
+    data.writeUInt16LE(this.bitFlags & 0xffff, CENTRAL_DIR.FLAGS);
     // Compression method
     data.writeInt16LE(this.cmpMethod, CENTRAL_DIR.CMP_METHOD);
     // Modification time (2 bytes time, 2 bytes date)
@@ -723,8 +790,6 @@ export default class ZipEntry implements ZipFileEntry {
       CENTRAL_DIR.LOCAL_HDR_OFFSET
     );
 
-    // Write filename - use ASCII filename (replacing non-ASCII with ?)
-    // This ensures compatibility with older ZIP readers
     fnameBuf.copy(data, CENTRAL_DIR.SIZE);
 
     // PKWARE APPNOTE 4.3.12 order: filename, extra field, then file comment.
@@ -737,11 +802,11 @@ export default class ZipEntry implements ZipFileEntry {
     }
 
     // Add Universal Time field
-    if (this.universalTime) {
+    if (this.universalTime !== null) {
       data.writeUInt16LE(HDR_ID.UNV_TIME, extraOffset);     // 0x5455
       data.writeUInt16LE(5, extraOffset + 2);               // Length of data (flags + time)
       data.writeUInt8(1, extraOffset + 4);                  // Flags: modification time present
-      data.writeUInt32LE(Math.floor(Date.now() / 1000), extraOffset + 5); // Unix timestamp
+      data.writeUInt32LE(this.universalTime >>> 0, extraOffset + 5); // Unix timestamp (int32 on the wire)
       extraOffset += 9;
     }
 
@@ -754,7 +819,7 @@ export default class ZipEntry implements ZipFileEntry {
     }
 
     // Add UID/GID field
-    if (this.uid && this.gid) {
+    if (this.uid != null && this.gid != null) {
       data.writeUInt16LE(HDR_ID.UID_GID, extraOffset);       // 0x7875
       data.writeUInt16LE(11, extraOffset + 2);              // Length of data
       data.writeUInt8(1, extraOffset + 4);                  // Version
@@ -845,6 +910,9 @@ export default class ZipEntry implements ZipFileEntry {
    */
   setDateTime(date: Date): number {
     if (!date) return 0;
+    // Outside the DOS range (or not a date): nearest value that can be stored
+    if (!(date.getFullYear() >= 1980)) return DOS_DATETIME_MIN;
+    if (date.getFullYear() > 2107) return DOS_DATETIME_MAX;
     
     // DOS date/time format:
     // Date part (16 bits): Year (7 bits) + Month (4 bits) + Day (5 bits)
@@ -894,11 +962,22 @@ export default class ZipEntry implements ZipFileEntry {
   }
 
   /**
+   * Modification time: the 0x5455 UTC time when the entry has one, otherwise the
+   * DOS date and time (NEOZIP_APPNOTE §9.7).
+   * @returns Date object or null when the entry has no timestamp
+   */
+  getModifiedTime(): Date | null {
+    return this.universalTime !== null
+      ? new Date(this.universalTime * 1000)
+      : this.parseDateTime(this.timeDateDOS);
+  }
+
+  /**
    * Formats the entry's date in local format
    * @returns String in MM/DD/YYYY format or "--/--/----" if no date
    */
   toLocalDateString(): string {
-    let _timeDate = this.parseDateTime(this.timeDateDOS);
+    let _timeDate = this.getModifiedTime();
     if (_timeDate === null) return "--/--/----";
 
     return _timeDate.toLocaleDateString('en-US', {
@@ -913,7 +992,7 @@ export default class ZipEntry implements ZipFileEntry {
    * @returns String in HH:MM format or "--:--" if no time
    */
   toTimeString(): string {
-    let _timeDate = this.parseDateTime(this.timeDateDOS);
+    let _timeDate = this.getModifiedTime();
     if (_timeDate === null) return "--:--";
 
     return _timeDate.toTimeString().slice(0, 5);
@@ -924,7 +1003,7 @@ export default class ZipEntry implements ZipFileEntry {
    * @returns String like "Jan 01, 2024 13:45:30" or "--/--/-- --:--" if no date/time
    */
   toFormattedDateString(): string {
-    let _timeDate = this.parseDateTime(this.timeDateDOS);
+    let _timeDate = this.getModifiedTime();
     if (_timeDate == null) return "--/--/-- --:--";
 
     const datePart = _timeDate.toLocaleDateString('en-US', {
@@ -948,7 +1027,7 @@ export default class ZipEntry implements ZipFileEntry {
    * @returns String like "Jan 01, 2024 13:45:30 UTC" or "--/--/-- --:--" if no date/time
    */
   toFormattedUTCDateString(): string {
-    let _timeDate = this.parseDateTime(this.timeDateDOS);
+    let _timeDate = this.getModifiedTime();
     if (_timeDate == null) return "--/--/-- --:--";
 
     const datePart = _timeDate.toLocaleDateString('en-US', {
@@ -1082,7 +1161,7 @@ export default class ZipEntry implements ZipFileEntry {
       Logger.log('  Payload layout:                            ',
         `${AES256_SALT_SIZE} byte salt + ${AES256_PWD_VERIFY_SIZE} byte verifier + encrypted(compressed) data + ${AES_AUTH_CODE_SIZE} byte HMAC (PBKDF2-HMAC-SHA1, WinZip AES-CTR)`);
       Logger.log('  Version needed to extract (from entry):  ',
-        `${this.verExtract}${this.verExtract === VER_AES_EXTRACT ? ' (5.1 — typical for AES)' : ''}`);
+        `${this.verExtract}${this.verExtract === VER_EXTRACT_BY_METHOD[CMP_METHOD.AES_ENCRYPT] ? ' (5.1 — typical for AES)' : ''}`);
       if (!strong) {
         Logger.log('  Typical WinZip AES:                        ', 'bit 6 (strong) usually clear; bit 0 (encrypted) set.');
       } else {

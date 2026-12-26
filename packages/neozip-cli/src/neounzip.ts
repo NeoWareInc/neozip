@@ -14,6 +14,7 @@ import { ZipkitVerifier, VerificationResult, TOKENIZED_METADATA, getContractConf
 import { verifyDigest, SUBMIT_METADATA, TIMESTAMP_METADATA } from 'neozip-blockchain/token-service';
 import * as readline from 'readline';
 
+import { encryptionLabel, readPruneRealMethod } from './archive/entry-labels';
 import { APP_VERSION, APP_RELEASE_DATE } from './version';
 import { UNZIP_EXIT_CODES, exitUnzip } from './exit-codes';
 import {
@@ -178,19 +179,6 @@ function getMethodName(method: number): string {
     case 0xd1: return 'prune-item';  // Shared prune part under META-INF/PRUNE/ITEMS/
     default: return `unknown (${method})`;
   }
-}
-
-function readPruneRealMethod(extraField?: Buffer | null): number | null {
-  if (!extraField || extraField.length < 4) return null;
-  for (let i = 0; i + 4 <= extraField.length;) {
-    const id = extraField.readUInt16LE(i);
-    const len = extraField.readUInt16LE(i + 2);
-    if (id === 0x034e && len >= 4 && i + 4 + len <= extraField.length) {
-      if (extraField.readUInt8(i + 4) === 1) return extraField.readUInt16LE(i + 6);
-    }
-    i += 4 + len;
-  }
-  return null;
 }
 
 function formatEntryMethod(entry: {
@@ -749,9 +737,7 @@ async function testArchive(
       }
       
       // Report success in unzip -t form: "    testing: <file>   OK"
-      const encTag = entry.isEncrypted
-        ? ((entry as any).aesVersion > 0 ? ' [AES-256]' : ' [PKZIP]')
-        : '';
+      const encTag = encryptionLabel(entry) ? ` [${encryptionLabel(entry)}]` : '';
       if (!options.quiet) {
         console.log(`    testing: ${name}   OK${encTag}`);
       }
@@ -1202,9 +1188,7 @@ async function extractArchive(
       totalBytes += result.bytesExtracted;
       const hasSha = (entry as any).sha256 ? true : false;
       const suffix = hasSha ? (options.skipBlockchain ? ' (SHA-256 skipped)' : ' (SHA-256 OK)') : '';
-      const encTag = entry.isEncrypted
-        ? ((entry as any).aesVersion > 0 ? ' [AES-256]' : ' [PKZIP]')
-        : '';
+      const encTag = encryptionLabel(entry) ? ` [${encryptionLabel(entry)}]` : '';
       if (options.verbose) log(`extracting: ${filename} (${result.bytesExtracted} bytes)${suffix}${encTag}`, options);
       else log(`extracting: ${filename}${suffix}${encTag}`, options);
     } else {
@@ -2625,11 +2609,9 @@ async function main(): Promise<void> {
       }
 
       const allEntries = zip.getDirectory();
-      const hasEncrypted = allEntries.some((e: any) => e.isEncrypted);
-      if (hasEncrypted) {
-        const hasAes = allEntries.some((e: any) => e.isEncrypted && e.aesVersion > 0);
-        const encLabel = hasAes ? 'AES-256' : 'PKZIP';
-        log(`🔐 Encryption: ${encLabel}`, options);
+      const encLabels = new Set(allEntries.map((e) => encryptionLabel(e)).filter((l) => l !== null));
+      if (encLabels.size > 0) {
+        log(`🔐 Encryption: ${[...encLabels].join(', ')}`, options);
       }
 
       if (options.debug) {

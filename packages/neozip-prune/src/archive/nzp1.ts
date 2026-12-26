@@ -155,9 +155,6 @@ function writeStoredFields(w: ByteWriter, r: RestorationTableEntry, version: num
       w.u8(r.presetId ?? 0);
     } else if (r.reconBlob) {
       w.u8(1).varint(r.reconBlob.length).bytes(r.reconBlob);
-    } else if (r.reconBlobId) {
-      if (r.reconBlobId.length !== HASH_LENGTH) throw new FormatError('recon blob id must be 32 bytes');
-      w.u8(0).bytes(r.reconBlobId);
     } else {
       throw new FormatError('preflate restoration lacks a reconstruction blob');
     }
@@ -252,9 +249,11 @@ export function decodeNzp1Header(buf: Buffer): Nzp1Header {
         entry.flatePieces = entry.pieces.length;
       } else if (kind === KIND_PREFLATE) {
         const reconFlags = r.u8();
-        if (reconFlags === 1) entry.reconBlob = Buffer.from(r.bytes(r.varint()));
-        else if (reconFlags === 0) entry.reconBlobId = Buffer.from(r.bytes(HASH_LENGTH));
-        else throw new FormatError(`unknown recon blob flags ${reconFlags}`);
+        if (reconFlags === 0) {
+          throw new FormatError('NZP1 recon blob flags 0 (blob stored in the pack) is reserved');
+        }
+        if (reconFlags !== 1) throw new FormatError(`unknown recon blob flags ${reconFlags}`);
+        entry.reconBlob = Buffer.from(r.bytes(r.varint()));
         entry.pieces = readPieces(r);
         entry.flatePieces = entry.pieces.length;
       }

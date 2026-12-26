@@ -7,7 +7,7 @@ import { pruneMerkleRoot, writeProofSidecars } from 'neozip-prune/blockchain';
 import { computeMerkleRootV1FromContents } from 'neozipkit';
 import ZipkitNode from 'neozipkit/node';
 import { fixture, useTempDir } from 'neozip-test-kit';
-import { computeContentMerkleRootV1 } from '../../src/archive/merkle';
+import { computeContentMerkleRootV1, matchDeclaredMerkleRoot } from '../../src/archive/merkle';
 import { isPrunedArchive, verifyPrunedProofs } from '../../src/prune/proofs';
 
 describe('Pruned archive Merkle roots and proof sidecars (replaces test-prune-proofs.ts)', () => {
@@ -32,6 +32,8 @@ describe('Pruned archive Merkle roots and proof sidecars (replaces test-prune-pr
     const zip = new ZipkitNode();
     await zip.loadZipFile(archive);
     const root = await computeContentMerkleRootV1(zip, archive);
+    expect((await matchDeclaredMerkleRoot(zip, expected!, archive))?.algorithm).toBe('v1');
+    expect(await matchDeclaredMerkleRoot(zip, 'ab'.repeat(32), archive)).toBeNull();
     await zip.closeFile();
     expect(root).toBe(expected);
 

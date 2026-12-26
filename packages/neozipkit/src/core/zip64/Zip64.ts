@@ -306,6 +306,43 @@ export function dataDescriptorByteLength(useZip64Sizes: boolean): number {
   return useZip64Sizes ? 24 : 16;
 }
 
+/** Longest data descriptor: signature + CRC-32 + two 8-byte sizes. */
+export const MAX_DATA_DESCRIPTOR_SIZE = 24;
+
+const DATA_DESCRIPTOR_SIGNATURE = 0x08074b50;
+
+/**
+ * Length of the data descriptor at the start of `tail` (the bytes right after an
+ * entry's data), with or without the optional signature and with 4- or 8-byte sizes
+ * (NEOZIP_APPNOTE §9.8). The form is recognized by comparing its sizes with the
+ * central directory. Throws when `tail` does not start with a descriptor.
+ */
+export function measureDataDescriptor(
+  tail: Buffer,
+  entry: { filename: string; compressedSize: number; uncompressedSize: number; usesZip64Extra: boolean }
+): number {
+  const signed = tail.length >= 4 && tail.readUInt32LE(0) === DATA_DESCRIPTOR_SIGNATURE;
+  const sizeAt = (offset: number, width: number): number =>
+    width === 8 ? Number(tail.readBigUInt64LE(offset)) : tail.readUInt32LE(offset);
+
+  for (const start of signed ? [4, 0] : [0]) {
+    for (const width of entry.usesZip64Extra ? [8, 4] : [4, 8]) {
+      const length = start + 4 + 2 * width;
+      if (
+        length <= tail.length &&
+        sizeAt(start + 4, width) === entry.compressedSize &&
+        sizeAt(start + 4 + width, width) === entry.uncompressedSize
+      ) {
+        return length;
+      }
+    }
+  }
+  // Signed descriptor with other sizes: the central directory is authoritative.
+  const expected = dataDescriptorByteLength(entry.usesZip64Extra);
+  if (signed && expected <= tail.length) return expected;
+  throw new Error(`Data descriptor not found after the data of entry ${entry.filename}`);
+}
+
 export function buildZip64Eocd(fields: Zip64EocdFields): Buffer {
   const buf = Buffer.alloc(ZIP64_EOCD_RECORD_SIZE);
   buf.writeUInt32LE(ZIP64_CENTRAL_DIR.SIGNATURE, 0);

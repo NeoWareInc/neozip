@@ -343,7 +343,10 @@ async function cmdOrigin(
       if (isJsonOutput()) {
         emitResult({ command: 'wiki', action: 'origin', fetched: true, ...result });
       } else {
-        console.log(`Fetched origin → ${result.path || '(verified, not written)'}`);
+        console.log(`Fetched origin → ${result.path || '(not written)'}`);
+        if (!result.verified) {
+          console.log('  Not verified: the package records no CRC-32, SHA-256 or size for this file');
+        }
         if (result.originUri) console.log(`  URI: ${result.originUri}`);
       }
       return;

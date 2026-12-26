@@ -2,12 +2,12 @@
 
 ## Overview
 
-NeoZipKit supports Zstandard (Zstd) as an alternative to Deflate. Compression uses **Node.js native `zlib` chunked streaming only** (standard libzstd-compatible frames). There is **no WASM zstd codec**.
+NeoZipKit supports Zstandard (Zstd) as an alternative to Deflate. Compression in Node uses **native `zlib` chunked streaming only** (standard libzstd-compatible frames). There is **no WASM zstd codec**.
 
 | Environment | Support |
 |-------------|---------|
 | **Node.js** (≥ 22.15 or ≥ 23.8) | Native `zlib` Transform streaming via `ZstdNode` |
-| **Browser** | Not supported — use Deflate, or create/extract zstd archives in Node |
+| **Browser** | Reading works everywhere (`DecompressionStream('zstd')`, with a bundled JavaScript decoder as fallback). Writing needs `CompressionStream('zstd')` |
 
 ## Compression Method Codes
 
@@ -92,7 +92,7 @@ Upgrade to Node.js ≥ 22.15 or ≥ 23.8 (zlib ZSTD APIs).
 
 ### Browser `useZstd: true`
 
-Throws: browser builds ship a stub only. Use Deflate in the browser, or Node for zstd.
+Throws when the browser has no `CompressionStream('zstd')`. Use Deflate there, or write the archive in Node.
 
 ## References
 

@@ -1,3 +1,4 @@
+import { findReservedMetaEntry } from "neozipkit";
 import {
   ACCESS_NZIP_PATH,
   parseAccessMetadata,
@@ -10,17 +11,16 @@ export type { AccessControlMetadata };
 export { ACCESS_NZIP_PATH };
 
 export function hasRecipientAccessMetadata(entries: any[]): boolean {
-  return entries.some((entry) => {
-    const name = entry.fileName || entry.filename || "";
-    return name.replace(/\\/g, "/") === ACCESS_NZIP_PATH;
-  });
+  return findAccessMetadataEntry(entries) !== undefined;
 }
 
+/** ASCII case-insensitive ACCESS.NZIP discovery; throws when two names match (APPNOTE §1.3). */
 export function findAccessMetadataEntry(entries: any[]): any | undefined {
-  return entries.find((entry) => {
-    const name = entry.fileName || entry.filename || "";
-    return name.replace(/\\/g, "/") === ACCESS_NZIP_PATH;
-  });
+  const named = entries.map((entry) => ({
+    filename: String(entry.fileName || entry.filename || "").replace(/\\/g, "/"),
+    entry,
+  }));
+  return findReservedMetaEntry(named, ACCESS_NZIP_PATH)?.entry;
 }
 
 export async function parseRecipientAccessMetadata(

@@ -1,11 +1,9 @@
 import * as fs from "fs";
 import {
+  loadMemberIndex,
   openPrunedArchive,
-  readPruneMethodExtra,
   readSha256Extra,
   restoreNzp1Entry,
-  scanZipLayoutFromFd,
-  type MemberLocation,
   type PruneManifest,
 } from "neozip-prune";
 
@@ -28,31 +26,16 @@ export function readPrunedEntryToBuffer(
   const archive = openPrunedArchive(archivePath);
   const fd = fs.openSync(archivePath, "r");
   try {
-    const central = new Map(
-      archive.reader.entries().map((e) => [e.name.toUpperCase(), e.centralExtra])
-    );
-    const members = new Map<string, MemberLocation>();
-    for (const m of scanZipLayoutFromFd(fd, fs.fstatSync(fd).size).members) {
-      const key = m.name.toUpperCase();
-      const extra = central.get(key);
-      members.set(key, {
-        name: m.name,
-        dataStart: m.dataStart,
-        compressedSize: m.compressedSize,
-        method: m.method,
-        realMethod: extra ? readPruneMethodExtra(extra) : null,
-      });
-    }
-    const key = entryName.toUpperCase();
-    const loc = members.get(key);
-    if (!loc) throw new Error(`Entry not found: ${entryName}`);
-    const extra = central.get(key);
+    const members = loadMemberIndex(fd, archive.reader);
+    const loc = members.get(entryName);
+    const entry = archive.reader.entries().find((e) => e.name === loc?.name);
+    if (!loc || !entry) throw new Error(`Entry not found: ${entryName}`);
     const chunks: Buffer[] = [];
     restoreNzp1Entry({
       archiveFd: fd,
       entry: loc,
       uncompressedSize,
-      declaredSha256: extra ? readSha256Extra(extra) : null,
+      declaredSha256: readSha256Extra(entry.centralExtra),
       manifest,
       members,
       onChunk: (chunk) => chunks.push(Buffer.from(chunk)),

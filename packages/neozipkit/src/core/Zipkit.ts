@@ -10,6 +10,7 @@ import { NEOZIPKIT_INFO } from '../types';
 import { ZipCompress, CompressOptions } from './ZipCompress';
 import ZipDecompress from './ZipDecompress';
 import { sha256, crc32 } from './encryption/ZipCrypto';
+import { decodeZipText } from './zipText';
 import {
   computeArchiveMerkleRoot,
   computeMerkleRootV0FromDigests,
@@ -47,6 +48,13 @@ import {
   isMerkleContentPath,
   isReservedMetaPath,
 } from './constants/MetaPaths';
+
+/** v0 root over the entries that declare a 0x014E digest, without reading any data. */
+function declaredV0Root(entries: ZipEntry[]): string | null {
+  return computeMerkleRootV0FromDigests(
+    entries.flatMap((e) => (e.sha256 ? [{ path: e.filename || '', sha256: e.sha256 }] : []))
+  );
+}
 
 /**
  * Streaming file handle interface
@@ -389,24 +397,23 @@ export default class Zipkit {
 
   /**
    * Get specific ZIP entry by filename from zipEntries[] array.
-   * Reserved META-INF paths (APPNOTE §2.3) also match ASCII case-insensitively
-   * when an exact spelling is not found.
+   * Reserved META-INF paths match ASCII case-insensitively; an archive with more than
+   * one match for the same reserved name is malformed and throws (APPNOTE §1.3).
    *
    * @param filename - The name/path of the file/directory to find
    * @returns ZipEntry object if found, null if not found
    */
   getZipEntry(filename: string): ZipEntry | null {
+    let centralDir: ZipEntry[];
     try {
-      const centralDir = this.getDirectory();
-      const exact = centralDir.find((entry: ZipEntry) => entry.filename === filename);
-      if (exact) return exact;
-      if (isReservedMetaPath(filename)) {
-        return findReservedMetaEntry(centralDir, filename);
-      }
-      return null;
+      centralDir = this.getDirectory();
     } catch (error) {
       return null;
     }
+    if (isReservedMetaPath(filename)) {
+      return findReservedMetaEntry(centralDir, filename);
+    }
+    return centralDir.find((entry: ZipEntry) => entry.filename === filename) ?? null;
   }
 
   /**
@@ -643,7 +650,10 @@ export default class Zipkit {
     const commentLength = eocdBuffer.readUInt16LE(CENTRAL_END.ZIP_COMMENT_LEN);
     if (commentLength > 0) {
       const commentStart = eocdOffset + 22;
-      this.zipComment = buffer.subarray(commentStart, commentStart + commentLength).toString();
+      this.zipComment = decodeZipText(
+        buffer.subarray(commentStart, commentStart + commentLength),
+        false
+      );
     }
   }
 
@@ -732,10 +742,16 @@ export default class Zipkit {
    * {@link getMerkleRootAsync} (extracts content) or `{ algorithm: 'v0' }`.
    * When you already hold payloads, use {@link merkleRootFromEntries}.
    *
-   * @param options.algorithm - `v1` (default) or legacy `v0`
+   * @param options.algorithm - `v1` (default) or legacy `v0`. This sync method cannot hash
+   *   data, so v0 also returns null when a content entry has no 0x014E digest.
+   * @param options.declaredDigestsOnly - v0 only: skip content entries without a 0x014E
+   *   digest. Reproduces roots from early writers (APPNOTE §7.3 interoperability note).
    * @returns Lowercase hex Merkle root, or null if calculation fails
    */
-  getMerkleRoot(options?: { algorithm?: MerkleAlgorithm }): string | null {
+  getMerkleRoot(options?: {
+    algorithm?: MerkleAlgorithm;
+    declaredDigestsOnly?: boolean;
+  }): string | null {
     const algorithm: MerkleAlgorithm = options?.algorithm ?? 'v1';
 
     let zipEntries: ZipEntry[];
@@ -754,10 +770,10 @@ export default class Zipkit {
     const contentEntries = zipEntries.filter((entry) => isMerkleContentPath(entry.filename || ''));
 
     if (algorithm === 'v0') {
-      const digests = contentEntries
-        .filter((e) => e.sha256)
-        .map((e) => ({ path: e.filename || '', sha256: e.sha256 as string }));
-      return computeMerkleRootV0FromDigests(digests);
+      if (!options?.declaredDigestsOnly && contentEntries.some((e) => !e.sha256)) {
+        return null;
+      }
+      return declaredV0Root(contentEntries);
     }
 
     // v1: prefer leaves captured in the same create/extract hash stream (no re-hash)
@@ -783,7 +799,7 @@ export default class Zipkit {
    * **v1 (default):** uses precomputed stream leaves when available; otherwise extracts
    * each content entry once and folds APPNOTE §6.3 root (no second content hash pass
    * when extract captures merkleLeafV1).
-   * **v0:** uses Extra Field digests only (no extract), APPNOTE §6.2.
+   * **v0:** extracts and hashes each content entry (APPNOTE §7.3 step 2).
    *
    * META-INF/** and directory entries are excluded. File-streaming mode: use ZipkitNode override (testEntry
    * pipeline) rather than buffering the whole archive.
@@ -791,11 +807,14 @@ export default class Zipkit {
    * @param options.algorithm - `v1` (default) or legacy `v0`
    * @param options.includeDirectoryEntries - Reproduce roots from earlier writers that also
    *   hashed directory entries. For verifying existing proofs only.
+   * @param options.declaredDigestsOnly - v0 only: fold the declared 0x014E digests without
+   *   extracting, skipping entries that have none. For proofs from early writers only.
    * @returns Promise resolving to lowercase hex root, or null
    */
   async getMerkleRootAsync(options?: {
     algorithm?: MerkleAlgorithm;
     includeDirectoryEntries?: boolean;
+    declaredDigestsOnly?: boolean;
   }): Promise<string | null> {
     const algorithm: MerkleAlgorithm = options?.algorithm ?? 'v1';
 
@@ -818,10 +837,26 @@ export default class Zipkit {
     const contentEntries = zipEntries.filter((entry) => isLeaf(entry.filename || ''));
 
     if (algorithm === 'v0') {
-      const digests = contentEntries
-        .filter((e) => e.sha256)
-        .map((e) => ({ path: e.filename || '', sha256: e.sha256 as string }));
-      return computeMerkleRootV0FromDigests(digests);
+      if (options?.declaredDigestsOnly) {
+        return declaredV0Root(contentEntries);
+      }
+      if (!this.inBuffer) {
+        // No data to hash: usable only when every entry declares a digest
+        return this.getMerkleRoot({ algorithm: 'v0' });
+      }
+      try {
+        const digests: Array<{ path: string; sha256: string }> = [];
+        for (const entry of contentEntries) {
+          const data = (await this.extract(entry, false)) ?? Buffer.alloc(0);
+          digests.push({ path: entry.filename || '', sha256: sha256(data) });
+        }
+        return computeMerkleRootV0FromDigests(digests);
+      } catch (error) {
+        Logger.error(
+          `getMerkleRootAsync(): failed to extract an entry: ${error instanceof Error ? error.message : String(error)}`
+        );
+        return null;
+      }
     }
 
     // Reuse leaves already produced during write/extract (one stream hash pass)

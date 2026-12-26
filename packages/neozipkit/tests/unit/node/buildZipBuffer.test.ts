@@ -69,18 +69,25 @@ describe('buildZipBuffer (A3 / A6 writer options)', () => {
     expect(r.readEntry('b').toString()).toBe('bbbb'); // real digest, not the override
   });
 
-  test('utf8Flag writes raw UTF-8 + EFS; default stays ASCII', () => {
+  test('non-ASCII names default to UTF-8 + bit 11; utf8Flag: false uses 0x7075', () => {
     const r = ZipReaderNode.fromBuffer(
       buildZipBufferSync([
         { name: 'é.txt', data: Buffer.from('1'), method: 0, utf8Flag: true },
         { name: 'é2.txt', data: Buffer.from('2'), method: 0 },
+        { name: 'é3.txt', data: Buffer.from('3'), method: 0, utf8Flag: false },
+        { name: 'plain\'s.txt', data: Buffer.from('4'), method: 0 },
       ])
     );
-    const [u, d] = r.entries();
+    const [u, d, p, ascii] = r.entries();
     expect(u.name).toBe('é.txt');
     expect(u.flags & 0x800).toBe(0x800);
-    expect(d.name).toBe('?2.txt');
-    expect(d.flags & 0x800).toBe(0);
+    expect(d.name).toBe('é2.txt');
+    expect(d.flags & 0x800).toBe(0x800);
+    expect(p.name).toBe('é3.txt');
+    expect(p.flags & 0x800).toBe(0);
+    expect(getExtraField(p.centralExtra, HDR_ID.UNICODE_PATH)).not.toBeNull();
+    expect(ascii.flags & 0x800).toBe(0);
+    expect(ascii.centralExtra.length).toBe(0);
   });
 
   test('async buildZipBuffer matches the sync output and supports computeMerkle', async () => {

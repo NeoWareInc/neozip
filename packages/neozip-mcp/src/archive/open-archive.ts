@@ -67,7 +67,12 @@ export async function openArchive(
   }
 
   entries = zip.getDirectory() || [];
-  registerPruneContext(zip, archivePath, entries);
+  try {
+    registerPruneContext(zip, archivePath, entries);
+  } catch (err) {
+    await closeArchive(zip);
+    throw err;
+  }
 
   return {
     archivePath,

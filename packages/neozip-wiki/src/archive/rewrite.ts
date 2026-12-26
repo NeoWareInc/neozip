@@ -18,6 +18,7 @@ import {
   META_TS_SUBMIT_NZIP,
   isMetaInfPath,
 } from "neozipkit/node";
+import { isManifestPath } from "../core/layout.js";
 import {
   classifyEntry,
   DEFAULT_AI_ROOT,
@@ -158,7 +159,7 @@ export function sortPackOrder(
   const primaries: ZipArchiveEntry[] = [];
   for (const e of entries) {
     const name = e.name.replace(/\\/g, "/");
-    if (name === "META-INF/manifest.json") {
+    if (isManifestPath(name)) {
       manifest.push(e);
       continue;
     }

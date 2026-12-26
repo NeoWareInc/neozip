@@ -23,6 +23,7 @@ import Errors from './constants/Errors';
 import { CMP_METHOD } from './constants/Headers';
 import { ZipCrypto } from './encryption/ZipCrypto';
 import { AesCrypto } from './encryption/AesCrypto';
+import { entryDecryption, skipsHashCheck } from './encryption/readerPolicy';
 import { HashCalculator } from './components/HashCalculator';
 
 export interface DecompressionResult {
@@ -91,13 +92,12 @@ class ZipDecompress {
     // Decrypt if needed using password on zipkit instance
     let fdata = this.zipkit.parseLocalHeader(entry, buffer);
     const password = (this.zipkit as any)?.password;
-    const isAes = entry.aesVersion > 0 || entry.cmpMethod === CMP_METHOD.AES_ENCRYPT;
-    const isNeo = entry.neoCryptoAlgorithm > 0;
+    const decryption = entryDecryption(entry, password);
     
-    if ((entry as any).isEncrypted && password) {
-      this.log(`Starting in-memory decryption for entry: ${entry.filename} (${isAes || isNeo ? 'AES-256 stream (WinZip or Neo)' : 'ZipCrypto'})`);
+    if (decryption !== 'none') {
+      this.log(`Starting in-memory decryption for entry: ${entry.filename} (${decryption})`);
 
-      if (isAes || isNeo) {
+      if (decryption === 'aes') {
         fdata = AesCrypto.decryptBuffer(entry, fdata, password);
       } else {
         const zipCrypto = new ZipCrypto();
@@ -112,9 +112,7 @@ class ZipDecompress {
     }
 
     // For WinZip AES method 99, use realCmpMethod; NeoEncrypt already uses standard cmpMethod in header
-    // For AE-2 (aesVersion=2), skip CRC check since CRC is stored as 0
-    const skipHash = isAes && entry.aesVersion === 2 ? true : skipHashCheck;
-    return this.unCompress(fdata, entry, skipHash);
+    return this.unCompress(fdata, entry, skipsHashCheck(entry, skipHashCheck));
   }
 
 

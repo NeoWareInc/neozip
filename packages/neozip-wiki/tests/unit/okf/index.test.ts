@@ -22,19 +22,16 @@ describe("okf paths", () => {
     );
   });
 
-  it("cites absolute host path when primary is outside the package", () => {
-    const abs = "/Users/me/docs/report.pdf";
+  it("cites the logical path when the primary is not in the package", () => {
     const sources = buildZipWikiOkfSources({
       originalName: "report.pdf",
-      absolutePath: abs,
       parseAvailable: true,
       primaryInPackage: false,
     });
     assert.deepEqual(sources, [
       {
-        resource: abs,
-        description:
-          "Primary not included in this package; source on disk (report.pdf)",
+        resource: "../../report.pdf",
+        description: "Original not included in this package (report.pdf)",
       },
       {
         resource: "../parsed/report.pdf.md",

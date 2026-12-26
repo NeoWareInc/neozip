@@ -17,6 +17,8 @@ wiki/parsed/{P}.md              parsed markdown for a non-text primary P
 
 `P` is the primary's path in the package, so `report.pdf` parses to `wiki/parsed/report.pdf.md`. When two inputs map to the same path, later ones go under `content/<n>/`.
 
+`wiki/`, `parsed/` and `wiki/okf/` are what this writer uses. Readers take the locations from the manifest (`ai.root`, `ai.parsedDir`, `ai.okf.root`, `ai.okf.index`), so packages with another AI root (`ai/`, `context/`) open the same way.
+
 ## Primaries of any type
 
 A package can hold any kind of file. What the writer does depends on the file type:
@@ -49,7 +51,9 @@ Packages written before this rule may still hold `wiki/parsed/lease.md.md` besid
 
 ## Origins (Extra Field `0x014F`)
 
-When an original is not stored, its parse entry carries Extra Field `0x014F` with what is known about the original: URI, CRC-32 or SHA-256, size and mtime. The default is to omit a PDF, Office file or image only after a parser has written its parse; an unparsed image or PDF stays in the package. A primary with no parse (a text primary, or an unparsed binary) carries `0x014F` on its own entry. The manifest `primaries[].origin` mirrors the URI and size. `neozip-wiki origin --fetch` downloads the original and checks it against those values.
+When an original is not stored, its parse entry carries Extra Field `0x014F` with what is known about the original: URI, CRC-32 or SHA-256, size and mtime. The default is to omit a PDF, Office file or image only after a parser has written its parse; an unparsed image or PDF stays in the package. A primary with no parse (a text primary, or an unparsed binary) carries `0x014F` on its own entry. The manifest `primaries[].origin` mirrors the URI and size. `neozip-wiki origin --fetch` downloads the original and checks it against those values. When the package recorded no CRC-32, SHA-256 or size, the result says `verified: false`.
+
+An OKF card for an original that is not stored cites its origin URI, or its path in the package when there is none, plus the parse. Cards never contain a path on the computer that made the package.
 
 ## Integrity
 
@@ -63,7 +67,7 @@ These are never written, and the next `update` removes them from older packages:
 - `wiki/okf/log.md` — optional in OKF; ZipWiki does not emit it
 - `wiki/okf/topics/pdf.md` — a file-type tag is not a topic
 
-`verify` lists any of them it finds under `forbidden`.
+`verify` lists any of them it finds under `forbidden`. That is a warning. `verify` fails when a parse or asset belongs to a document that is neither stored nor declared as omitted (`orphans`), or when there is material under a second AI root (`mixedRoots`).
 
 ## Compression
 

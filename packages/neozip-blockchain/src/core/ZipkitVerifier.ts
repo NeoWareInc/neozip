@@ -6,7 +6,7 @@
  */
 
 import { ethers } from 'ethers';
-import { NZIP_CONTRACT_ABI, CONTRACT_CONFIGS, getContractConfig, getNetworkByName, getContractAdapter, validateContractAddress, validateTokenId, validateEthereumAddress, sanitizeNetworkName, validateMerkleRootFormat, TOKENIZED_METADATA, TOKENIZED_METADATA_LEGACY, DEFAULT_CONTRACT_VERSION, type ContractConfig } from './contracts';
+import { NZIP_CONTRACT_ABI, CONTRACT_CONFIGS, getContractConfig, getNetworkByName, getContractAdapter, validateContractAddress, validateTokenId, validateEthereumAddress, sanitizeNetworkName, validateMerkleRootFormat, TOKENIZED_METADATA, TOKENIZED_METADATA_LEGACY, DEFAULT_CONTRACT_VERSION, LEGACY_BASE_MAINNET_NFT_V210, type ContractConfig } from './contracts';
 import { getAdapter } from './adapters/AdapterFactory';
 import { IMPLEMENTED_VERSIONS, normalizeVersion, isVersionSupported } from './ContractVersionRegistry';
 import type { TokenMetadata } from '../types';
@@ -88,6 +88,11 @@ export interface VerificationJob {
   retryCount?: number;
 }
 
+/** `timestamp` is an old alias of `mintedAt` only when it is a string (AppNote §8.3). */
+function isoAlias(timestamp: unknown): string | undefined {
+  return typeof timestamp === 'string' ? timestamp : undefined;
+}
+
 /**
  * Blockchain Token Verifier for ZIP files
  */
@@ -117,7 +122,7 @@ export class ZipkitVerifier {
    * 
    * Handles field name variations across different token versions:
    * - chainId vs networkChainId
-   * - timestamp vs mintedAt
+   * - timestamp and mintDate vs mintedAt
    * - Validates required fields
    * 
    * @param zipkit - ZipkitNode instance with loaded archive
@@ -165,7 +170,6 @@ export class ZipkitVerifier {
       
       // Normalize field names for compatibility across versions
       const chainId = rawMetadata.chainId ?? rawMetadata.networkChainId;
-      const timestamp = rawMetadata.timestamp ?? rawMetadata.mintedAt;
       
       // SECURITY: networkChainId is REQUIRED - cannot infer from network name (ambiguous)
       // Network names like "sepolia" could match multiple networks (Base Sepolia, Ethereum Sepolia, Arbitrum Sepolia)
@@ -194,11 +198,11 @@ export class ZipkitVerifier {
         networkChainId: networkChainId,  // Required - now guaranteed to be set
         contractVersion: contractVersion,  // Required - now guaranteed to be set
         merkleRoot: rawMetadata.merkleRoot,
-        creationTimestamp: rawMetadata.blockNumber || rawMetadata.creationTimestamp,
+        creationTimestamp: rawMetadata.creationTimestamp,
         transactionHash: rawMetadata.transactionHash,
         owner: rawMetadata.owner || rawMetadata.ownerAddress,
         encryptedHash: rawMetadata.encryptedHash,
-        mintedAt: rawMetadata.mintedAt || rawMetadata.mintDate,
+        mintedAt: rawMetadata.mintedAt || rawMetadata.mintDate || isoAlias(rawMetadata.timestamp),
         mintDate: rawMetadata.mintDate || rawMetadata.mintedAt,
         ipfsHash: rawMetadata.ipfsHash,
         blockNumber: rawMetadata.blockNumber
@@ -486,9 +490,9 @@ export class ZipkitVerifier {
         blockNumber: tokenData.blockNumber,
         owner: tokenData.owner || tokenData.ownerAddress,
         encryptedHash: tokenData.encryptedHash,
-        mintedAt: tokenData.mintedAt || tokenData.mintDate,
+        mintedAt: tokenData.mintedAt || tokenData.mintDate || isoAlias(tokenData.timestamp),
         mintDate: tokenData.mintDate || tokenData.mintedAt,
-        creationTimestamp: tokenData.creationTimestamp || tokenData.blockNumber,
+        creationTimestamp: tokenData.creationTimestamp,
         ipfsHash: tokenData.ipfsHash
       };
 
@@ -1359,7 +1363,10 @@ export class ZipkitVerifier {
         if (this.debug) {
           console.log(`[DEBUG] File has explicit contractVersion: ${tokenMetadata.contractVersion} - will validate against on-chain version`);
         }
-        // Keep the version from metadata for validation
+        // The metadata version is checked against the contract itself in verifyOnChain
+        if (tokenMetadata.contractAddress.toLowerCase() === LEGACY_BASE_MAINNET_NFT_V210.toLowerCase()) {
+          configToUse.version = '2.10';
+        }
       }
 
       // Perform on-chain verification - this will fetch the actual merkle root from the blockchain

@@ -59,7 +59,7 @@ export type CreatePackageInput = {
   noOkf?: boolean;
   /** Use local rules even when an `OkfAdapter` is configured. */
   noAiOkf?: boolean;
-  /** `auto`, `book`, `legislation`, `invoice`, or `generic`. */
+  /** `auto`, `book`, `legislation`, `invoice`, or `earnings`. */
   okfProfile?: string;
   /** Store only the extract for PDF, Office and image inputs that parsed. Default true. */
   omitOriginalDocuments?: boolean;
@@ -208,6 +208,25 @@ export async function createPackage(input: CreatePackageInput): Promise<CreatePa
     ingested.push({ abs, path, ...result });
   }
 
+  let originEntries: Record<string, string> | undefined;
+  let originPattern = input.originPattern;
+  let originUrlTemplate = input.originUrlTemplate;
+  let originFile = input.originFile;
+  if (input.origins?.trim()) {
+    const fromList = loadOriginListFile(resolve(input.origins.trim()));
+    originEntries = fromList.entries;
+    if (!originPattern && fromList.pattern) originPattern = fromList.pattern;
+    if (!originUrlTemplate && fromList.urlTemplate) originUrlTemplate = fromList.urlTemplate;
+    if (originFile !== true && fromList.file === true) originFile = true;
+  }
+  const overlay = cliOriginOverlay({ originPattern, originUrlTemplate, originFile, originEntries });
+
+  const originUris = new Map<string, string>();
+  for (const item of ingested) {
+    const uri = resolveOriginUri(item.abs, { inputRoots: roots, cliOverlay: overlay });
+    if (uri) originUris.set(item.path, uri);
+  }
+
   const okfRoot = BUNDLE_PATHS.okfRoot;
   const okfCount = { ai: 0, rules: 0, skipped: 0 };
   const concepts: Array<{ name: string; data: string }> = [];
@@ -238,6 +257,7 @@ export async function createPackage(input: CreatePackageInput): Promise<CreatePa
             parseStored: Boolean(item.parsed),
             useAi,
             omitOriginalDocuments,
+            originUri: originUris.get(item.path),
             includeSha256: input.originSha256 === true || input.sha256Extra === true,
             okfProfile: profile,
           },
@@ -291,24 +311,11 @@ export async function createPackage(input: CreatePackageInput): Promise<CreatePa
         })
       : undefined;
 
-  let originEntries: Record<string, string> | undefined;
-  let originPattern = input.originPattern;
-  let originUrlTemplate = input.originUrlTemplate;
-  let originFile = input.originFile;
-  if (input.origins?.trim()) {
-    const fromList = loadOriginListFile(resolve(input.origins.trim()));
-    originEntries = fromList.entries;
-    if (!originPattern && fromList.pattern) originPattern = fromList.pattern;
-    if (!originUrlTemplate && fromList.urlTemplate) originUrlTemplate = fromList.urlTemplate;
-    if (originFile !== true && fromList.file === true) originFile = true;
-  }
-  const overlay = cliOriginOverlay({ originPattern, originUrlTemplate, originFile, originEntries });
-
   const parserUse = (engine: string | undefined): NeoZipParserUse =>
     plugins.parser?.parserUse ? plugins.parser.parserUse(engine, opts) : { engine: engine ?? "text" };
 
   const members: CollectionMemberInput[] = ingested.map((item) => {
-    const originUri = resolveOriginUri(item.abs, { inputRoots: roots, cliOverlay: overlay });
+    const originUri = originUris.get(item.path);
     const profile = profiles.get(item.path);
     const documentType =
       item.parsed?.documentType ??

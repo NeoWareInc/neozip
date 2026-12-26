@@ -31,12 +31,13 @@ describe('META-INF ASCII case-insensitive discovery (replaces test-meta-paths.ts
     expect(isMetaInfPath('meta-info/file.txt')).toBe(false);
   });
 
-  it('prefers exact canonical path over folded duplicate and falls back to folded matches', () => {
+  it('finds folded names and rejects two case variants of one reserved name', () => {
     const folded = { filename: 'meta-inf/timestamp.nzip' };
     const canonical = { filename: TIMESTAMP_NZIP };
-    expect(findEntryByMetaPaths([folded, canonical], TIMESTAMP_NZIP, TS_SUBMIT_NZIP)).toBe(
-      canonical,
-    );
+    expect(findEntryByMetaPaths([canonical], TIMESTAMP_NZIP, TS_SUBMIT_NZIP)).toBe(canonical);
+    expect(() =>
+      findEntryByMetaPaths([folded, canonical], TIMESTAMP_NZIP, TS_SUBMIT_NZIP),
+    ).toThrow(/malformed archive/);
 
     const pending = { filename: 'META-INF/ts-submit.nzip' };
     expect(findEntryByMetaPaths([pending], TIMESTAMP_NZIP, TS_SUBMIT_NZIP)).toBe(pending);

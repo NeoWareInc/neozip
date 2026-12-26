@@ -7,6 +7,7 @@ import {
   readZipEntryVerified,
   listZipEntries,
 } from "../archive/index.js";
+import { isConceptPath, layoutFromManifest } from "../core/layout.js";
 import { parseFrontmatterFields, splitFrontmatter } from "../core/frontmatter.js";
 import { isTextDocumentSource } from "../core/text-source.js";
 import { buildReadHints, type CatalogReadHints } from "../query/hints.js";
@@ -112,22 +113,16 @@ export function buildCatalog(packagePath?: string): CatalogResult {
 function buildCatalogLoaded(path: string): CatalogResult {
   const inv = loadPackageInventory(path);
   const listed = listZipEntries(path);
-  const originUriByParsed = new Map<string, string>();
+  const layout = layoutFromManifest(inv.manifest);
+  const originUriByEntry = new Map<string, string>();
   for (const e of listed) {
-    if (e.originUri) originUriByParsed.set(e.name, e.originUri);
+    if (e.originUri) originUriByEntry.set(e.name, e.originUri);
   }
   const digest =
     typeof inv.manifest?.ai?.digest === "string"
       ? inv.manifest.ai.digest
       : null;
-  const conceptCount = [...inv.names].filter(
-    (n) =>
-      n.startsWith(inv.okfRoot) &&
-      n.endsWith(".md") &&
-      !n.endsWith("index.md") &&
-      !n.endsWith("/log.md") &&
-      !n.endsWith("/"),
-  ).length;
+  const conceptCount = [...inv.names].filter((n) => isConceptPath(n, layout)).length;
   const okfPresent =
     Boolean(inv.manifest?.ai?.okf?.present) || conceptCount > 0;
 
@@ -147,7 +142,8 @@ function buildCatalogLoaded(path: string): CatalogResult {
     }
     const originUri =
       slot.manifest?.origin?.uri ||
-      (slot.parsedPath && originUriByParsed.get(slot.parsedPath)) ||
+      // 0x014F sits on the parse member, or on the primary when it has no parse.
+      originUriByEntry.get(slot.parsedPath ?? primary) ||
       null;
     const hasOriginal = slot.sourceIncluded && slot.hasPrimaryEntry;
     rows.push({

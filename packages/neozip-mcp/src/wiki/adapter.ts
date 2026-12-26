@@ -90,7 +90,8 @@ function assertZipWikiPackage(packagePath: string): void {
     const read = neozipWiki.readManifest({ package: packagePath, maxBytes: 1024 * 1024 });
     manifest = read.text ? JSON.parse(read.text) : undefined;
   } catch (err) {
-    if ((err as { code?: string })?.code === "integrity_failed") throw err;
+    const code = (err as { code?: string })?.code;
+    if (code === "integrity_failed" || code === "invalid_package") throw err;
     manifest = undefined;
   }
   if (!isZipWikiManifest(manifest)) {

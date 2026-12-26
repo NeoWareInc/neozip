@@ -13,8 +13,11 @@ import ZipkitNode from './ZipkitNode';
 import { LOCAL_HDR, GP_FLAG } from '../core/constants/Headers';
 import {
   buildEndRecords,
-  dataDescriptorByteLength,
+  MAX_DATA_DESCRIPTOR_SIZE,
+  measureDataDescriptor,
 } from '../core/zip64/Zip64';
+
+const COPY_BUFFER_SIZE = 1024 * 1024;
 
 /**
  * Options for copying ZIP files
@@ -144,7 +147,7 @@ export class ZipCopyNode {
    * Handles various entry types:
    * - Normal entries: [local header][filename][extra][compressed data]
    * - Encrypted entries: compressedSize includes 12-byte encryption header
-   * - Data descriptor entries: [local header][filename][extra][data][data descriptor (16 bytes)]
+   * - Data descriptor entries: [local header][filename][extra][data][data descriptor]
    * 
    * For data descriptor entries, the local header has compressed size = 0,
    * but the actual size is in the central directory (entry.compressedSize).
@@ -163,47 +166,33 @@ export class ZipCopyNode {
     const localHeaderSize = this.calculateLocalHeaderSize(sourceFd, entry);
     
     // Determine total entry size
-    // For data descriptor entries, add Zip64 (24) or classic (16) descriptor bytes
-    const hasDataDescriptor = (entry.bitFlags & GP_FLAG.DATA_DESC) !== 0;
-    const descLen = hasDataDescriptor
-      ? dataDescriptorByteLength(entry.usesZip64Extra)
-      : 0;
+    let descLen = 0;
+    if ((entry.bitFlags & GP_FLAG.DATA_DESC) !== 0) {
+      const tail = Buffer.alloc(MAX_DATA_DESCRIPTOR_SIZE);
+      const dataEnd = entry.localHdrOffset + localHeaderSize + entry.compressedSize;
+      const tailRead = fs.readSync(sourceFd, tail, 0, tail.length, dataEnd);
+      descLen = measureDataDescriptor(tail.subarray(0, tailRead), entry);
+    }
     const totalEntrySize = localHeaderSize + entry.compressedSize + descLen;
 
-    // Read the entire entry (local header + compressed data + data descriptor if present) from source
-    const entryBuffer = Buffer.alloc(totalEntrySize);
-    const bytesRead = fs.readSync(sourceFd, entryBuffer, 0, totalEntrySize, entry.localHdrOffset);
-    
-    if (bytesRead !== totalEntrySize) {
-      throw new Error(
-        `Failed to read complete entry for ${entry.filename}: ` +
-        `expected ${totalEntrySize} bytes, got ${bytesRead}`
-      );
-    }
-
-    // Verify data descriptor signature if present
-    if (hasDataDescriptor) {
-      const dataDescOffset = localHeaderSize + entry.compressedSize;
-      const dataDescSig = entryBuffer.readUInt32LE(dataDescOffset);
-      if (dataDescSig !== 0x08074b50) { // DATA_DESCRIPTOR signature
+    // Copy the entry (local header + compressed data + data descriptor if present) in chunks
+    const buffer = Buffer.alloc(Math.min(COPY_BUFFER_SIZE, totalEntrySize));
+    for (let done = 0; done < totalEntrySize; ) {
+      const want = Math.min(buffer.length, totalEntrySize - done);
+      const bytesRead = fs.readSync(sourceFd, buffer, 0, want, entry.localHdrOffset + done);
+      if (bytesRead === 0) {
         throw new Error(
-          `Invalid data descriptor signature for entry ${entry.filename} ` +
-          `(expected 0x08074b50, got 0x${dataDescSig.toString(16)})`
+          `Failed to read complete entry for ${entry.filename}: ` +
+          `expected ${totalEntrySize} bytes, got ${done}`
         );
       }
+      for (let written = 0; written < bytesRead; ) {
+        written += fs.writeSync(destFd, buffer, written, bytesRead - written);
+      }
+      done += bytesRead;
     }
 
-    // Write to destination
-    const bytesWritten = fs.writeSync(destFd, entryBuffer, 0, totalEntrySize);
-    
-    if (bytesWritten !== totalEntrySize) {
-      throw new Error(
-        `Failed to write complete entry for ${entry.filename}: ` +
-        `expected ${totalEntrySize} bytes, wrote ${bytesWritten}`
-      );
-    }
-
-    return bytesWritten;
+    return totalEntrySize;
   }
 
   /**
@@ -255,7 +244,7 @@ export class ZipCopyNode {
     cloned.uid = entry.uid;
     cloned.gid = entry.gid;
     cloned.sha256 = entry.sha256;
-    cloned.emitUnicodePath = entry.emitUnicodePath;
+    cloned.copyNameEncoding(entry);
     if (entry.additionalExtra) {
       cloned.additionalExtra = Buffer.from(entry.additionalExtra);
     }

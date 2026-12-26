@@ -10,7 +10,7 @@ import ZipEntry from '../core/ZipEntry';
 import { crc32, sha256 } from '../core/encryption/ZipCrypto';
 import { compressSyncAtLevel } from './ZstdNode';
 import { inflateZipPayloadSync } from './inflateZipPayload';
-import { HDR_ID, GP_FLAG } from '../core/constants/Headers';
+import { HDR_ID } from '../core/constants/Headers';
 import { isMetaInfPath } from '../core/constants/MetaPaths';
 import { composeExtraFields, getExtraField } from '../core/extra';
 import {
@@ -64,15 +64,15 @@ export type ZipBufferMember = {
    */
   extras?: Array<{ id: number; data: Buffer }>;
   /**
-   * Write the filename as raw UTF-8 and set general-purpose bit 11 (EFS).
-   * Default false: ASCII name with non-ASCII characters replaced by `?`
-   * (use `emitUnicodePath` to carry the real name). Takes precedence over
-   * `emitUnicodePath` (0x7075 is then redundant and skipped).
+   * General-purpose bit 11 (EFS) with the filename as UTF-8. Default: used for
+   * non-ASCII names, not needed for ASCII ones. `true` sets the bit for every name and
+   * takes precedence over `emitUnicodePath`; `false` stores a non-ASCII name with
+   * 0x7075 instead, as `emitUnicodePath` does.
    */
   utf8Flag?: boolean;
   /**
-   * Emit Info-ZIP Unicode Path Extra Field 0x7075 when the name has non-ASCII
-   * (or quote) characters. Default false. Ignored when `utf8Flag` is true.
+   * Store a non-ASCII name as ASCII plus the Info-ZIP Unicode Path Extra Field 0x7075
+   * instead of UTF-8. Default false. Ignored when `utf8Flag` is true.
    */
   emitUnicodePath?: boolean;
   /** External file attributes (host-dependent; e.g. Unix mode << 16). Default 0. */
@@ -99,20 +99,6 @@ type FramedMember = {
   payload: Buffer;
   central: Buffer;
 };
-
-function dosFromDate(date: Date): { time: number; date: number } {
-  const year = date.getFullYear();
-  const month = date.getMonth() + 1;
-  const day = date.getDate();
-  const hours = date.getHours();
-  const minutes = date.getMinutes();
-  const seconds = Math.floor(date.getSeconds() / 2);
-  const y = Math.max(0, Math.min(127, year - 1980));
-  return {
-    time: ((hours & 0x1f) << 11) | ((minutes & 0x3f) << 5) | (seconds & 0x1f),
-    date: ((y & 0x7f) << 9) | ((month & 0x0f) << 5) | (day & 0x1f),
-  };
-}
 
 function compressPayload(
   data: Buffer,
@@ -162,7 +148,11 @@ function merkleOf(members: ZipBufferMember[], algorithm: MerkleAlgorithm): strin
       } else {
         entries.push({
           path: m.name,
-          content: inflateZipPayloadSync(m.precompressed.method, m.precompressed.data),
+          content: inflateZipPayloadSync(
+            m.precompressed.method,
+            m.precompressed.data,
+            m.precompressed.uncompressedSize
+          ),
         });
       }
     } else {
@@ -197,15 +187,10 @@ function frameMembers(
         };
     const crc = copied ? copied.crc32 >>> 0 : crc32(uncompressed) >>> 0;
     const extra = memberExtra(member);
-    const dos =
-      member.dosTime !== undefined && member.dosDate !== undefined
-        ? { time: member.dosTime, date: member.dosDate }
-        : dosFromDate(member.mtime ?? packTime);
 
     const entry = new ZipEntry(member.name, null, false);
-    entry.bitFlags = member.utf8Flag === true ? GP_FLAG.EFS : 0;
     entry.utf8Filename = member.utf8Flag === true;
-    entry.emitUnicodePath = member.emitUnicodePath === true;
+    entry.emitUnicodePath = member.emitUnicodePath === true || member.utf8Flag === false;
     if (member.externalAttr !== undefined) entry.extFileAttr = member.externalAttr >>> 0;
     if (member.internalAttr !== undefined) entry.intFileAttr = member.internalAttr & 0xffff;
     entry.isUpdated = true;
@@ -214,7 +199,10 @@ function frameMembers(
     entry.crc = crc;
     entry.compressedSize = payload.data.length;
     entry.uncompressedSize = payload.uncompressedSize;
-    entry.timeDateDOS = ((dos.date & 0xffff) << 16) | (dos.time & 0xffff);
+    entry.timeDateDOS =
+      member.dosTime !== undefined && member.dosDate !== undefined
+        ? ((member.dosDate & 0xffff) << 16) | (member.dosTime & 0xffff)
+        : entry.setDateTime(member.mtime ?? packTime);
     entry.localHdrOffset = offset;
     entry.forceZip64 = forceAll || member.forceZip64 === true;
     assertBufferAllowsEntryZip64(

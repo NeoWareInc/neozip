@@ -31,7 +31,12 @@ import {
   serializeAccessMetadata,
   parseAccessMetadata,
 } from './AccessMetadata';
-import type { ResolvedIdentity, EncryptionScheme, IdentityType } from '../identity/types';
+import {
+  encryptionSchemeFor,
+  type EncryptionScheme,
+  type IdentityType,
+  type ResolvedIdentity,
+} from '../identity/types';
 import type { RecipientEncryptionFileInput, RecipientEncryptionOptions } from './types';
 
 function normalizeRecipientEncryptionFiles(
@@ -60,11 +65,7 @@ function assertHomogeneousIdentityTypes(recipients: ResolvedIdentity[]): void {
 
 function encryptionSchemeForRecipients(recipients: ResolvedIdentity[]): EncryptionScheme {
   assertHomogeneousIdentityTypes(recipients);
-  const t = recipients[0].identityType;
-  if (t === 'lit-pkp') {
-    return 'lit-protocol';
-  }
-  return `${t}-hybrid` as EncryptionScheme;
+  return encryptionSchemeFor(recipients[0].identityType);
 }
 
 // ---------------------------------------------------------------------------
@@ -240,7 +241,7 @@ export async function decryptAsRecipient(
     const myPubKeyX25519 = publicKeyFromPrivateX25519(cleanPriv);
 
     const match = metadata.recipients.find((r) => {
-      const pub = r.publicKeyHex.toLowerCase();
+      const pub = r.publicKeyHex.replace(/^0x/i, '').toLowerCase();
       return pub === myPubKeySecp.toLowerCase() || pub === myPubKeyX25519.toLowerCase();
     });
 

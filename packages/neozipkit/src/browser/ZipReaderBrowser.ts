@@ -15,14 +15,17 @@ import {
   HDR_ID,
   LOCAL_HDR,
   ZIP64_CENTRAL_END,
+  GP_FLAG,
 } from '../core/constants/Headers';
 import {
   META_MANIFEST_JSON,
   asciiPathEqualsIgnoreCase,
   isReservedMetaPath,
 } from '../core/constants/MetaPaths';
+import { stripLegacyZstdPadding } from '../core/legacyZstdPadding';
 import { crc32 } from '../core/encryption/ZipCrypto';
 import { getExtraField } from '../core/extra';
+import { decodeZipText } from '../core/zipText';
 import { parseManifestJson } from '../core/manifest';
 import type { NeoZipManifest } from '../core/manifest';
 import {
@@ -101,14 +104,18 @@ async function sha256Bytes(data: Uint8Array): Promise<Uint8Array> {
 }
 
 /** Store (0), deflate (8, pako) and zstd (93: native DecompressionStream, then fzstd). */
-async function inflateBrowser(method: number, data: Uint8Array): Promise<Uint8Array> {
+async function inflateBrowser(
+  method: number,
+  data: Uint8Array,
+  expectedSize: number
+): Promise<Uint8Array> {
   if (method === 0) return data.slice(); // detach from the archive buffer
   if (method === 8) {
     const out = pako.inflateRaw(data);
     return out instanceof Uint8Array ? out : new Uint8Array(out);
   }
   if (method === 93) {
-    const out = await zstdDecompress(data);
+    const out = stripLegacyZstdPadding(await zstdDecompress(data), expectedSize);
     return new Uint8Array(out.buffer, out.byteOffset, out.byteLength);
   }
   throw new Error(`unsupported compression method ${method}`);
@@ -176,8 +183,6 @@ export class ZipReaderBrowser {
    * name also matches any ASCII case variant; more than one variant throws.
    */
   getEntry(name: string, opts?: { caseInsensitiveMeta?: boolean }): ZipReaderBrowserEntry | null {
-    const exact = this.byName.get(name);
-    if (exact) return exact;
     if (opts?.caseInsensitiveMeta && isReservedMetaPath(name)) {
       const matches = this.list.filter((e) => asciiPathEqualsIgnoreCase(e.name, name));
       if (matches.length > 1) {
@@ -189,7 +194,7 @@ export class ZipReaderBrowser {
       }
       return matches[0] ?? null;
     }
-    return null;
+    return this.byName.get(name) ?? null;
   }
 
   /** Inflate and verify an entry (size, then the 0x014E SHA-256 when present, otherwise CRC-32). */
@@ -204,7 +209,7 @@ export class ZipReaderBrowser {
     const raw = await this.readRaw(e);
     let out: Uint8Array;
     try {
-      out = await inflateBrowser(raw.method, raw.compressed);
+      out = await inflateBrowser(raw.method, raw.compressed, e.uncompressedSize);
     } catch (err) {
       throw new ZipIntegrityError(
         'structure',
@@ -396,10 +401,10 @@ async function parseCentralDirectory(
     }
     const nameBytes = cd.subarray(nameStart, extraStart);
     const centralExtra = Buffer.from(cd.subarray(extraStart, commentStart));
-    let name = nameBytes.toString('utf8');
+    let name = decodeZipText(nameBytes, (flags & GP_FLAG.EFS) !== 0);
 
     const up = getExtraField(centralExtra, HDR_ID.UNICODE_PATH);
-    if (up && up.length >= 5 && up.readUInt32LE(1) === (crc32(nameBytes) >>> 0)) {
+    if (up && up.length >= 5 && up[0] === 1 && up.readUInt32LE(1) === (crc32(nameBytes) >>> 0)) {
       name = up.subarray(5).toString('utf8');
     }
 

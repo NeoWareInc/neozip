@@ -4,6 +4,7 @@
  */
 
 import { ethers } from 'ethers';
+import { getNetworkByName } from './contracts';
 import { WalletSetupResult, NetworkConfig, NETWORKS, MintingOptions } from '../types';
 import { Logger } from '../utils/Logger';
 import { NZIP_CONTRACT_ABI } from './contracts';
@@ -63,6 +64,18 @@ const ERC721_ABI = [
   "function tokenOfOwnerByIndex(address owner, uint256 index) view returns (uint256)"
 ];
 
+/** Look up a network by profile name or alias, the same names that the minter accepts. */
+function findNetwork(name: string): NetworkConfig | undefined {
+  const config = getNetworkByName(name);
+  if (!config) return NETWORKS[name];
+  return {
+    name: config.network,
+    rpcUrl: config.rpcUrls[0],
+    chainId: config.chainId,
+    explorerUrl: config.explorerUrl
+  };
+}
+
 /**
  * Core wallet functionality that works in both browser and server environments
  */
@@ -83,8 +96,16 @@ export class CoreWalletManager {
    */
   async setupWallet(privateKey: string, network: string, mintToken: boolean = false): Promise<WalletSetupResult> {
     try {
-      const networkConfig = NETWORKS[network] || NETWORKS['base-sepolia'];
-      
+      const networkConfig = findNetwork(network);
+      if (!networkConfig) {
+        return {
+          wallet: null,
+          provider: null,
+          success: false,
+          message: `Unsupported network: ${network}`
+        };
+      }
+
       this.wallet = new ethers.Wallet(privateKey);
       Logger.log(`Using wallet: ${this.wallet.address}`);
       

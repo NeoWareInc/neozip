@@ -36,13 +36,24 @@ describe('MetaPaths (NEOZIP_APPNOTE §2.3)', () => {
     expect(isMetaInfPath('content/foo.txt')).toBe(false);
   });
 
-  it('prefers exact canonical match over differently cased duplicate', () => {
+  it('folds only A-Z, and treats \\ as /', () => {
+    expect(isReservedMetaPath('META-INF/TO\u212AEN.NZIP')).toBe(false); // Kelvin sign
+    expect(isReservedMetaPath('META-INF\\token.nzip')).toBe(true);
+    expect(isMetaInfPath('meta-inf\\x')).toBe(true);
+    expect(isReservedMetaPath('meta-inf/prune/flate.nzfp')).toBe(true);
+  });
+
+  it('rejects two entries for the same reserved name', () => {
     const entries = [
       { filename: 'meta-inf/token.nzip' },
       { filename: META_TOKEN_NZIP },
     ];
-    const hit = findReservedMetaEntry(entries, META_TOKEN_NZIP);
-    expect(hit?.filename).toBe(META_TOKEN_NZIP);
+    expect(() => findReservedMetaEntry(entries, META_TOKEN_NZIP)).toThrow(/malformed archive/);
+    // TOKEN.NZIP next to the legacy spelling is two different names
+    const both = [{ filename: 'META-INF/NZIP.TOKEN' }, { filename: META_TOKEN_NZIP }];
+    expect(findReservedMetaEntry(both, [META_TOKEN_NZIP, 'META-INF/NZIP.TOKEN'])?.filename).toBe(
+      META_TOKEN_NZIP
+    );
   });
 
   it('finds timestamp entries case-insensitively with preference order', () => {

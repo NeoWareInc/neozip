@@ -41,6 +41,7 @@ export {
   zipMethodDisplayName,
   zipMethodDisplayName as zipMethodLabel,
 } from "../core/constants.js";
+export { layoutFromManifest, type PackageLayout } from "../core/layout.js";
 export {
   dosDateTimeToUnixSeconds,
   type OriginApiFields,

@@ -1,8 +1,8 @@
-# Recipient-based encryption in NeoZipKit Pro
+# Recipient-based encryption in neozip-blockchain
 
-This document describes how **identity-based (recipient) encryption** works in `neozip-blockchain`: how a `.nzip` archive is encrypted so that only holders of specific **secp256k1 private keys** can recover the symmetric key and read the contents.
+This document describes how **identity-based (recipient) encryption** works in `neozip-blockchain`: how a `.nzip` archive is encrypted so that only holders of specific **secp256k1 or X25519 private keys** can recover the symmetric key and read the contents.
 
-Implementation lives under `src/encryption/` and `src/identity/`.
+Implementation lives under `src/encryption/` and `src/identity/`. The format itself is defined in §9.3 of the [NeoZip Application Note](../../../NEOZIP_APPNOTE.md).
 
 ---
 
@@ -27,10 +27,10 @@ The wrapped keys in `ACCESS.NZIP` are **ciphertext**. Without the correct **priv
 
 ## 3. Hybrid encryption model
 
-NeoZipKit Pro uses a standard **hybrid** design:
+The package uses a standard **hybrid** design:
 
 1. **Symmetric layer (inner):** A high-entropy secret is used as the **password** for neozipkit’s **NeoEncrypt** encryption (`neo-aes256`) of all normal file entries by default.
-2. **Asymmetric layer (outer):** That same secret is **encrypted separately for each recipient** using **ECIES** on **secp256k1**, so only each recipient’s private key can recover it.
+2. **Asymmetric layer (outer):** That same secret is **encrypted separately for each recipient** using **ECIES** on **secp256k1** or **X25519**, so only each recipient’s private key can recover it.
 
 ```mermaid
 flowchart LR
@@ -63,9 +63,14 @@ All **user files** in the archive are written through this encrypted path. The a
 
 ## 5. Outer layer: ECIES key wrapping
 
-Key wrapping is implemented in `KeyWrapper.ts` using **@noble/curves** (secp256k1) and **@noble/hashes**, with **Node.js `crypto`** for AES-GCM.
+Two key wraps are available. Both use **@noble/curves** and **@noble/hashes**, with **Node.js `crypto`** for AES-GCM. `keyAlgorithm` in the metadata says which one a recipient needs:
 
-**Algorithm identifier stored in metadata:** `ecies-secp256k1-aes256gcm`.
+| `keyAlgorithm` | Source | Public key | Used for |
+|----------------|--------|------------|----------|
+| `ecies-secp256k1-aes256gcm` | `KeyWrapper.ts` | Uncompressed point, 130 hex characters | Ethereum wallets, ENS names, Lit PKPs |
+| `ecies-x25519-aes256gcm` | `KeyWrapperX25519.ts` | Raw key, 64 hex characters | Token Service accounts (`zipstamp`), or any recipient with `keyFormat: 'x25519'` |
+
+The steps below describe secp256k1. X25519 follows the same steps with an X25519 key agreement and its own HKDF `info` string.
 
 ### 5.1 Wrap (encrypt the inner password for one recipient)
 
@@ -101,25 +106,25 @@ Path inside the archive: **`META-INF/ACCESS.NZIP`**.
 | Field | Purpose |
 |-------|---------|
 | `version` | Metadata format version (e.g. `"1.0"`) |
-| `scheme` | e.g. `ens-hybrid`, `address-hybrid` — labels how identities were resolved |
+| `scheme` | `zipstamp-hybrid`, `ens-hybrid`, `address-hybrid`, `did-hybrid` or `lit-protocol` — labels how identities were resolved |
 | `recipients` | Array of per-recipient records |
 | `encryption` | Describes inner method (`neo-aes256` by default, or `aes-256-winzip` if WinZip AES was selected) and notes |
 | `created` | ISO-8601 timestamp |
-| `proVersion` | NeoZipKit Pro package version string |
+| `proVersion` | neozip-blockchain package version string |
 
 ### 6.2 Each object in `recipients`
 
 | Field | Purpose |
 |-------|---------|
 | `identity` | Original string (e.g. ENS name or `0x…` address) |
-| `identityType` | `ens` \| `address` \| `did` \| `lit-pkp` |
+| `identityType` | `zipstamp` \| `ens` \| `address` \| `did` \| `lit-pkp` |
 | `resolvedAddress` | Checksummed Ethereum address where applicable |
-| `publicKeyHex` | Uncompressed secp256k1 public key used for wrapping |
+| `publicKeyHex` | Public key used for wrapping, in the format of `keyAlgorithm` |
 | `wrappedKey` | Base64 ECIES payload |
 | `ephemeralPublicKey` | Hex ephemeral public key |
-| `keyAlgorithm` | e.g. `ecies-secp256k1-aes256gcm` |
+| `keyAlgorithm` | `ecies-secp256k1-aes256gcm` or `ecies-x25519-aes256gcm` |
 
-Parsing and validation are strict enough to reject obvious corruption; see `AccessMetadata.ts`.
+The Node and browser readers share one validator, `validateAccess.ts`. It rejects a missing or unknown `scheme`, an empty `recipients` list, an unknown `identityType`, a recipient without key material, and version `1.0` metadata that mixes identity types.
 
 ---
 
@@ -173,7 +178,7 @@ Combines resolvers so a single pipeline can try ENS vs address rules. Register *
 
 ### 9.4 Lit Programmable Key Pair — mode B (`LitPkpResolver`)
 
-NeoZipKit Pro can target a **Lit PKP** as a normal **ECIES recipient**: the outer wrap is still `ecies-secp256k1-aes256gcm` to the PKP’s **uncompressed secp256k1 public key**. No Lit node round-trip is required to **encrypt** the archive; decryption still uses `decryptAsRecipient` with the key that matches that public key (how your app obtains PKP signatures or key material is outside this library).
+The package can target a **Lit PKP** as a normal **ECIES recipient**: the outer wrap is still `ecies-secp256k1-aes256gcm` to the PKP’s **uncompressed secp256k1 public key**. No Lit node round-trip is required to **encrypt** the archive; decryption still uses `decryptAsRecipient` with the key that matches that public key (how your app obtains PKP signatures or key material is outside this library).
 
 - **Identity string:** `pkp:` + the PKP’s **Ethereum address** (checksummed or not in input; resolution normalizes via ethers), e.g. `pkp:0x742d35Cc6634C0532925a3b844Bc9e7595f0bEb0`.
 - **`identityType`:** `lit-pkp` on the resulting `ResolvedIdentity`.
@@ -202,12 +207,14 @@ Each recipient gets **their own** ECIES wrap of the **same** inner password. Any
 
 | Area | Path |
 |------|------|
-| Orchestration | `src/extensions/encryption/RecipientEncryption.ts` |
-| ECIES | `src/extensions/encryption/KeyWrapper.ts` |
-| `ACCESS.NZIP` JSON | `src/extensions/encryption/AccessMetadata.ts` |
-| Types | `src/extensions/encryption/types.ts`, `src/extensions/identity/types.ts` |
-| ENS / address resolvers | `src/extensions/identity/ENSResolver.ts` |
-| Resolver routing | `src/extensions/identity/IdentityResolverDispatch.ts` |
-| Lit PKP resolver | `src/extensions/identity/LitPkpResolver.ts` |
+| Orchestration | `src/encryption/RecipientEncryption.ts` |
+| ECIES, secp256k1 | `src/encryption/KeyWrapper.ts` |
+| ECIES, X25519 | `src/encryption/KeyWrapperX25519.ts` |
+| `ACCESS.NZIP` JSON | `src/encryption/AccessMetadata.ts`, `src/encryption/validateAccess.ts` |
+| Browser versions | `src/encryption/browser.ts` |
+| Types | `src/encryption/types.ts`, `src/identity/types.ts` |
+| ENS / address resolvers | `src/identity/ENSResolver.ts` |
+| Resolver routing | `src/identity/IdentityResolverDispatch.ts` |
+| Lit PKP resolver | `src/identity/LitPkpResolver.ts` |
 
 Example scripts: `package.json` scripts `example:encrypt-single`, `example:encrypt-dual`, and `example:encrypt-lit-pkp`, sources under `examples/`.
