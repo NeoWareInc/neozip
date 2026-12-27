@@ -46,7 +46,7 @@
     "test:prune:sample:token": "PRUNE_SAMPLE_PROOF=token tsx test/scripts/prune-sample.ts"
   },
   "dependencies": {
-    "@prefecthq/fastmcp-ts": "^1.5.1",
+    "@prefecthq/fastmcp-ts": "^1.21.0",
     "dotenv": "^16.4.0",
     "ethers": "^6.0.0",
     "minimatch": "^10.0.3",
@@ -55,7 +55,7 @@
     "neozip-prune": "workspace:^",
     "neozip-wiki": "workspace:^",
     "neozipkit": "workspace:^",
-    "zod": "^3.23.0"
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@types/node": "^22.13.11",

@@ -72,9 +72,12 @@ function checkMcpToolsList() {
         } else if (msg.id === 2) {
           clearTimeout(timer);
           if (msg.error) fail(`tools/list: ${JSON.stringify(msg.error)}`);
-          const names = (msg.result?.tools ?? []).map((t) => t.name);
+          const tools = msg.result?.tools ?? [];
+          const names = tools.map((t) => t.name);
           const missing = EXPECTED_TOOLS.filter((t) => !names.includes(t));
           if (missing.length) fail(`tools/list missing: ${missing.join(', ')}`);
+          const undescribed = tools.filter((t) => !t.inputSchema?.properties).map((t) => t.name);
+          if (undescribed.length) fail(`tools/list has no parameters for: ${undescribed.join(', ')}`);
           console.log(`smoke: ok neozip-mcp tools/list (${names.length} tools)`);
           child.kill();
           resolve();
