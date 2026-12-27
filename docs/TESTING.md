@@ -11,6 +11,8 @@ From the repository root:
 | `pnpm test` | Unit and integration tests of every package. Verifies `test-corpus/MANIFEST.json` first. Offline. |
 | `pnpm test:unit` | Unit tests only. |
 | `pnpm test:e2e` | End-to-end tests: the built CLI binaries, the neozipkit and neozip-wiki examples, and the MCP fixture smoke. Run `pnpm build` first. |
+| `pnpm check:plugin` | Offline plugin packaging checks: manifests, marketplace indexes, version pins, and skill/rule sync. |
+| `pnpm test:plugin` | Plugin packaging checks plus a launch smoke of the plugin MCP entry. Run `pnpm build` first, or set `NEOZIP_PLUGIN_LAUNCH=npx` to start the published pin from `plugins/neozip/mcp.json`. |
 | `pnpm test:corpus` | Regression gates over the external corpus (see below). |
 | `pnpm test:network` | Live Token Service and chain RPC tests. Opt-in; needs a configured `neozip-connect` account. |
 | `pnpm test:coverage` | The default tiers with v8 coverage, written to `coverage/`. |
@@ -103,6 +105,7 @@ Vitest can run several test files in one worker process, so restore every enviro
 - **corpus-verify:** checks `test-corpus/MANIFEST.json` and typechecks the test kit.
 - **package** (one job per package): build, typecheck, lint, `test`, and `test:e2e` where the package has it.
 - **coverage:** `pnpm test:coverage` across all packages, uploaded as the `coverage` artifact.
-- **pack-install:** packs every published package, installs the tarballs into a scratch project in `$RUNNER_TEMP`, runs the CLI end-to-end tests against the installed binaries, and runs `scripts/smoke-installed-bins.mjs` (`neozip-connect --help`, and an MCP `initialize` + `tools/list` over stdio).
+- **pack-install:** packs every published package, installs the tarballs into a scratch project in `$RUNNER_TEMP`, runs the CLI end-to-end tests against the installed binaries, runs `scripts/smoke-installed-bins.mjs` (`neozip-connect --help`, and an MCP `initialize` + `tools/list` over stdio), and runs `scripts/smoke-plugin-launch.mjs` with the plugin MCP env against that installed server.
+- **plugin-pins:** runs `scripts/check-plugin.mjs` (plugin manifests, marketplace indexes, version pins, skill/rule sync) and `scripts/check-version-constants.mjs`.
 
 `.github/workflows/corpus.yml` runs weekly and on demand. It fetches the fetchable external sets (cached by the manifest hash), verifies them, and runs `test:corpus`. It is informational and never blocks a merge. The network tier is never run in CI.

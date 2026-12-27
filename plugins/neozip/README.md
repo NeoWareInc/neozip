@@ -37,7 +37,7 @@ Point Claude at `plugins/neozip` (or install from the GitHub repo once listed). 
 **Option B — classic project config (already documented):**
 
 ```bash
-npm install -g neozip-mcp@2.0.0
+npm install -g neozip-mcp
 # from any project:
 cp "$(npm root -g)/neozip-mcp/docs/examples/mcp.json.claude.example" .mcp.json
 cp -R "$(npm root -g)/neozip-mcp/docs/examples/claude/skills" .claude/
@@ -64,7 +64,7 @@ Marketplace: submit this **repository URL** (multi-plugin via the root `.cursor-
 Add a **custom connector → Command** on the Bot computer (not your laptop):
 
 - Command: `npx`
-- Args: `-y` `neozip-mcp@2.0.0`
+- Args: `-y` `neozip-mcp@<version>`, with the version pinned in `mcp.json`
 
 Same binary as this plugin’s `mcp.json`. Catalog-style install later may need Streamable HTTP + OAuth in the server.
 
@@ -80,7 +80,7 @@ Canonical copies for the **npm package** remain under `packages/neozip-mcp/docs/
 
 ## Versioning
 
-Plugin `version` tracks the intended **neozip-mcp** npm line (`2.0.0`). `mcp.json` / `.mcp.json` pin `neozip-mcp@2.0.0`. The plugin manifests, both pins, and the marketplace `metadata.version` must equal `packages/neozip-mcp/package.json` `version`; `pnpm check:plugin-pins` enforces it, and `pnpm version-packages` updates them during a release.
+Plugin `version` tracks the intended **neozip-mcp** npm line. `mcp.json` / `.mcp.json` pin `neozip-mcp@<version>`. The plugin manifests, both pins, and the marketplace `metadata.version` must equal `packages/neozip-mcp/package.json` `version`; `pnpm check:plugin` enforces packaging, pins, and skill/rule sync, and `pnpm version-packages` updates the pins during a release. `pnpm test:plugin` also smoke-launches the plugin MCP entry.
 
 ## License
 
