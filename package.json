@@ -24,6 +24,8 @@
     "lint": "pnpm -r --if-present run lint",
     "check:versions": "node scripts/check-version-constants.mjs",
     "check:plugin-pins": "node scripts/check-plugin-pins.mjs",
+    "check:plugin": "node scripts/check-plugin.mjs",
+    "test:plugin": "node scripts/check-plugin.mjs && node scripts/smoke-plugin-launch.mjs",
     "changeset": "changeset",
     "version-packages": "changeset version && node scripts/check-plugin-pins.mjs --fix && node scripts/check-version-constants.mjs --fix",
     "release": "pnpm build && changeset publish"

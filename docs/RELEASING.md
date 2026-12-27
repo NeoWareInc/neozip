@@ -6,7 +6,7 @@ Every package in `packages/` versions independently with [Changesets](https://gi
 
 1. Make the change on a branch off `dev`.
 2. Run `pnpm changeset`, pick the packages and bump types, and commit the generated `.changeset/*.md` file with the change.
-3. Open a pull request. CI verifies the test corpus, builds and tests every package (see [TESTING.md](TESTING.md)), installs the packed tarballs into a scratch project and runs the CLI end-to-end tests and an MCP smoke test against them, checks the plugin pins, and scans history with gitleaks.
+3. Open a pull request. CI verifies the test corpus, builds and tests every package (see [TESTING.md](TESTING.md)), installs the packed tarballs into a scratch project and runs the CLI end-to-end tests, an MCP smoke test, and a plugin launch smoke against them, checks the plugin packaging, and scans history with gitleaks.
 
 Internal dependencies use `workspace:^`. When a package is packed or published, pnpm replaces that with a caret range on the current version, for example `neozipkit: ^1.6.3`. When a dependency bumps, Changesets bumps its dependents with `updateInternalDependencies: patch`.
 
@@ -17,7 +17,7 @@ Releases only come from `main`. Only a repository admin can merge to `main`, and
 1. Merge `dev` into `main`.
 2. Approve the waiting `Release` run. The workflow then opens or updates a "Version packages" pull request. It runs `pnpm version-packages`, which applies the pending changesets (versions and changelogs) and then runs `scripts/check-plugin-pins.mjs --fix`. So when `neozip-mcp` bumps, the plugin manifests, the `neozip-mcp@x.y.z` launcher pins, and both marketplace files bump with it. It also runs `scripts/check-version-constants.mjs --fix`, which updates the version constants in the source of `neozipkit`, `neozip-blockchain`, `neozip-prune`, `neozip-wiki` and `neozip-mcp`. Update the version table in the root `README.md` in the same pull request.
 3. Review and merge that pull request, then approve the next `Release` run. The workflow then runs `pnpm release` (build, then `changeset publish`). This publishes every package whose version is not on npm yet, with provenance, and pushes the tags. Changesets publishes those packages in parallel, so `prepublishOnly` rebuilds take a shared lock and the prune/wiki publish builds overwrite `dist` in place instead of deleting it.
-4. Check that `npx neozip-mcp@<new version>` starts before submitting the plugin update to the marketplaces. The plugin must never pin an unpublished version.
+4. Check that `npx neozip-mcp@<new version>` starts before submitting the plugin update to the marketplaces. The plugin must never pin an unpublished version. `NEOZIP_PLUGIN_LAUNCH=npx pnpm test:plugin` runs the plugin packaging checks and that published launch.
 
 The release job refuses to run on a commit that is not in `origin/main`.
 

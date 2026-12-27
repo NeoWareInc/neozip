@@ -100,7 +100,7 @@ Releases use [Changesets](https://github.com/changesets/changesets) with indepen
 packages/        the eight packages above
 plugins/neozip/  Cursor / Claude plugin: MCP launcher, rules, skills
 test-corpus/     shared test files and manifests
-scripts/         repo tooling (corpus manifest, plugin pin check, bin smoke test)
+scripts/         repo tooling (corpus manifest, plugin checks, bin smoke test)
 docs/            releasing, testing, APPNOTE 1.0 readiness
 NEOZIP_APPNOTE.md  the NeoZip format specification
 ```

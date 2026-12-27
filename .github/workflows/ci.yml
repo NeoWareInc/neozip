@@ -161,6 +161,11 @@ jobs:
           export PATH="$RUNNER_TEMP/install/node_modules/.bin:$PATH"
           node scripts/smoke-installed-bins.mjs
 
+      - name: Plugin launch smoke against installed neozip-mcp
+        run: |
+          export PATH="$RUNNER_TEMP/install/node_modules/.bin:$PATH"
+          NEOZIP_TEST_BINS=path node scripts/smoke-plugin-launch.mjs
+
   plugin-pins:
     runs-on: ubuntu-latest
     steps:
@@ -170,7 +175,7 @@ jobs:
         with:
           node-version: 22.15
 
-      - run: node scripts/check-plugin-pins.mjs
+      - run: node scripts/check-plugin.mjs
       - run: node scripts/check-version-constants.mjs
 
   gitleaks:
