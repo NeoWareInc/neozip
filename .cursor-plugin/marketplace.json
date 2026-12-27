@@ -6,7 +6,7 @@
   },
   "metadata": {
     "description": "NeoZip: zip/nzip archives with AI and blockchain support",
-    "version": "2.1.0",
+    "version": "2.1.1",
     "pluginRoot": "plugins"
   },
   "plugins": [
