@@ -5,7 +5,7 @@
     "email": "support@neozip.io"
   },
   "metadata": {
-    "description": "NeoZip: zip/nzip archives with AI and blockchain support",
+    "description": "Next Generation Archiver",
     "version": "2.1.1",
     "pluginRoot": "plugins"
   },
@@ -13,7 +13,7 @@
     {
       "name": "neozip",
       "source": "neozip",
-      "description": "NeoZip: zip/nzip archives with AI and blockchain support",
+      "description": "Next Generation Archiver",
       "logo": "assets/logo.svg",
       "keywords": ["neozip", "zip", "mcp", "archives"]
     }

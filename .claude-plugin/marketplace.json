@@ -5,14 +5,14 @@
     "email": "support@neozip.io"
   },
   "metadata": {
-    "description": "NeoZip: zip/nzip archives with AI and blockchain support",
+    "description": "Next Generation Archiver",
     "version": "2.1.1"
   },
   "plugins": [
     {
       "name": "neozip",
       "source": "./plugins/neozip",
-      "description": "NeoZip: zip/nzip archives with AI and blockchain support",
+      "description": "Next Generation Archiver",
       "version": "2.1.1",
       "license": "MIT",
       "keywords": ["neozip", "zip", "mcp", "archives"]
