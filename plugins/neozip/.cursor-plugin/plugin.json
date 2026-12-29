@@ -10,6 +10,7 @@
   "homepage": "https://github.com/NeoWareInc/neozip/tree/main/plugins/neozip",
   "repository": "https://github.com/NeoWareInc/neozip",
   "license": "MIT",
+  "logo": "assets/logo.svg",
   "keywords": [
     "neozip",
     "zip",
