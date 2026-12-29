@@ -24,13 +24,17 @@ checkJson("plugins/neozip/plugin.json", (json, rel) => {
 });
 checkJson("plugins/neozip/.cursor-plugin/plugin.json", (json, rel) => {
   requireString(rel, json, "name", "neozip");
+  requireString(rel, json, "displayName", "NeoZip");
+  requireString(rel, json, "description", "Next Generation Archiver");
   requireString(rel, json, "version", mcpVersion);
   requireString(rel, json, "skills", "skills");
   requireString(rel, json, "rules", "rules");
   requireString(rel, json, "mcpServers", "mcp.json");
+  requireString(rel, json, "logo", "assets/logo.svg");
   requirePath("plugins/neozip/skills");
   requirePath("plugins/neozip/rules");
   requirePath("plugins/neozip/mcp.json");
+  requirePath("plugins/neozip/assets/logo.svg");
 });
 checkJson("plugins/neozip/.claude-plugin/plugin.json", (json, rel) => {
   requireString(rel, json, "name", "neozip");
@@ -94,7 +98,14 @@ function checkMarketplace() {
     if (entry.source !== "neozip") {
       failures.push(`${rel}: neozip source must be neozip`);
     }
+    if (entry.description !== "Next Generation Archiver") {
+      failures.push(`${rel}: neozip description must be Next Generation Archiver`);
+    }
+    if (entry.logo !== "assets/logo.svg") {
+      failures.push(`${rel}: neozip logo must be assets/logo.svg`);
+    }
     requirePath("plugins/neozip/.cursor-plugin/plugin.json");
+    requirePath("plugins/neozip/assets/logo.svg");
   });
   checkJson(".claude-plugin/marketplace.json", (json, rel) => {
     requireString(rel, json, "name", "neozip");

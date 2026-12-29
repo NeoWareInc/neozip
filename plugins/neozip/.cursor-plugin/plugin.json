@@ -2,7 +2,7 @@
   "name": "neozip",
   "displayName": "NeoZip",
   "version": "2.1.1",
-  "description": "NeoZip: zip/nzip archives with AI and blockchain support",
+  "description": "Next Generation Archiver",
   "author": {
     "name": "NeoWare",
     "url": "https://github.com/NeoWareInc"
@@ -10,6 +10,7 @@
   "homepage": "https://github.com/NeoWareInc/neozip/tree/main/plugins/neozip",
   "repository": "https://github.com/NeoWareInc/neozip",
   "license": "MIT",
+  "logo": "assets/logo.svg",
   "keywords": [
     "neozip",
     "zip",

@@ -8,6 +8,7 @@ Portable agent plugin that launches the **neozip-mcp** stdio server (npm) and sh
 | `.mcp.json` | Claude Code / Claude plugin MCP entry |
 | `.claude-plugin/` | Claude plugin manifest |
 | `.cursor-plugin/` | Cursor marketplace extras (rules, variables) |
+| `assets/logo.svg` | Marketplace logo, copied from the NeoZip app icon |
 | `skills/` | Agent skills (same content as `packages/neozip-mcp/docs/examples/claude/skills/`) |
 | `rules/` | Cursor always-on rule |
 
