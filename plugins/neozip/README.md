@@ -27,6 +27,12 @@ Repo marketplace index: [`.cursor-plugin/marketplace.json`](../../.cursor-plugin
 
 Account setup (`neozip-connect`) is optional and only required for tokenize / timestamp / recipient encryption / mint / stamp (including `prune_create` with `timestamp` / `tokenize` on pruned archives). Credentials stay in `~/.neozip/connection/` — never in plugin JSON.
 
+## Optional blockchain verification
+
+NeoZip is a ZIP archiver, not a cryptocurrency product. It has no features for buying, selling, trading or investing in cryptocurrency. It can optionally use a public blockchain, such as Base, to verify data: it records a cryptographic fingerprint of an archive, so anyone can later check that the contents haven't changed and when they were recorded. The files themselves never go on the blockchain. Creating, reading, searching and extracting archives needs no wallet, account or blockchain.
+
+Some optional verification features use a local wallet. Minting a verification token (an NFT that holds the fingerprint) is a blockchain transaction, so it costs a small network fee and sometimes a mint fee, both paid in the network's own currency, ETH. The `fund_wallet` tool can request a small amount of ETH for these fees. Requests are off by default and, once enabled, are limited to test networks unless a second setting allows others.
+
 ## Install by host
 
 ### Claude Code (primary)
