@@ -66,6 +66,23 @@ ln -sfn "$(pwd)/plugins/neozip" ~/.cursor/plugins/local/neozip
 
 Marketplace: submit this **repository URL** (multi-plugin via the root `.cursor-plugin/marketplace.json`). Claude Code: `claude plugin marketplace add NeoWareInc/neozip` (root `.claude-plugin/marketplace.json`). See [cursor.com/marketplace/publish](https://cursor.com/marketplace/publish).
 
+### Cline, OpenBot, and other MCP hosts
+
+These hosts install the stdio server, not the Cursor/Claude plugin folder:
+
+```json
+{
+  "mcpServers": {
+    "neozip-mcp": {
+      "command": "npx",
+      "args": ["-y", "neozip-mcp@2.1.1"]
+    }
+  }
+}
+```
+
+Agent install notes: [`llms-install.md`](../../llms-install.md). OpenBot lists the same `npx` command in its Apps catalog.
+
 ### Grok Bot computer (later)
 
 Add a **custom connector → Command** on the Bot computer (not your laptop):

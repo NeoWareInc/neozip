@@ -139,6 +139,7 @@ See [Troubleshooting](#troubleshooting) below.
 | **Claude Code** (user/local scope) | [docs/installation-guides/INSTALL_CLAUDE_CODE.md](docs/installation-guides/INSTALL_CLAUDE_CODE.md) |
 | **Claude Code workspace** (project `.mcp.json`) | [docs/installation-guides/INSTALL_CLAUDE_WORKSPACE.md](docs/installation-guides/INSTALL_CLAUDE_WORKSPACE.md) |
 | **Cursor** | Quick start below |
+| **Cline and other MCP hosts** | [`llms-install.md`](../../llms-install.md) at the repository root |
 
 Full index: [docs/installation-guides/README.md](docs/installation-guides/README.md)
 
