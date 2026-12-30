@@ -104,7 +104,7 @@ Canonical copies for the **npm package** remain under `packages/neozip-mcp/docs/
 
 ## Versioning
 
-Plugin `version` tracks the intended **neozip-mcp** npm line. `mcp.json` / `.mcp.json` pin `neozip-mcp@<version>`. The plugin manifests, both pins, and the marketplace `metadata.version` must equal `packages/neozip-mcp/package.json` `version`; `pnpm check:plugin` enforces packaging, pins, and skill/rule sync, and `pnpm version-packages` updates the pins during a release. `pnpm test:plugin` also smoke-launches the plugin MCP entry.
+Plugin `version` tracks the intended **neozip-mcp** npm line. `mcp.json` / `.mcp.json` pin `neozip-mcp` at that version. The plugin manifests, both pins, the marketplace `metadata.version`, `packages/neozip-mcp/server.json`, and the install notes must equal `packages/neozip-mcp/package.json` `version`; `pnpm check:plugin` enforces packaging, pins, and skill/rule sync, and `pnpm version-packages` updates the pins during a release. `pnpm test:plugin` also smoke-launches the plugin MCP entry.
 
 ## License
 

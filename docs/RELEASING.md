@@ -39,6 +39,8 @@ The old `neozip-mcp` workflow also moved the `beta` dist-tag to every release. T
 - the `neozip-mcp@x.y.z` argument in `plugins/neozip/mcp.json` and `.mcp.json`
 - `metadata.version` in `.cursor-plugin/marketplace.json` and `.claude-plugin/marketplace.json`
 - the `neozip` plugin `version` in `.claude-plugin/marketplace.json`
+- `version` and `packages[0].version` in `packages/neozip-mcp/server.json`
+- the `neozip-mcp@x.y.z` pin in `llms-install.md` and `plugins/neozip/README.md`
 
 `node scripts/check-plugin-pins.mjs --fix` rewrites only the version strings.
 
