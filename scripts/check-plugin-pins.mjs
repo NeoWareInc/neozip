@@ -36,6 +36,10 @@ const checks = [
     label: "packages[0].version",
     get: (j) => j.packages?.[0]?.version,
   },
+  { file: "gemini-extension.json", get: (j) => j.version },
+  { file: "gemini-extension.json", label: "mcpServers.neozip-mcp", get: launcherPin },
+  { file: "mcp_config.json", get: launcherPin },
+  { file: ".antigravity-plugin/plugin.json", get: (j) => j.version },
   { file: "llms-install.md", text: true, get: textPin },
   { file: "plugins/neozip/README.md", text: true, get: textPin },
 ];

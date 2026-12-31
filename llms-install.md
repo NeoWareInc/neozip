@@ -29,6 +29,10 @@ Add this server to the host MCP config:
 
 The published package is `neozip-mcp` on npm. Pin the version above. Do not use a local `npm install neozip-mcp` without `-g` if the host expects `neozip-mcp` on PATH.
 
+Gemini CLI: `gemini extensions install https://github.com/NeoWareInc/neozip`
+
+Antigravity CLI: `agy plugin install https://github.com/NeoWareInc/neozip`
+
 ## Verify
 
 After the host starts the server, it should list tools such as `compress`, `list`, `info`, `test`, `read_entry`, `search_entries`, and `grep_entries`.

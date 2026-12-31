@@ -11,6 +11,8 @@ Step-by-step setup for **neozip-mcp**  in common MCP host applications. NeoZip M
 | **Cursor** | [package README](../README.md#cursor-setup) | `~/.cursor/mcp.json` or `.cursor/mcp.json` |
 | **Agent plugin** (Claude / Cursor / Grok Bot) | [plugins/neozip/README.md](https://github.com/NeoWareInc/neozip/blob/main/plugins/neozip/README.md) | `plugins/neozip/` in the NeoZip monorepo |
 | **Cline and other MCP hosts** | [llms-install.md](../../../../llms-install.md) | Host MCP config that runs `npx -y neozip-mcp` with the published version pinned |
+| **Gemini CLI** | [gemini-extension.json](../../../../gemini-extension.json) | `gemini extensions install https://github.com/NeoWareInc/neozip` |
+| **Antigravity** | [.antigravity-plugin/plugin.json](../../../../.antigravity-plugin/plugin.json) | `agy plugin install https://github.com/NeoWareInc/neozip` |
 
 ## Before you configure MCP
 

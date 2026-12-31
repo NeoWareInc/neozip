@@ -83,6 +83,22 @@ These hosts install the stdio server, not the Cursor/Claude plugin folder:
 
 Agent install notes: [`llms-install.md`](../../llms-install.md). OpenBot lists the same `npx` command in its Apps catalog.
 
+### Gemini CLI and Antigravity
+
+Gemini CLI installs this repository as an extension:
+
+```bash
+gemini extensions install https://github.com/NeoWareInc/neozip
+```
+
+Antigravity CLI installs the same repository as a plugin:
+
+```bash
+agy plugin install https://github.com/NeoWareInc/neozip
+```
+
+Both launch `npx -y neozip-mcp` with the version pinned in the root manifests.
+
 ### Grok Bot computer (later)
 
 Add a **custom connector → Command** on the Bot computer (not your laptop):
@@ -100,11 +116,11 @@ Override in the host when needed (Cursor plugin variable `NEOZIP_MCP_SANDBOX_PAT
 
 ## Keeping skills in sync
 
-Canonical copies for the **npm package** remain under `packages/neozip-mcp/docs/examples/claude/skills/` (shipped in the tarball). Plugin skills under `plugins/neozip/skills/` should match those files. When editing a skill, update both (or copy from docs → plugins).
+Canonical copies for the **npm package** remain under `packages/neozip-mcp/docs/examples/claude/skills/` (shipped in the tarball). Plugin skills under `plugins/neozip/skills/` and the Gemini CLI copies under `skills/` should match those files. When editing a skill, update all three (or copy from docs → plugins → root `skills/`).
 
 ## Versioning
 
-Plugin `version` tracks the intended **neozip-mcp** npm line. `mcp.json` / `.mcp.json` pin `neozip-mcp` at that version. The plugin manifests, both pins, the marketplace `metadata.version`, `packages/neozip-mcp/server.json`, and the install notes must equal `packages/neozip-mcp/package.json` `version`; `pnpm check:plugin` enforces packaging, pins, and skill/rule sync, and `pnpm version-packages` updates the pins during a release. `pnpm test:plugin` also smoke-launches the plugin MCP entry.
+Plugin `version` tracks the intended **neozip-mcp** npm line. `mcp.json` / `.mcp.json` pin `neozip-mcp` at that version. The plugin manifests, both pins, the marketplace `metadata.version`, `packages/neozip-mcp/server.json`, the Gemini and Antigravity manifests, and the install notes must equal `packages/neozip-mcp/package.json` `version`; `pnpm check:plugin` enforces packaging, pins, and skill/rule sync, and `pnpm version-packages` updates the pins during a release. `pnpm test:plugin` also smoke-launches the plugin MCP entry.
 
 ## License
 

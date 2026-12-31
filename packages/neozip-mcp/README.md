@@ -140,6 +140,8 @@ See [Troubleshooting](#troubleshooting) below.
 | **Claude Code workspace** (project `.mcp.json`) | [docs/installation-guides/INSTALL_CLAUDE_WORKSPACE.md](docs/installation-guides/INSTALL_CLAUDE_WORKSPACE.md) |
 | **Cursor** | Quick start below |
 | **Cline and other MCP hosts** | [`llms-install.md`](../../llms-install.md) at the repository root |
+| **Gemini CLI** | [`gemini-extension.json`](../../gemini-extension.json) at the repository root |
+| **Antigravity** | [`.antigravity-plugin/plugin.json`](../../.antigravity-plugin/plugin.json) |
 
 Full index: [docs/installation-guides/README.md](docs/installation-guides/README.md)
 

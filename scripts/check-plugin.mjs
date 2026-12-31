@@ -45,6 +45,7 @@ checkLauncher("plugins/neozip/.mcp.json", false);
 checkMarketplace();
 checkSkillsAndRules();
 checkMarketplaceListing();
+checkGeminiAndAntigravity();
 requirePath("plugins/neozip/README.md");
 requirePath("plugins/neozip/LICENSE");
 
@@ -122,6 +123,48 @@ function checkMarketplace() {
   });
 }
 
+function checkGeminiAndAntigravity() {
+  checkJson("gemini-extension.json", (json, rel) => {
+    requireString(rel, json, "name", "neozip");
+    requireString(rel, json, "version", mcpVersion);
+    requireString(rel, json, "contextFileName", "GEMINI.md");
+    const server = json.mcpServers?.["neozip-mcp"];
+    if (!server) {
+      failures.push(`${rel}: missing mcpServers.neozip-mcp`);
+      return;
+    }
+    if (server.command !== "npx") failures.push(`${rel}: command must be npx`);
+    const args = server.args ?? [];
+    if (args[0] !== "-y" || args[1] !== expectedPin) {
+      failures.push(`${rel}: args must be ["-y", "${expectedPin}"]`);
+    }
+    if (server.env?.NEOZIP_MCP_CAPABILITIES !== "auto") {
+      failures.push(`${rel}: NEOZIP_MCP_CAPABILITIES must be auto`);
+    }
+  });
+  checkJson("mcp_config.json", (json, rel) => {
+    const server = json.mcpServers?.["neozip-mcp"];
+    if (!server) {
+      failures.push(`${rel}: missing mcpServers.neozip-mcp`);
+      return;
+    }
+    if (server.command !== "npx") failures.push(`${rel}: command must be npx`);
+    const args = server.args ?? [];
+    if (args[0] !== "-y" || args[1] !== expectedPin) {
+      failures.push(`${rel}: args must be ["-y", "${expectedPin}"]`);
+    }
+  });
+  checkJson(".antigravity-plugin/plugin.json", (json, rel) => {
+    requireString(rel, json, "name", "neozip");
+    requireString(rel, json, "displayName", "NeoZip");
+    requireString(rel, json, "version", mcpVersion);
+    requireString(rel, json, "logo", "plugins/neozip/assets/logo.svg");
+  });
+  requirePath("GEMINI.md");
+  requirePath("skills/neozip-mcp/SKILL.md");
+  requirePath("skills/neozip-notarization/SKILL.md");
+}
+
 function checkMarketplaceListing() {
   const mcp = readJson("packages/neozip-mcp/package.json");
   if (mcp.mcpName !== "io.github.NeoWareInc/neozip-mcp") {
@@ -175,6 +218,11 @@ function checkSkillsAndRules() {
     const pluginText = readText(pluginSkill);
     if (pluginText !== readText(canonical)) {
       failures.push(`${pluginSkill} differs from ${canonical}`);
+    }
+    const geminiSkill = `skills/${name}/SKILL.md`;
+    requirePath(geminiSkill);
+    if (readText(geminiSkill) !== pluginText) {
+      failures.push(`${geminiSkill} differs from ${pluginSkill}`);
     }
     const frontmatter = parseFrontmatter(pluginText, pluginSkill);
     if (frontmatter.name !== name) failures.push(`${pluginSkill}: name must be ${name}`);
