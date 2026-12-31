@@ -7,12 +7,13 @@ Portable agent plugin that launches the **neozip-mcp** stdio server (npm) and sh
 | `plugin.json` + `mcp.json` | [Agent Plugins](https://agent-plugins.org/) 1.0 (portable) |
 | `.mcp.json` | Claude Code / Claude plugin MCP entry |
 | `.claude-plugin/` | Claude plugin manifest |
+| `.codex-plugin/` | Codex compatibility manifest |
 | `.cursor-plugin/` | Cursor marketplace extras (rules, variables) |
 | `assets/logo.svg` | Marketplace logo, copied from the NeoZip app icon |
 | `skills/` | Agent skills (same content as `packages/neozip-mcp/docs/examples/claude/skills/`) |
 | `rules/` | Cursor always-on rule |
 
-Repo marketplace index: [`.cursor-plugin/marketplace.json`](../../.cursor-plugin/marketplace.json).
+Repo marketplace indexes: [`.cursor-plugin/marketplace.json`](../../.cursor-plugin/marketplace.json), [`.claude-plugin/marketplace.json`](../../.claude-plugin/marketplace.json), and [`.agents/plugins/marketplace.json`](../../.agents/plugins/marketplace.json).
 
 ## Why `plugins/neozip` (not `neozip-mcp`)
 
@@ -99,6 +100,25 @@ agy plugin install https://github.com/NeoWareInc/neozip
 
 Both launch `npx -y neozip-mcp` with the version pinned in the root manifests.
 
+### Codex
+
+Add this repository as a Codex marketplace, then install the plugin:
+
+```bash
+codex plugin marketplace add NeoWareInc/neozip
+codex plugin add neozip@neozip
+```
+
+The marketplace index is [`.agents/plugins/marketplace.json`](../../.agents/plugins/marketplace.json). The public ChatGPT / Codex plugin directory still requires partner approval for a local stdio server.
+
+### VS Code and GitHub Copilot
+
+Add the `npx` server to `~/.copilot/mcp-config.json`, or use the VS Code install link in [`llms-install.md`](../../llms-install.md). After the official MCP Registry lists NeoZip, VS Code can also discover it from that registry.
+
+### Devin Desktop / Windsurf
+
+Add the same `npx` server to `~/.config/devin/mcp_config.json`. Older Windsurf builds use `~/.codeium/windsurf/mcp_config.json`.
+
 ### Grok Bot computer (later)
 
 Add a **custom connector → Command** on the Bot computer (not your laptop):
@@ -120,7 +140,7 @@ Canonical copies for the **npm package** remain under `packages/neozip-mcp/docs/
 
 ## Versioning
 
-Plugin `version` tracks the intended **neozip-mcp** npm line. `mcp.json` / `.mcp.json` pin `neozip-mcp` at that version. The plugin manifests, both pins, the marketplace `metadata.version`, `packages/neozip-mcp/server.json`, the Gemini and Antigravity manifests, and the install notes must equal `packages/neozip-mcp/package.json` `version`; `pnpm check:plugin` enforces packaging, pins, and skill/rule sync, and `pnpm version-packages` updates the pins during a release. `pnpm test:plugin` also smoke-launches the plugin MCP entry.
+Plugin `version` tracks the intended **neozip-mcp** npm line. `mcp.json` / `.mcp.json` pin `neozip-mcp` at that version. The plugin manifests, both pins, the marketplace `metadata.version`, `packages/neozip-mcp/server.json`, the Gemini, Antigravity, and Codex manifests, and the install notes must equal `packages/neozip-mcp/package.json` `version`; `pnpm check:plugin` enforces packaging, pins, and skill/rule sync, and `pnpm version-packages` updates the pins during a release. `pnpm test:plugin` also smoke-launches the plugin MCP entry.
 
 ## License
 
