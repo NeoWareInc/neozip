@@ -1,12 +1,12 @@
 {
   "name": "neozip",
-  "version": "2.1.1",
+  "version": "2.1.2",
   "description": "Create, inspect, search, and extract ZIP and .nzip archives.",
   "contextFileName": "GEMINI.md",
   "mcpServers": {
     "neozip-mcp": {
       "command": "npx",
-      "args": ["-y", "neozip-mcp@2.1.1"],
+      "args": ["-y", "neozip-mcp@2.1.2"],
       "env": {
         "NEOZIP_MCP_CAPABILITIES": "auto"
       }

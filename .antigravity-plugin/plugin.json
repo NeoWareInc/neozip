@@ -2,7 +2,7 @@
   "$schema": "https://antigravity.google/schemas/v1/plugin.json",
   "name": "neozip",
   "displayName": "NeoZip",
-  "version": "2.1.1",
+  "version": "2.1.2",
   "description": "Create, inspect, search, and extract ZIP and .nzip archives, including pruned Office collections and .zipwiki packages.",
   "logo": "plugins/neozip/assets/logo.svg",
   "suggestedPrompts": [
