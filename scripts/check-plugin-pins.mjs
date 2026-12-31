@@ -21,6 +21,7 @@ const checks = [
   { file: "plugins/neozip/plugin.json", get: (j) => j.version },
   { file: "plugins/neozip/.cursor-plugin/plugin.json", get: (j) => j.version },
   { file: "plugins/neozip/.claude-plugin/plugin.json", get: (j) => j.version },
+  { file: "plugins/neozip/.codex-plugin/plugin.json", get: (j) => j.version },
   { file: "plugins/neozip/mcp.json", get: launcherPin },
   { file: "plugins/neozip/.mcp.json", get: launcherPin },
   { file: ".cursor-plugin/marketplace.json", get: (j) => j.metadata?.version },
@@ -80,5 +81,6 @@ function replaceVersionText(rel, from, to) {
   const escaped = from.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   return text
     .replace(new RegExp(`neozip-mcp@${escaped}(?![0-9A-Za-z.-])`, "g"), `neozip-mcp@${to}`)
+    .replace(new RegExp(`neozip-mcp%40${escaped}(?![0-9A-Za-z.-])`, "g"), `neozip-mcp%40${to}`)
     .replace(new RegExp(`("version"\\s*:\\s*")${escaped}(")`, "g"), `$1${to}$2`);
 }

@@ -33,6 +33,14 @@ Gemini CLI: `gemini extensions install https://github.com/NeoWareInc/neozip`
 
 Antigravity CLI: `agy plugin install https://github.com/NeoWareInc/neozip`
 
+Codex: `codex plugin marketplace add NeoWareInc/neozip` then `codex plugin add neozip@neozip`
+
+VS Code / GitHub Copilot: add the JSON above to `~/.copilot/mcp-config.json`, or open this install link:
+
+`vscode:mcp/install?%7B%22name%22%3A%22neozip-mcp%22%2C%22type%22%3A%22stdio%22%2C%22command%22%3A%22npx%22%2C%22args%22%3A%5B%22-y%22%2C%22neozip-mcp%402.1.1%22%5D%2C%22env%22%3A%7B%22NEOZIP_MCP_CAPABILITIES%22%3A%22auto%22%7D%7D`
+
+Devin Desktop / Windsurf: add the JSON above to `~/.config/devin/mcp_config.json`. Older Windsurf builds use `~/.codeium/windsurf/mcp_config.json`.
+
 ## Verify
 
 After the host starts the server, it should list tools such as `compress`, `list`, `info`, `test`, `read_entry`, `search_entries`, and `grep_entries`.

@@ -21,5 +21,24 @@
     "blockchain",
     "claude",
     "cursor"
-  ]
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "NeoZip",
+        "shortDescription": "Next Generation Archiver",
+        "longDescription": "Create, inspect, search, and extract ZIP and .nzip archives from Codex.",
+        "developerName": "NeoWare",
+        "category": "Productivity",
+        "capabilities": ["Read", "Write"],
+        "websiteURL": "https://neozip.io",
+        "defaultPrompt": [
+          "Create a ZIP archive of the current folder",
+          "List the files inside this archive",
+          "Search the archive contents for a filename"
+        ],
+        "logo": "./assets/logo.svg"
+      }
+    }
+  }
 }

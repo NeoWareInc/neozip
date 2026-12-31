@@ -40,6 +40,11 @@ checkJson("plugins/neozip/.claude-plugin/plugin.json", (json, rel) => {
   requireString(rel, json, "name", "neozip");
   requireString(rel, json, "version", mcpVersion);
 });
+checkJson("plugins/neozip/.codex-plugin/plugin.json", (json, rel) => {
+  requireString(rel, json, "name", "neozip");
+  requireString(rel, json, "version", mcpVersion);
+  requireString(rel, json, "mcpServers", "./mcp.json");
+});
 checkLauncher("plugins/neozip/mcp.json", true);
 checkLauncher("plugins/neozip/.mcp.json", false);
 checkMarketplace();
@@ -121,6 +126,20 @@ function checkMarketplace() {
     }
     requirePath("plugins/neozip/.claude-plugin/plugin.json");
   });
+  checkJson(".agents/plugins/marketplace.json", (json, rel) => {
+    requireString(rel, json, "name", "neozip");
+    const entry = json.plugins?.find((plugin) => plugin.name === "neozip");
+    if (!entry) {
+      failures.push(`${rel}: missing neozip plugin entry`);
+      return;
+    }
+    if (entry.source?.source !== "local" || entry.source?.path !== "./plugins/neozip") {
+      failures.push(`${rel}: neozip source must be local ./plugins/neozip`);
+    }
+    requirePath("plugins/neozip/plugin.json");
+    requirePath("plugins/neozip/mcp.json");
+    requirePath("plugins/neozip/.codex-plugin/plugin.json");
+  });
 }
 
 function checkGeminiAndAntigravity() {
@@ -163,6 +182,10 @@ function checkGeminiAndAntigravity() {
   requirePath("GEMINI.md");
   requirePath("skills/neozip-mcp/SKILL.md");
   requirePath("skills/neozip-notarization/SKILL.md");
+  const vscodeNeedle = `neozip-mcp%40${mcpVersion}`;
+  if (!readText("llms-install.md").includes(vscodeNeedle)) {
+    failures.push(`llms-install.md: VS Code install link must pin ${expectedPin}`);
+  }
 }
 
 function checkMarketplaceListing() {
