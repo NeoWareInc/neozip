@@ -18,6 +18,7 @@ Releases only come from `main`. Only a repository admin can merge to `main`, and
 2. Approve the waiting `Release` run. The workflow then opens or updates a "Version packages" pull request. It runs `pnpm version-packages`, which applies the pending changesets (versions and changelogs) and then runs `scripts/check-plugin-pins.mjs --fix`. So when `neozip-mcp` bumps, the plugin manifests, the `neozip-mcp@x.y.z` launcher pins, and both marketplace files bump with it. It also runs `scripts/check-version-constants.mjs --fix`, which updates the version constants in the source of `neozipkit`, `neozip-blockchain`, `neozip-prune`, `neozip-wiki` and `neozip-mcp`. Update the version table in the root `README.md` in the same pull request.
 3. Review and merge that pull request, then approve the next `Release` run. The workflow then runs `pnpm release` (build, then `changeset publish`). This publishes every package whose version is not on npm yet, with provenance, and pushes the tags. Changesets publishes those packages in parallel, so `prepublishOnly` rebuilds take a shared lock and the prune/wiki publish builds overwrite `dist` in place instead of deleting it.
 4. Check that `npx neozip-mcp@<new version>` starts before submitting the plugin update to the marketplaces. The plugin must never pin an unpublished version. `NEOZIP_PLUGIN_LAUNCH=npx pnpm test:plugin` runs the plugin packaging checks and that published launch.
+5. After that npm release includes `mcpName`, publish `packages/neozip-mcp/server.json` to the official MCP Registry with `mcp-publisher`. VS Code, GitHub Copilot, Goose, and Zed discover servers from that registry.
 
 The release job refuses to run on a commit that is not in `origin/main`.
 
@@ -35,10 +36,14 @@ The old `neozip-mcp` workflow also moved the `beta` dist-tag to every release. T
 
 `pnpm check:plugin-pins` fails when any of these differ from `packages/neozip-mcp/package.json` `version`:
 
-- `version` in `plugins/neozip/plugin.json`, `.cursor-plugin/plugin.json` and `.claude-plugin/plugin.json`
+- `version` in `plugins/neozip/plugin.json`, `.cursor-plugin/plugin.json`, `.claude-plugin/plugin.json` and `.codex-plugin/plugin.json`
 - the `neozip-mcp@x.y.z` argument in `plugins/neozip/mcp.json` and `.mcp.json`
 - `metadata.version` in `.cursor-plugin/marketplace.json` and `.claude-plugin/marketplace.json`
 - the `neozip` plugin `version` in `.claude-plugin/marketplace.json`
+- `version` and `packages[0].version` in `packages/neozip-mcp/server.json`
+- `version` in `gemini-extension.json` and `.antigravity-plugin/plugin.json`
+- the `neozip-mcp@x.y.z` argument in `gemini-extension.json` and `mcp_config.json`
+- the `neozip-mcp@x.y.z` pin in `llms-install.md` and `plugins/neozip/README.md`, including the encoded VS Code install link
 
 `node scripts/check-plugin-pins.mjs --fix` rewrites only the version strings.
 

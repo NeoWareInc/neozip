@@ -1,6 +1,7 @@
 {
   "name": "neozip-mcp",
   "version": "2.1.1",
+  "mcpName": "io.github.NeoWareInc/neozip-mcp",
   "release_date": "2026-12-26",
   "description": "NeoZip MCP server for ZIP archives, blockchain notarization, and AI agent integration",
   "main": "dist/index.js",
@@ -16,7 +17,8 @@
     "DOCUMENTATION.md",
     "SECURITY.md",
     ".cursor/mcp.json.global.example",
-    "docs"
+    "docs",
+    "server.json"
   ],
   "preferGlobal": true,
   "scripts": {

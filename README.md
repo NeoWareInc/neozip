@@ -50,7 +50,7 @@ npx neozip-connect          # one-time account setup, only needed for blockchain
 npm install neozipkit
 ```
 
-Or use the plugin, which bundles the MCP server with rules and skills: [`plugins/neozip`](plugins/neozip). Marketplace manifests live in [`.cursor-plugin/`](.cursor-plugin) and [`.claude-plugin/`](.claude-plugin).
+Or use the plugin, which bundles the MCP server with rules and skills: [`plugins/neozip`](plugins/neozip). Marketplace manifests live in [`.cursor-plugin/`](.cursor-plugin) and [`.claude-plugin/`](.claude-plugin). Gemini CLI uses the root [`gemini-extension.json`](gemini-extension.json). Antigravity uses [`.antigravity-plugin/plugin.json`](.antigravity-plugin/plugin.json). Codex uses [`.agents/plugins/marketplace.json`](.agents/plugins/marketplace.json). VS Code, GitHub Copilot, and Devin Desktop / Windsurf install notes are in [`llms-install.md`](llms-install.md). Agent install notes for Cline and other MCP hosts are in the same file.
 
 ## Working in this repository
 

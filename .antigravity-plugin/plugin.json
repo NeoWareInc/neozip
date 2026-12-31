@@ -1,0 +1,21 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "neozip",
+  "displayName": "NeoZip",
+  "version": "2.1.1",
+  "description": "Create, inspect, search, and extract ZIP and .nzip archives, including pruned Office collections and .zipwiki packages.",
+  "logo": "plugins/neozip/assets/logo.svg",
+  "suggestedPrompts": [
+    "Create a ZIP archive of the current folder",
+    "List the files inside this archive",
+    "Search the archive contents for a filename"
+  ],
+  "author": {
+    "name": "NeoWare",
+    "url": "https://github.com/NeoWareInc"
+  },
+  "homepage": "https://neozip.io",
+  "repository": "https://github.com/NeoWareInc/neozip",
+  "license": "MIT",
+  "keywords": ["neozip", "zip", "nzip", "mcp", "archives", "zipwiki", "prune"]
+}

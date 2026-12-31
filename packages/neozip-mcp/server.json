@@ -1,0 +1,28 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.NeoWareInc/neozip-mcp",
+  "title": "NeoZip",
+  "description": "Create, inspect, search, and extract ZIP and .nzip archives for AI agents.",
+  "repository": {
+    "url": "https://github.com/NeoWareInc/neozip",
+    "source": "github"
+  },
+  "version": "2.1.1",
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "neozip-mcp",
+      "version": "2.1.1",
+      "runtimeHint": "npx",
+      "transport": {
+        "type": "stdio"
+      },
+      "runtimeArguments": [
+        {
+          "type": "positional",
+          "value": "-y"
+        }
+      ]
+    }
+  ]
+}

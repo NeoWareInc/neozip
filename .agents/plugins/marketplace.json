@@ -1,0 +1,20 @@
+{
+  "name": "neozip",
+  "interface": {
+    "displayName": "NeoZip"
+  },
+  "plugins": [
+    {
+      "name": "neozip",
+      "source": {
+        "source": "local",
+        "path": "./plugins/neozip"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_USE"
+      },
+      "category": "Productivity"
+    }
+  ]
+}

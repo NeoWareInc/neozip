@@ -10,6 +10,12 @@ Step-by-step setup for **neozip-mcp**  in common MCP host applications. NeoZip M
 | **Claude Code workspace** (shared project `.mcp.json`) | [INSTALL_CLAUDE_WORKSPACE.md](./INSTALL_CLAUDE_WORKSPACE.md) | `.mcp.json`, `.claude/skills/`, `CLAUDE.md` |
 | **Cursor** | [package README](../README.md#cursor-setup) | `~/.cursor/mcp.json` or `.cursor/mcp.json` |
 | **Agent plugin** (Claude / Cursor / Grok Bot) | [plugins/neozip/README.md](https://github.com/NeoWareInc/neozip/blob/main/plugins/neozip/README.md) | `plugins/neozip/` in the NeoZip monorepo |
+| **Cline and other MCP hosts** | [llms-install.md](../../../../llms-install.md) | Host MCP config that runs `npx -y neozip-mcp` with the published version pinned |
+| **Gemini CLI** | [gemini-extension.json](../../../../gemini-extension.json) | `gemini extensions install https://github.com/NeoWareInc/neozip` |
+| **Antigravity** | [.antigravity-plugin/plugin.json](../../../../.antigravity-plugin/plugin.json) | `agy plugin install https://github.com/NeoWareInc/neozip` |
+| **Codex** | [.agents/plugins/marketplace.json](../../../../.agents/plugins/marketplace.json) | `codex plugin marketplace add NeoWareInc/neozip` then `codex plugin add neozip@neozip` |
+| **VS Code / GitHub Copilot** | [llms-install.md](../../../../llms-install.md) | `~/.copilot/mcp-config.json` or the VS Code install link |
+| **Devin Desktop / Windsurf** | [llms-install.md](../../../../llms-install.md) | `~/.config/devin/mcp_config.json` |
 
 ## Before you configure MCP
 
