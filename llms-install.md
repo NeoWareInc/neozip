@@ -18,7 +18,7 @@ Add this server to the host MCP config:
   "mcpServers": {
     "neozip-mcp": {
       "command": "npx",
-      "args": ["-y", "neozip-mcp@2.1.1"],
+      "args": ["-y", "neozip-mcp@2.1.2"],
       "env": {
         "NEOZIP_MCP_CAPABILITIES": "auto"
       }
@@ -37,7 +37,7 @@ Codex: `codex plugin marketplace add NeoWareInc/neozip` then `codex plugin add n
 
 VS Code / GitHub Copilot: add the JSON above to `~/.copilot/mcp-config.json`, or open this install link:
 
-`vscode:mcp/install?%7B%22name%22%3A%22neozip-mcp%22%2C%22type%22%3A%22stdio%22%2C%22command%22%3A%22npx%22%2C%22args%22%3A%5B%22-y%22%2C%22neozip-mcp%402.1.1%22%5D%2C%22env%22%3A%7B%22NEOZIP_MCP_CAPABILITIES%22%3A%22auto%22%7D%7D`
+`vscode:mcp/install?%7B%22name%22%3A%22neozip-mcp%22%2C%22type%22%3A%22stdio%22%2C%22command%22%3A%22npx%22%2C%22args%22%3A%5B%22-y%22%2C%22neozip-mcp%402.1.2%22%5D%2C%22env%22%3A%7B%22NEOZIP_MCP_CAPABILITIES%22%3A%22auto%22%7D%7D`
 
 Devin Desktop / Windsurf: add the JSON above to `~/.config/devin/mcp_config.json`. Older Windsurf builds use `~/.codeium/windsurf/mcp_config.json`.
 

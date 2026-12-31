@@ -3,7 +3,7 @@
     "neozip-mcp": {
       "type": "stdio",
       "command": "npx",
-      "args": ["-y", "neozip-mcp@2.1.1"],
+      "args": ["-y", "neozip-mcp@2.1.2"],
       "env": {
         "NEOZIP_MCP_CAPABILITIES": "auto"
       }

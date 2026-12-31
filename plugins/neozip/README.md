@@ -76,7 +76,7 @@ These hosts install the stdio server, not the Cursor/Claude plugin folder:
   "mcpServers": {
     "neozip-mcp": {
       "command": "npx",
-      "args": ["-y", "neozip-mcp@2.1.1"]
+      "args": ["-y", "neozip-mcp@2.1.2"]
     }
   }
 }
