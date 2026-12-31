@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.1.2
+
+### Patch Changes
+
+- 4d92ab2: Keep MCP Registry metadata and install notes aligned with the published package version.
+- c465dac: Add the MCP Registry name so hosts can discover the published server.
+
 ## 2.1.1
 
 ### Patch Changes
