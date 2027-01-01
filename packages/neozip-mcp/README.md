@@ -4,6 +4,7 @@
 
 [![npm version](https://img.shields.io/npm/v/neozip-mcp)](https://www.npmjs.com/package/neozip-mcp)
 [![Node.js Version](https://img.shields.io/badge/node-%3E%3D22.15.0-brightgreen)](https://nodejs.org/)
+[![NeoZip MCP server on Glama](https://glama.ai/mcp/servers/NeoWareInc/neozip/badges/score.svg)](https://glama.ai/mcp/servers/NeoWareInc/neozip)
 
 ## Release notice
 
@@ -147,6 +148,10 @@ See [Troubleshooting](#troubleshooting) below.
 | **Devin Desktop / Windsurf** | [`llms-install.md`](../../llms-install.md) |
 
 Full index: [docs/installation-guides/README.md](docs/installation-guides/README.md)
+
+## Glama
+
+See [NeoZip MCP on Glama](https://glama.ai/mcp/servers/NeoWareInc/neozip) to browse the server's tools and check its quality score.
 
 ## Claude Code setup
 
